@@ -49,7 +49,10 @@ def new_listing(db: Session, listing: TicketListing) -> None:
     seller = listing.seller.full_name if listing.seller else "TicketNest"
     text = (f"🎫 <b>{_site(db)} — NEW LISTING</b>\nListing: #{listing.id}\nSeller: {e(seller)}\n{_listing_line(listing)}\n"
             f"Original price: {fmt_usd2(listing.original_price_cents)}\nSeat: {e(listing.seat_info or '-')}\n"
-            f"Proof files: {len(listing.files)}\nStatus: <b>Pending Approval</b>" + _admin_link(f"/listings/{listing.id}"))
+            f"Proof files: {len(listing.files)}\nStatus: <b>Pending Approval</b>"
+            + (f"\n🆕 <b>New category requested by the seller: {e(listing.category.name)}</b>\n"
+               "Approving this listing adds it to the concert for everyone." if listing.category.is_proposed else "")
+            + _admin_link(f"/listings/{listing.id}"))
     tg.queue_admin(db, text, kind="listing_new", buttons=listing_buttons(listing.id))
 
 

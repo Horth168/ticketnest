@@ -15,6 +15,12 @@ def approve(db: Session, listing: TicketListing, actor: User | None, label: str 
     if listing.status not in (S.pending, S.rejected, S.disabled):
         raise HTTPException(409, f"Listing #{listing.id} is {listing.status.value}, not waiting for approval")
     listing.status = S.approved
+    if listing.category.is_proposed:
+        # the seller's own category becomes a permanent category of this concert
+        listing.category.is_proposed = False
+        listing.category.is_active = True
+        audit.log(db, "category.approve", "category", listing.category.id, actor=actor, label=label,
+                  data={"name": listing.category.name, "concert_id": listing.concert_id})
     listing.reviewed_by_id = actor.id if actor else None
     listing.reviewed_at = utcnow()
     listing.rejection_reason = ""
@@ -80,4 +86,31 @@ def resolve_show_day(concert, value) -> "datetime | None":
     if day < utcnow():
         raise HTTPException(400, "That show day has already started")
     return day
+
+
+def propose_category(db: Session, concert, name: str, user: User):
+    """A seller's ticket category isn't listed: use a matching one if it exists (same name, any case),
+    otherwise add it hidden (is_proposed) until an admin approves a listing that uses it."""
+    from sqlalchemy import func
+    from app.models import TicketCategory
+    from app.utils import clean_text
+    name = " ".join(clean_text(name, 80).split())
+    if len(name) < 1:
+        raise HTTPException(422, "Enter your ticket category, e.g. CAT 8")
+    same = (db.query(TicketCategory).filter(TicketCategory.concert_id == concert.id,
+                                           func.lower(TicketCategory.name) == name.lower()).first())
+    if same:
+        if not same.is_active and not same.is_proposed:
+            raise HTTPException(400, f"'{same.name}' is not on sale for this concert")
+        return same
+    waiting = (db.query(func.count(TicketCategory.id))
+               .filter(TicketCategory.concert_id == concert.id, TicketCategory.is_proposed.is_(True)).scalar())
+    if waiting >= 20:
+        raise HTTPException(429, "Too many new categories are waiting for review for this concert. Please contact support.")
+    order = db.query(func.coalesce(func.max(TicketCategory.sort_order), 0)).filter(TicketCategory.concert_id == concert.id).scalar()
+    cat = TicketCategory(concert_id=concert.id, name=name, is_active=False, is_proposed=True, sort_order=order + 1)
+    db.add(cat)
+    db.flush()
+    audit.log(db, "category.propose", "category", cat.id, actor=user, data={"name": name, "concert_id": concert.id})
+    return cat
 

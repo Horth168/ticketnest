@@ -91,7 +91,7 @@ def concert_admin(db: Session, c: Concert) -> dict:
             "delivery_info": c.delivery_info, "created_at": iso(c.created_at),
             "seat_layout": c.seat_layout, "is_demo": c.is_demo,
             "listing_counts": {k.value if hasattr(k, "value") else k: v for k, v in listed.items()},
-            "categories": [{"id": x.id, "name": x.name, "description": x.description,
+            "categories": [{"id": x.id, "name": x.name, "description": x.description, "is_proposed": x.is_proposed,
                             "face_value_cents": x.face_value_cents, "sort_order": x.sort_order,
                             "is_active": x.is_active, "map_zones": x.map_zones} for x in c.categories]}
 
@@ -127,6 +127,8 @@ def _apply_categories(db: Session, c: Concert, cats) -> None:
             c.categories.append(row)       # added once (concert= in the constructor added it twice)
         row.name, row.description, row.face_value_cents = ci.name, ci.description, face
         row.sort_order, row.is_active = ci.sort_order or i, ci.is_active
+        if ci.is_active:
+            row.is_proposed = False      # an admin switched a seller's proposed category on
         row.map_zones = ",".join(z.strip() for z in (ci.map_zones or "").split(",") if z.strip())[:400]
     for leftover in by_id.values():   # removed from the form
         if db.query(TicketListing.id).filter_by(category_id=leftover.id).first():

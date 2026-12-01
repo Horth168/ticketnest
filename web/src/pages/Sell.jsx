@@ -1,6 +1,6 @@
 import HumanCheck, { useHuman } from '../components/HumanCheck'
 import { MyConcertRequests, RequestConcertCard, RequestConcertModal } from '../components/ConcertRequest'
-import { Check, ChevronLeft, FileText, ImagePlus, Info, QrCode, Receipt, Search, ShieldCheck, Trash2 } from 'lucide-react'
+import { Check, ChevronLeft, FileText, ImagePlus, Info, Plus, QrCode, Receipt, Search, ShieldCheck, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Empty, ErrorNote, Field, Loading, Poster, Row, Spinner } from '../components/ui'
@@ -58,7 +58,8 @@ export default function Sell() {
   const [preview, setPreview] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
-  const [f, setF] = useState({ category_id: null, original_price: '', price: '', quantity: 1, seat_info: '', ticket_type: 'e_ticket',
+  const [newCat, setNewCat] = useState(false)
+  const [f, setF] = useState({ category_id: null, new_category: '', original_price: '', price: '', quantity: 1, seat_info: '', ticket_type: 'e_ticket',
     notes: '', show_at: '', files: [], receipts: [], payout_qr: null, contact_name: user?.full_name || '', contact_phone: user?.phone || '',
     contact_telegram: user?.telegram_username || '', payout_method: user?.payout?.method || 'ABA',
     payout_account_name: user?.payout?.account_name || '', payout_account_number: user?.payout?.account_number || '', confirm_owner: false })
@@ -70,7 +71,7 @@ export default function Sell() {
     const tm = setTimeout(() => api(`/api/sell/preview?price=${encodeURIComponent(f.price)}`).then(setPreview).catch(() => setPreview(null)), 250)
     return () => clearTimeout(tm)
   }, [f.price])
-  const pick = async (c) => { setConcert(await api(`/api/concerts/${c.slug}`)); set('category_id', null); set('show_at', ''); setStep(1); haptic('light') }
+  const pick = async (c) => { setConcert(await api(`/api/concerts/${c.slug}`)); set('category_id', null); set('new_category', ''); setNewCat(false); set('show_at', ''); setStep(1); haptic('light') }
   const pickSlug = (slug) => pick({ slug }).catch(() => {})
   useEffect(() => { const slug = sp.get('concert'); if (slug) pickSlug(slug) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const go = (n) => { setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }) }
@@ -80,7 +81,7 @@ export default function Sell() {
   const cap = Number(settings?.protection?.price_cap_pct || 0)
   const overCap = !!(cap && Number(f.price) > 0 && Number(f.original_price) > 0 && Number(f.price) > Number(f.original_price) * cap / 100 + 1e-9)
   const ok = [
-    !!concert, !!f.category_id,
+    !!concert, !!f.category_id || f.new_category.trim().length >= 1,
     Number(f.original_price) >= 1 && Number(f.price) >= 1 && f.quantity >= 1 && f.quantity <= 20 && !overCap && (concertDays(concert).length < 2 || !!f.show_at),
     f.files.length >= 1 && f.receipts.length >= 1,
     f.contact_name.trim().length >= 2 && f.contact_telegram.replace('@', '').trim().length >= 4 && f.payout_account_name.trim().length >= 2 && f.payout_account_number.trim().length >= 4,
@@ -90,7 +91,7 @@ export default function Sell() {
     setBusy(true); setError(null)
     const fd = new FormData()
     fd.append('concert_id', concert.id)
-    Object.entries(f).forEach(([k, v]) => { if (!['files', 'receipts', 'payout_qr'].includes(k)) fd.append(k, typeof v === 'boolean' ? String(v) : v) })
+    Object.entries(f).forEach(([k, v]) => { if (!['files', 'receipts', 'payout_qr'].includes(k) && v !== null && v !== undefined && !(k === 'category_id' && f.new_category.trim())) fd.append(k, typeof v === 'boolean' ? String(v) : v) })
     f.files.forEach((file) => fd.append('files', file))
     f.receipts.forEach((file) => fd.append('receipts', file))
     if (f.payout_qr) fd.append('payout_qr', f.payout_qr)
@@ -105,7 +106,7 @@ export default function Sell() {
   useMainButton(step === 0 ? null : step === 5 ? t('Submit for approval') : t('Continue'), next, { enabled: ok[step], loading: busy })
 
   const shown = useMemo(() => (concerts || []).filter((c) => `${c.title} ${c.artist.name} ${c.city}`.toLowerCase().includes(q.toLowerCase())), [concerts, q])
-  const cat = concert?.categories.find((c) => c.id === f.category_id)
+  const cat = concert?.categories.find((c) => c.id === f.category_id) || (f.new_category.trim() ? { name: f.new_category.trim(), isNew: true } : undefined)
   const addFiles = (key) => async (list) => {
     const { files, errors } = await prepareFiles(list, t)
     errors.forEach((m) => toast(m, 'error'))
@@ -145,13 +146,32 @@ export default function Sell() {
         {step === 1 && concert && (
           <div className="grid gap-3 sm:grid-cols-2">
             {concert.categories.map((c) => (
-              <button key={c.id} onClick={() => { set('category_id', c.id); go(2); haptic('light') }}
-                className={cls('card card-hover p-4 text-left', f.category_id === c.id && 'border-accent ring-4 ring-accent/15')}>
+              <button key={c.id} onClick={() => { set('category_id', c.id); set('new_category', ''); setNewCat(false); go(2); haptic('light') }}
+                className={cls('card card-hover p-4 text-left', f.category_id === c.id && !f.new_category && 'border-accent ring-4 ring-accent/15')}>
                 <p className="font-semibold">{c.name}</p>
                 {c.description && <p className="mt-1 text-sm text-muted">{c.description}</p>}
                 {c.face_value_cents && <p className="mt-2 text-[12px] text-muted">{t('Face value')} {usd2(c.face_value_cents)}</p>}
               </button>
             ))}
+            {!newCat ? (
+              <button type="button" onClick={() => { setNewCat(true); haptic('light') }}
+                className="card card-hover flex items-center gap-3 border-dashed p-4 text-left sm:col-span-2">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent"><Plus className="h-5 w-5" /></span>
+                <span className="min-w-0"><span className="block font-semibold">{t("My ticket category isn't listed")}</span>
+                  <span className="block text-[13px] text-muted">{t('Add it yourself. Our team checks it with your ticket proof.')}</span></span>
+              </button>
+            ) : (
+              <div className="card space-y-3 border-accent/40 p-4 sm:col-span-2">
+                <p className="font-semibold">{t('Add your ticket category')}</p>
+                <input className="input" autoFocus maxLength={80} value={f.new_category} onChange={(e) => set('new_category', e.target.value)}
+                  placeholder={t('Exactly as on your ticket, e.g. CAT 8 or VIP Soundcheck')} />
+                <p className="text-[12px] leading-relaxed text-muted">{t('Your listing and this category are reviewed together. When approved, the category is added to the concert for other fans too.')}</p>
+                <div className="flex gap-2">
+                  <button type="button" className="btn-ghost flex-1" onClick={() => { setNewCat(false); set('new_category', '') }}>{t('Cancel')}</button>
+                  <button type="button" className="btn-primary flex-1" disabled={!f.new_category.trim()} onClick={() => { set('category_id', null); haptic('light'); go(2) }}>{t('Continue')}</button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -247,7 +267,7 @@ export default function Sell() {
               <p className="font-semibold">{concert.title}</p>
               <p className="text-sm text-muted">{concert.artist.name} · {concert.city} · {dateLong(f.show_at || concert.starts_at)}{f.show_at ? ` · ${showDayLabel(concert, f.show_at, t)}` : ''}</p>
               <div className="mt-4">
-                <Row k={t('Category')} v={cat.name} /><Row k={t('Quantity')} v={f.quantity} /><Row k={t('Seat')} v={f.seat_info || '—'} />
+                <Row k={t('Category')} v={cat.isNew ? `${cat.name} · ${t('new, will be reviewed')}` : cat.name} /><Row k={t('Quantity')} v={f.quantity} /><Row k={t('Seat')} v={f.seat_info || '—'} />
                 <Row k={t('Ticket type')} v={t(TICKET_TYPES[f.ticket_type])} /><Row k={t('Original price')} v={`$${f.original_price}`} />
                 <Row k={t('Listing price')} v={`$${f.price} ${t('each')}`} />
                 <Row k={t('Ticket proof')} v={`${f.files.length} ${t('file(s)')}`} /><Row k={t('Purchase receipt')} v={`${f.receipts.length} ${t('file(s)')}`} />

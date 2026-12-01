@@ -77,6 +77,7 @@ def listing_owner(db: Session, l: TicketListing) -> dict:
 
 def listing_admin(db: Session, l: TicketListing) -> dict:
     d = listing_owner(db, l)
+    d["category_proposed"] = l.category.is_proposed
     d["seller"] = ({"id": l.seller.id, "name": l.seller.full_name, "email": l.seller.email,
                     "telegram_username": l.seller.telegram_username, "phone": l.seller.phone} if l.seller else None)
     d["reviewed_at"] = iso(l.reviewed_at)

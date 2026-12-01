@@ -642,4 +642,10 @@ export default {
   'Done': 'រួចរាល់',
   'Any date': 'គ្រប់ថ្ងៃ',
   'Other bank': 'ធនាគារផ្សេងទៀត',
+  "My ticket category isn't listed": 'ប្រភេទសំបុត្ររបស់ខ្ញុំមិនមានក្នុងបញ្ជី',
+  'Add it yourself. Our team checks it with your ticket proof.': 'បន្ថែមវាដោយខ្លួនឯង។ ក្រុមយើងពិនិត្យជាមួយភស្តុតាងសំបុត្ររបស់អ្នក។',
+  'Add your ticket category': 'បន្ថែមប្រភេទសំបុត្ររបស់អ្នក',
+  'Exactly as on your ticket, e.g. CAT 8 or VIP Soundcheck': 'ដូចនៅលើសំបុត្ររបស់អ្នក ឧ. CAT 8 ឬ VIP Soundcheck',
+  'Your listing and this category are reviewed together. When approved, the category is added to the concert for other fans too.': 'ការដាក់លក់ និងប្រភេទនេះត្រូវបានពិនិត្យជាមួយគ្នា។ ពេលអនុម័ត ប្រភេទនេះនឹងត្រូវបានបន្ថែមទៅការប្រគុំតន្ត្រីសម្រាប់អ្នកគាំទ្រផ្សេងទៀតផងដែរ។',
+  'new, will be reviewed': 'ថ្មី នឹងត្រូវពិនិត្យ',
 }

@@ -642,4 +642,10 @@ export default {
   'Done': '完成',
   'Any date': '任意日期',
   'Other bank': '其他银行',
+  "My ticket category isn't listed": '我的票种不在列表中',
+  'Add it yourself. Our team checks it with your ticket proof.': '自己添加。我们的团队会根据你的门票凭证核实。',
+  'Add your ticket category': '添加你的票种',
+  'Exactly as on your ticket, e.g. CAT 8 or VIP Soundcheck': '与门票上一致，例如 CAT 8 或 VIP Soundcheck',
+  'Your listing and this category are reviewed together. When approved, the category is added to the concert for other fans too.': '你的挂单和这个票种会一起审核。批准后，该票种也会添加到演唱会中供其他粉丝使用。',
+  'new, will be reviewed': '新的，待审核',
 }

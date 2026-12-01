@@ -46,7 +46,7 @@ def preview(price: str, db: Session = Depends(get_db)):
 @router.post("/listings", status_code=201)
 @limiter.limit("20/hour")
 async def create_listing(request: Request,
-                         concert_id: int = Form(...), category_id: int = Form(...),
+                         concert_id: int = Form(...), category_id: int | None = Form(None), new_category: str = Form(""),
                          original_price: str = Form(...), price: str = Form(...), quantity: int = Form(...),
                          seat_info: str = Form(""), ticket_type: str = Form("e_ticket"), notes: str = Form(""),
                          contact_name: str = Form(...), contact_phone: str = Form(""), contact_telegram: str = Form(...),
@@ -66,9 +66,13 @@ async def create_listing(request: Request,
         raise HTTPException(400, "Choose an upcoming concert")
     from app.services.listings import resolve_show_day
     show_day = resolve_show_day(concert, show_at)
-    cat = db.get(TicketCategory, category_id)
-    if not cat or cat.concert_id != concert.id or not cat.is_active:
-        raise HTTPException(400, "Choose a ticket category for this concert")
+    if new_category.strip():
+        from app.services.listings import propose_category
+        cat = propose_category(db, concert, new_category, user)
+    else:
+        cat = db.get(TicketCategory, category_id) if category_id else None
+        if not cat or cat.concert_id != concert.id or not cat.is_active:
+            raise HTTPException(400, "Choose a ticket category for this concert")
     if not 1 <= quantity <= 20:
         raise HTTPException(422, "Quantity must be between 1 and 20")
     if ticket_type not in {t.value for t in TicketType}:

@@ -128,7 +128,8 @@ function ListingDetail() {
           <div className="card p-5">
             <p className="mb-2 font-semibold">Details</p>
             {l.show_at && <Row k="Show day" v={`${showDayLabel(l.concert, l.show_at) || dateTime(l.show_at)} · ${time(l.show_at)}`} />}
-            <Row k="Category" v={l.category} /><Row k="Seat" v={l.seat_info || '—'} /><Row k="Type" v={TICKET_TYPES[l.ticket_type]} />
+            {l.category_proposed && <p className="mb-2 rounded-xl bg-accent/10 p-3 text-[13px] text-accent">🆕 <b>New category requested by the seller: {l.category}</b>. Approving this listing adds it to the concert for everyone. To use a different name, reject with a note, or rename it in Concerts first.</p>}
+            <Row k="Category" v={l.category_proposed ? `${l.category} (new)` : l.category} /><Row k="Seat" v={l.seat_info || '—'} /><Row k="Type" v={TICKET_TYPES[l.ticket_type]} />
             <Row k="Quantity" v={`${l.quantity} (sold ${l.quantity_sold}, held ${l.quantity_reserved}, available ${l.available})`} />
             <Row k="Original (face) price" v={usd2(l.original_price_cents)} /><Row k={l.seller ? 'Seller listing price' : 'Listing price'} v={usd2(l.price_cents)} />
             <Row k="Buyer pays" v={usd2(l.buyer_price_cents)} />{l.seller ? <Row k="Seller receives" v={usd2(l.net_per_ticket_cents)} /> : <Row k="TicketNest receives" v={usd2(l.buyer_price_cents)} />}

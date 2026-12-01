@@ -182,6 +182,8 @@ class TicketCategory(TS, Base):
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     map_zones: Mapped[str] = mapped_column(String(400), default="", server_default="", nullable=False)  # "FA-L,FA-R"
+    # typed in by a seller whose seat category wasn't listed: hidden until an admin approves that listing
+    is_proposed: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
     concert: Mapped[Concert] = relationship(back_populates="categories")
 
 
