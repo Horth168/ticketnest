@@ -82,8 +82,8 @@ export function Profile() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-      <div className="space-y-6">
+    <div className="grid gap-6">
+      <div className="min-w-0 space-y-6">
         <Section icon={User} title={t('Personal information')} sub={t('How we contact you about orders and deliveries.')}>
           <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
             <button type="button" onClick={() => avatarIn.current?.click()} className="group relative shrink-0 rounded-full" aria-label={t('Change photo')}>
@@ -118,21 +118,26 @@ export function Profile() {
 
         <Section icon={CreditCard} title={t('Payout details')} sub={t('Where we send your earnings when you sell tickets.')}>
           <p className="mb-5 flex gap-2 rounded-xl bg-accent/5 p-3.5 text-[13px] leading-relaxed text-muted"><Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{t(PAYOUT_NOTE)}</p>
-          <form className="grid gap-4 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); save(p, 'payout') }}>
+          <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save(p, 'payout') }}>
             <Field label={t('Bank / wallet')}><Select title={t('Bank / wallet')} value={p.payout_method} onChange={(v) => setP({ ...p, payout_method: v })} options={['ABA', 'ACLEDA', 'Wing', 'Bakong', 'Other bank'].map((m) => [m, t(m)])} /></Field>
             <Field label={t('Account name')}><input className="input" value={p.payout_account_name} onChange={(e) => setP({ ...p, payout_account_name: e.target.value })} /></Field>
-            <Field label={t('Account number')}><input className="input" inputMode="numeric" value={p.payout_account_number} onChange={(e) => setP({ ...p, payout_account_number: e.target.value })} /></Field>
-            <div className="sm:col-span-3"><button className="btn-ghost" disabled={busy === 'payout'}>{busy === 'payout' && <Spinner className="h-4 w-4" />}{t('Save payout details')}</button></div>
+            <Field label={t('Account number')} className="sm:col-span-2"><input className="input font-mono tracking-wide" inputMode="numeric" value={p.payout_account_number} onChange={(e) => setP({ ...p, payout_account_number: e.target.value })} /></Field>
+            <div className="sm:col-span-2"><button className="btn-primary" disabled={busy === 'payout'}>{busy === 'payout' ? <Spinner className="h-4 w-4" /> : <Check className="h-4 w-4" />}{t('Save payout details')}</button></div>
           </form>
-          <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-dashed border-line p-4 sm:flex-row sm:items-center">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-raised"><QrCode className="h-6 w-6 text-muted" /></span>
-            <div className="flex-1">
-              <p className="text-sm font-semibold">{t('Your bank KHQR')} {user.payout?.has_qr && <span className="ml-1 text-good">✓ {t('Uploaded')}</span>}</p>
-              <p className="text-[13px] text-muted">{t('Upload your own ABA / Bakong QR so we can pay you in one scan. Only TicketNest admins can see it.')}</p>
+          <div className="mt-6 rounded-2xl border border-line bg-raised/50 p-4 sm:p-5">
+            <div className="flex items-start gap-4">
+              <span className={cls('grid h-12 w-12 shrink-0 place-items-center rounded-xl', user.payout?.has_qr ? 'bg-good/10 text-good' : 'bg-accent/10 text-accent')}><QrCode className="h-6 w-6" /></span>
+              <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-center gap-2 font-semibold">{t('Your bank KHQR')}
+                  {user.payout?.has_qr
+                    ? <span className="inline-flex items-center gap-1 rounded-full bg-good/10 px-2 py-0.5 text-[12px] font-semibold text-good"><Check className="h-3.5 w-3.5" />{t('Uploaded')}</span>
+                    : <span className="rounded-full bg-warn/10 px-2 py-0.5 text-[12px] font-semibold text-warn">{t('Not uploaded')}</span>}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted">{t('Upload your own ABA / Bakong QR so we can pay you in one scan. Only TicketNest admins can see it.')}</p>
+              </div>
             </div>
-            <div className="flex gap-2">
-              {user.payout?.has_qr && <button className="btn-ghost py-2" onClick={() => openFile('/api/account/payout-qr', 'payout-qr.png')}>{t('View')}</button>}
-              <button className="btn-accent py-2" onClick={() => qrIn.current?.click()} disabled={busy === 'qr'}>{busy === 'qr' ? <Spinner className="h-4 w-4" /> : <Upload className="h-4 w-4" />}{user.payout?.has_qr ? t('Replace') : t('Upload QR')}</button>
+            <div className="mt-4 flex flex-wrap gap-2 sm:pl-16">
+              {user.payout?.has_qr && <button className="btn-ghost" onClick={() => openFile('/api/account/payout-qr', 'payout-qr.png')}>{t('View QR')}</button>}
+              <button className="btn-accent" onClick={() => qrIn.current?.click()} disabled={busy === 'qr'}>{busy === 'qr' ? <Spinner className="h-4 w-4" /> : <Upload className="h-4 w-4" />}{user.payout?.has_qr ? t('Replace QR') : t('Upload QR')}</button>
             </div>
             <input ref={qrIn} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { upload('/api/account/payout-qr', e.target.files[0], 'qr'); e.target.value = '' }} />
           </div>

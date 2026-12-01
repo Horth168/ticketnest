@@ -648,4 +648,7 @@ export default {
   'Exactly as on your ticket, e.g. CAT 8 or VIP Soundcheck': 'ដូចនៅលើសំបុត្ររបស់អ្នក ឧ. CAT 8 ឬ VIP Soundcheck',
   'Your listing and this category are reviewed together. When approved, the category is added to the concert for other fans too.': 'ការដាក់លក់ និងប្រភេទនេះត្រូវបានពិនិត្យជាមួយគ្នា។ ពេលអនុម័ត ប្រភេទនេះនឹងត្រូវបានបន្ថែមទៅការប្រគុំតន្ត្រីសម្រាប់អ្នកគាំទ្រផ្សេងទៀតផងដែរ។',
   'new, will be reviewed': 'ថ្មី នឹងត្រូវពិនិត្យ',
+  'Not uploaded': 'មិនទាន់បានផ្ទុកឡើង',
+  'View QR': 'មើល QR',
+  'Replace QR': 'ប្តូរ QR',
 }

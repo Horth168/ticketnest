@@ -648,4 +648,7 @@ export default {
   'Exactly as on your ticket, e.g. CAT 8 or VIP Soundcheck': '与门票上一致，例如 CAT 8 或 VIP Soundcheck',
   'Your listing and this category are reviewed together. When approved, the category is added to the concert for other fans too.': '你的挂单和这个票种会一起审核。批准后，该票种也会添加到演唱会中供其他粉丝使用。',
   'new, will be reviewed': '新的，待审核',
+  'Not uploaded': '未上传',
+  'View QR': '查看二维码',
+  'Replace QR': '更换二维码',
 }
