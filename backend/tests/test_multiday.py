@@ -43,7 +43,11 @@ def test_two_day_concert_listing_and_order_use_the_chosen_day(client, setup):
     client.post(f"/api/admin/listings/{l['id']}/approve", headers=setup["admin"])
     shown = client.get(f"/api/concerts/{c['slug']}").json()["listings"]
     assert shown[0]["show_at"] == page["days"][1]
+    assert shown[0]["show_day"] == 2 and shown[0]["show_days"] == 2          # buyers see "Day 2"
     o = checkout(client, setup["buyer"], l["id"]).json()
+    assert o["item"]["show_day"] == 2
+    with SessionLocal() as s:
+        assert s.get(Order, o["id"]).items[0].show_text.startswith("Day 2 · ")   # emails, invoice, Telegram
     with SessionLocal() as s:
         it = s.get(Order, o["id"]).items[0]
         assert as_aware(it.concert_starts_at).isoformat() == page["days"][1]   # payout hold & report window follow day 2
@@ -52,7 +56,8 @@ def test_two_day_concert_listing_and_order_use_the_chosen_day(client, setup):
 def test_one_day_concert_needs_no_day(client, setup):
     c = setup["concert"]
     r = _list(client, setup, c)
-    assert r.status_code == 201 and r.json()["show_at"] is None
+    assert r.status_code == 201 and r.json()["show_at"] is None and r.json()["show_day"] is None
+    assert r.json()["event_at"]
     assert len(client.get(f"/api/concerts/{c['slug']}").json()["days"]) == 1
 
 

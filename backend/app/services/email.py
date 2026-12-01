@@ -181,7 +181,7 @@ def order_snapshot(order) -> dict:
     pay = order.payments[-1] if order.payments else None
     return {"to": order.contact_email, "name": order.contact_name, "num": order.order_number, "id": order.id,
             "concert": it.concert_title, "artist": it.artist_name, "category": it.category_name,
-            "date": fmt_local(it.concert_starts_at, "%a %d %b %Y, %H:%M"), "venue": it.venue, "qty": it.quantity,
+            "date": it.show_text, "venue": it.venue, "qty": it.quantity,
             "unit": fmt_usd2(it.unit_price_cents), "subtotal": fmt_usd2(order.subtotal_cents),
             "markup": fmt_usd2(order.markup_cents), "total": fmt_usd2(order.total_cents),
             "ref": pay.reference if pay and pay.reference else "", "link": order_url(order),

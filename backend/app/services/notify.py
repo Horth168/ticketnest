@@ -73,7 +73,7 @@ def order_buttons(order_id: int) -> list[list[dict]]:
 
 def _order_block(db: Session, order: Order) -> str:
     it = order.items[0]
-    return (f"Order: <b>{e(order.order_number)}</b>\nConcert: {e(it.concert_title)}\nTicket Category: {e(it.category_name)}\n"
+    return (f"Order: <b>{e(order.order_number)}</b>\nConcert: {e(it.concert_title)}\nShow: <b>{e(it.show_text)}</b>\nTicket Category: {e(it.category_name)}\n"
             f"Quantity: {it.quantity}\nSeller Listing Price: {fmt_usd2(it.unit_price_cents)}"
             f"{' each' if it.quantity > 1 else ''}\nBuyer Payment: {fmt_usd2(order.total_cents)}")
 
@@ -161,7 +161,7 @@ def _support_button(db: Session) -> list[list[dict]] | None:
 def customer_order_update(db: Session, order: Order, kind: str) -> None:
     it = order.items[0]
     texts = {
-        "paid": (f"✅ <b>Payment confirmed</b> · {e(order.order_number)}\n{e(it.concert_title)} · {e(it.category_name)} × {it.quantity}\n\n"
+        "paid": (f"✅ <b>Payment confirmed</b> · {e(order.order_number)}\n{e(it.concert_title)} · {e(it.category_name)} × {it.quantity}\n📅 {e(it.show_text)}\n\n"
                  "Our team will contact you through Telegram to deliver your ticket."),
         "delivered": f"🎫 <b>Ticket delivered</b> · {e(order.order_number)}\nEnjoy the show! Your order history has the details.",
         "cancelled": f"Your order {e(order.order_number)} was cancelled. {e(order.cancel_reason)}",
@@ -230,7 +230,7 @@ def order_issue(db: Session, order: Order) -> None:
                        f"Buyer history: {h['orders']} other order(s), {h['reports']} earlier report(s), "
                        f"{h['refunds']} refund(s){flag}\n"
                        f"Photos: {len(order.issue_evidence or [])}\n"
-                       f"Concert: {fmt_local(it.concert_starts_at)}\n\n"
+                       f"Concert: {e(it.show_text)}\n\n"
                        "⚠️ The seller's payout is frozen. Contact the buyer, check with the seller, then "
                        "dismiss the report or refund the buyer in the admin dashboard."
                    + _admin_link(f"/orders/{order.id}"), kind="order_issue",

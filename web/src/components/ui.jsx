@@ -1,8 +1,8 @@
 import { createPortal } from 'react-dom'
-import { Eye, EyeOff, Loader2, X } from 'lucide-react'
+import { CalendarDays, Eye, EyeOff, Loader2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useT } from '../i18n'
-import { cls, LISTING_STATUS, ORDER_STATUS } from '../lib/format'
+import { cls, dateLong, LISTING_STATUS, ORDER_STATUS, time } from '../lib/format'
 
 export function Logo({ className = '', compact = false }) {
   return (
@@ -188,3 +188,20 @@ export function Row({ k, v, strong }) {
     </div>
   )
 }
+
+/** The show date a ticket is for, highlighted so buyers can't miss it: "Day 1 · Sat 12 Dec 2026 · 19:00"
+ *  on multi-day concerts, "Sat 16 Jan 2027 · 19:00" otherwise. */
+export function ShowDate({ at, day = null, days = 1, size = 'sm', className = '' }) {
+  const { t } = useT()
+  if (!at) return null
+  const multi = day && days > 1
+  return (
+    <span className={cls('inline-flex max-w-full items-center gap-1.5 rounded-full font-semibold',
+      multi ? 'bg-accent text-white' : 'bg-accent/10 text-accent',
+      size === 'lg' ? 'px-3 py-1.5 text-[14px]' : 'px-2.5 py-1 text-[12px]', className)}>
+      <CalendarDays className={size === 'lg' ? 'h-4 w-4 shrink-0' : 'h-3.5 w-3.5 shrink-0'} />
+      <span className="truncate">{multi && <b>{t('Day {n}', { n: day })} · </b>}{dateLong(at)} · {time(at)}</span>
+    </span>
+  )
+}
+

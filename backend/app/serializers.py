@@ -27,6 +27,14 @@ def artist_out(a: Artist, *, upcoming: int | None = None) -> dict:
     return d
 
 
+def show_day(concert: Concert, at) -> dict:
+    """{"show_day": 2, "show_days": 2} for a ticket on day 2 of a two-day concert (show_day None on one-day concerts)."""
+    from app.utils import as_aware
+    days = concert.days
+    n = next((i + 1 for i, d in enumerate(days) if at and abs((d - as_aware(at)).total_seconds()) < 60), None)
+    return {"show_day": n if len(days) > 1 else None, "show_days": len(days)}
+
+
 def concert_card(c: Concert, stats: dict | None = None) -> dict:
     s = stats or {}
     return {"id": c.id, "slug": c.slug, "title": c.title, "venue": c.venue, "city": c.city, "country": c.country,
@@ -47,7 +55,8 @@ def listing_public(db: Session, l: TicketListing) -> dict:
             "face_value_or_less": l.price_cents <= l.original_price_cents,
             "listed_at": iso(l.created_at),
             # multi-day concerts: the day these tickets are for (None on one-day concerts)
-            "show_at": iso(l.show_at) if l.show_at else None, "event_at": iso(l.event_at)}
+            "show_at": iso(l.show_at) if l.show_at else None, "event_at": iso(l.event_at),
+            **show_day(l.concert, l.event_at)}
 
 
 def listing_owner(db: Session, l: TicketListing) -> dict:
@@ -102,7 +111,8 @@ def order_out(order: Order, *, admin: bool = False, with_qr: bool = False) -> di
         "item": {"listing_id": it.listing_id, "concert_title": it.concert_title, "artist_name": it.artist_name,
                  "category_name": it.category_name, "concert_starts_at": iso(it.concert_starts_at), "venue": it.venue,
                  "seat_info": it.seat_info, "quantity": it.quantity, "unit_price_cents": it.unit_price_cents,
-                 "unit_markup_cents": it.unit_markup_cents, "unit_total_cents": it.unit_total_cents},
+                 "unit_markup_cents": it.unit_markup_cents, "unit_total_cents": it.unit_total_cents,
+                 **(show_day(it.listing.concert, it.concert_starts_at) if it.listing else {"show_day": None, "show_days": 1})},
         "subtotal_cents": order.subtotal_cents, "markup_cents": order.markup_cents, "total_cents": order.total_cents,
         "markup_bps": order.markup_bps, "currency": order.currency, "khr_rate": order.khr_rate,
         "invoice_number": order.invoice.invoice_number if order.invoice else None,

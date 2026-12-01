@@ -5,7 +5,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } 
 import KhqrCard from '../components/KhqrCard'
 import { confirmDialog } from '../components/Dialog'
 import ProtectionPanel, { GuaranteeNote } from '../components/Protection'
-import { Countdown, Empty, ErrorNote, Field, Loading, OrderBadge, Row, Spinner } from '../components/ui'
+import { Countdown, Empty, ErrorNote, Field, Loading, OrderBadge, Row, Spinner, ShowDate } from '../components/ui'
 import { useApp, useBase, useLink } from '../context/App'
 import { api, apiUrl, openFile } from '../lib/api'
 import { cls, dateLong, dateTime, khr, newKey, pct, time, usd2 } from '../lib/format'
@@ -108,8 +108,12 @@ export default function Checkout() {
         <aside className="card h-fit p-5 sm:p-6">
           <p className="eyebrow">{c.artist.name}</p>
           <p className="mt-1 text-lg font-semibold leading-snug">{c.title}</p>
-          <p className="mt-1 text-sm text-muted">{dateLong(c.starts_at)} · {time(c.starts_at)}</p>
-          <p className="text-sm text-muted">{c.venue}, {c.city}</p>
+          <p className="mt-1 text-sm text-muted">{c.venue}, {c.city}</p>
+          <div className="mt-3 rounded-xl border border-accent/30 bg-accent/5 p-3">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-muted">{t('Your tickets are for')}</p>
+            <ShowDate at={q.listing.event_at || c.starts_at} day={q.listing.show_day} days={q.listing.show_days} size="lg" className="mt-1.5" />
+            {q.listing.show_days > 1 && <p className="mt-1.5 text-[12px] text-muted">{t('This concert has {n} show days. These tickets are only valid on the day above.', { n: q.listing.show_days })}</p>}
+          </div>
           <div className="my-4 rounded-xl bg-raised p-3 text-sm">
             <b>{q.listing.category}</b> × {q.quantity}{q.listing.seat_info && <span className="text-muted"> · {q.listing.seat_info}</span>}
           </div>
@@ -186,7 +190,7 @@ export function OrderPage() {
         <aside className="card h-fit p-5 sm:p-6">
           <p className="eyebrow">{o.item.artist_name}</p>
           <p className="mt-1 text-lg font-semibold">{o.item.concert_title}</p>
-          <p className="mt-1 text-sm text-muted">{dateLong(o.item.concert_starts_at)} · {time(o.item.concert_starts_at)}</p>
+          <ShowDate at={o.item.concert_starts_at} day={o.item.show_day} days={o.item.show_days} className="mt-2" />
           <p className="text-sm text-muted">{o.item.venue}</p>
           <div className="my-4 rounded-xl bg-raised p-3 text-sm"><b>{o.item.category_name}</b> × {o.item.quantity}{o.item.seat_info && <span className="text-muted"> · {o.item.seat_info}</span>}</div>
           <PriceBreakdown q={{ quantity: o.item.quantity, subtotal_cents: o.subtotal_cents, markup_cents: o.markup_cents, total_cents: o.total_cents, markup_bps: o.markup_bps, khr_rate: o.khr_rate }} />

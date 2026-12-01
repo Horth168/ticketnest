@@ -371,6 +371,18 @@ class OrderItem(Base):
     order: Mapped[Order] = relationship(back_populates="items")
     listing: Mapped[TicketListing] = relationship()
 
+    @property
+    def show_text(self) -> str:
+        """The show date these tickets are for, with "Day N" on multi-day concerts."""
+        from app.utils import as_aware, fmt_local
+        when = fmt_local(self.concert_starts_at, "%a %d %b %Y, %H:%M")
+        days = self.listing.concert.days if self.listing else []
+        if len(days) > 1:
+            n = next((i + 1 for i, d in enumerate(days) if abs((d - as_aware(self.concert_starts_at)).total_seconds()) < 60), None)
+            if n:
+                return f"Day {n} · {when}"
+        return when
+
 
 class OrderEvent(Base):
     __tablename__ = "order_events"

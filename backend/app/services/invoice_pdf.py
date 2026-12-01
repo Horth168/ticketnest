@@ -162,7 +162,7 @@ def build(order: Order, site_name: str = "TicketNest", support: str = "") -> byt
     c.setFillColor(SOFT)
     seat = f" · Seat {it.seat_info}" if it.seat_info else ""
     c.drawString(L + 7 * mm, y - 18.5 * mm, _fit(c, f"{it.artist_name} · {it.category_name}{seat} · "
-                 f"{fmt_local(it.concert_starts_at, '%a %d %b %Y, %H:%M')} · {it.venue}", CW - 14 * mm, "Helvetica", 9))
+                 f"{it.show_text} · {it.venue}", CW - 14 * mm, "Helvetica", 9))
 
     # ---------------------------------------------------------------- line items
     y -= card_h + 11 * mm

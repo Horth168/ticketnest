@@ -222,7 +222,7 @@ export function MyOrders() {
         <Link key={o.id} to={link(`/orders/${o.order_number}`)} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 transition hover:bg-raised">
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{o.item.concert_title}</p>
-            <p className="text-[13px] text-muted">{o.order_number} · {o.item.category_name} × {o.item.quantity} · {dateShort(o.item.concert_starts_at)}</p>
+            <p className="text-[13px] text-muted">{o.order_number} · {o.item.category_name} × {o.item.quantity} · {o.item.show_day ? `${t('Day {n}', { n: o.item.show_day })} · ` : ''}{dateShort(o.item.concert_starts_at)}</p>
           </div>
           <OrderBadge status={o.status} />
           <span className="w-20 text-right font-semibold tabular-nums">{usd2(o.total_cents)}</span>

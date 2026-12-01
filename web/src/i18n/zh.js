@@ -619,4 +619,6 @@ export default {
   '{n} days': '{n} 天',
   'Which day are your tickets for?': '你的门票是哪一天的？',
   'Date and start time (Cambodia time)': '日期和开始时间（柬埔寨时间）',
+  'Your tickets are for': '你的门票日期',
+  'This concert has {n} show days. These tickets are only valid on the day above.': '本演唱会共有 {n} 天。这些门票仅在上述日期有效。',
 }

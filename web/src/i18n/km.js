@@ -619,4 +619,6 @@ export default {
   '{n} days': '{n} ថ្ងៃ',
   'Which day are your tickets for?': 'សំបុត្ររបស់អ្នកសម្រាប់ថ្ងៃណា?',
   'Date and start time (Cambodia time)': 'កាលបរិច្ឆេទ និងម៉ោងចាប់ផ្តើម (ម៉ោងកម្ពុជា)',
+  'Your tickets are for': 'សំបុត្ររបស់អ្នកសម្រាប់',
+  'This concert has {n} show days. These tickets are only valid on the day above.': 'ការប្រគុំតន្ត្រីនេះមាន {n} ថ្ងៃ។ សំបុត្រទាំងនេះប្រើបានតែនៅថ្ងៃខាងលើប៉ុណ្ណោះ។',
 }

@@ -8,7 +8,7 @@ import { useT } from '../i18n'
 import SeatMap, { CAT_COLORS } from '../components/SeatMap'
 import { GuaranteeNote } from '../components/Protection'
 import { concertJsonLd, usePageMeta } from '../lib/seo'
-import { Badge, Empty, Loading, Poster } from '../components/ui'
+import { Badge, Empty, Loading, Poster, ShowDate } from '../components/ui'
 import { useApp, useLink } from '../context/App'
 import { api, apiUrl } from '../lib/api'
 import { cls, concertDays, dateLong, pct, showDayLabel, time, TICKET_TYPES, usd } from '../lib/format'
@@ -128,7 +128,7 @@ export default function Concert() {
             </div>
           )}
           <div className="mt-5 space-y-3">
-            {listings.length ? listings.map((l, i) => <Reveal key={l.id} delay={i * 60}><ListingRow l={l} color={c.seat_layout ? colorOf(l.category_id) : null} preview={c.preview} dayLabel={showDayLabel(c, l.event_at, t)} /></Reveal>)
+            {listings.length ? listings.map((l, i) => <Reveal key={l.id} delay={i * 60}><ListingRow l={l} color={c.seat_layout ? colorOf(l.category_id) : null} preview={c.preview} /></Reveal>)
               : <Empty icon={Ticket} title={c.on_sale ? t('SOLD OUT') : t('Sales closed')}>
                   {c.on_sale ? t('No tickets are available in this category right now. New listings appear here as soon as they are approved.') : t('This concert is no longer on sale.')}
                 </Empty>}
@@ -208,7 +208,7 @@ function ShareButton({ c }) {
   return <button onClick={share} className="btn-ghost h-11"><Share2 className="h-4 w-4" />{t('Share')}</button>
 }
 
-export function ListingRow({ l, color = null, preview = false, dayLabel = '' }) {
+export function ListingRow({ l, color = null, preview = false }) {
   const nav = useNavigate()
   const link = useLink()
   const { settings } = useApp()
@@ -223,7 +223,7 @@ export function ListingRow({ l, color = null, preview = false, dayLabel = '' }) 
           style={color ? { background: `${color}22`, color } : undefined}>{l.category.length > 8 ? l.category.split(' ').map((w) => w[0]).join('') : l.category}
           {color && <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full ring-2 ring-surface" style={{ background: color }} />}</div>
         <div className="min-w-0">
-          {dayLabel && <p className="mb-1 inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11.5px] font-bold text-accent"><CalendarDays className="h-3 w-3" />{dayLabel}</p>}
+          <ShowDate at={l.event_at} day={l.show_day} days={l.show_days} className="mb-1.5" />
           <p className="font-semibold">{l.category}{l.seat_info && <span className="font-normal text-muted"> · {l.seat_info}</span>}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">{t(TICKET_TYPES[l.ticket_type])} · {t(l.seller_label)}
             {l.face_value_or_less && <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11.5px] font-semibold text-accent">{t('Face value or less')}</span>}

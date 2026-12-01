@@ -145,7 +145,7 @@ function OrderDetail() {
           )}
           <div className="card p-5">
             <p className="mb-2 font-semibold">{o.item.concert_title}</p>
-            <p className="mb-3 text-sm text-muted">{dateLong(o.item.concert_starts_at)} · {o.item.venue}</p>
+            <p className="mb-3 text-sm text-muted">{o.item.show_day ? <b className="text-accent">Day {o.item.show_day} · </b> : null}{dateLong(o.item.concert_starts_at)} · {o.item.venue}</p>
             <Row k="Category" v={`${o.item.category_name} × ${o.item.quantity}`} /><Row k="Seat" v={o.item.seat_info || '—'} />
             <Row k="Seller price" v={`${usd2(o.item.unit_price_cents)} each`} /><Row k="Subtotal" v={usd2(o.subtotal_cents)} />
             <Row k="Buyer markup" v={usd2(o.markup_cents)} /><Row k="Seller commission" v={usd2(o.commission_cents)} />

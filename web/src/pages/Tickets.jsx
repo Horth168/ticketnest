@@ -3,7 +3,7 @@
 import { ArrowRight, CalendarDays, ChevronRight, MapPin, Tag, Ticket } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ErrorNote, Loading, OrderBadge } from '../components/ui'
+import { ErrorNote, Loading, OrderBadge, ShowDate } from '../components/ui'
 import { useLink } from '../context/App'
 import { useT } from '../i18n'
 import { api } from '../lib/api'
@@ -103,7 +103,7 @@ function TicketStub({ o, i }) {
         <p className="mt-1 line-clamp-2 font-display text-[17px] font-bold leading-snug sm:text-lg">{it.concert_title}</p>
         <div className="mt-2 space-y-1 text-[13px] text-muted">
           {it.venue && <p className="flex items-center gap-1.5 truncate"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{it.venue}</span></p>}
-          {d && <p className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 shrink-0" />{dateShort(it.concert_starts_at)} · {d.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' })}</p>}
+          {d && <ShowDate at={it.concert_starts_at} day={it.show_day} days={it.show_days} />}
         </div>
         <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
           <span className="min-w-0 truncate text-[13px]"><b className="font-semibold">{it.category_name}</b> × {it.quantity}{it.seat_info ? <span className="text-muted"> · {it.seat_info}</span> : null}</span>
