@@ -1,4 +1,4 @@
-import { Armchair, BadgeCheck, Bell, BellRing, CalendarDays, Clock, Eye, Info, MapPin, Maximize2, MessageCircle, Minus, Plus, Share2, ShieldCheck, Ticket, X } from 'lucide-react'
+import { Armchair, ArrowRight, BadgeCheck, Bell, BellRing, CalendarCheck2, CalendarDays, CalendarX2, Clock, Eye, Info, MapPin, Maximize2, MessageCircle, Minus, Plus, Share2, ShieldCheck, Ticket, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -31,6 +31,8 @@ export default function Concert() {
   if (error) return <div className="page pt-10"><Empty icon={Ticket} title={t('Concert not found')}>{t('It may have been removed or the link is wrong.')}</Empty></div>
   if (!c) return <Loading />
   const days = concertDays(c)
+  const over = c.ended || c.cancelled          // nothing to buy: show a clear "ended" screen instead of ticket lists
+  const past = (d) => new Date(d) < Date.now()
   const sameDay = (a, b) => Math.abs(new Date(a) - new Date(b)) < 60000
   const listings = c.listings.filter((l) => (!cat || l.category_id === cat) && (!day || sameDay(l.event_at || c.starts_at, day)))
   const colorOf = (id) => CAT_COLORS[Math.max(0, c.categories.findIndex((k) => k.id === id)) % CAT_COLORS.length]
@@ -71,12 +73,14 @@ export default function Concert() {
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
               {c.status === 'postponed' && <Badge tone="warn">{t('Postponed — date to be confirmed')}</Badge>}
-              {!c.on_sale && <Badge>{t('Sales closed')}</Badge>}
+              {c.ended && <Badge>{t('Concert ended')}</Badge>}
+              {c.cancelled && <Badge tone="bad">{t('Cancelled')}</Badge>}
+              {!c.on_sale && !over && <Badge>{t('Sales closed')}</Badge>}
               {c.sold_out && <Badge tone="bad">{t('SOLD OUT')}</Badge>}
               {c.on_sale && !c.sold_out && <Badge tone="good">{t('{n} tickets available', { n: c.tickets_available })}</Badge>}
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
-              <NotifyButton c={c} />
+              {!over && <NotifyButton c={c} />}
               <ShareButton c={c} />
             </div>
           </div>
@@ -85,6 +89,8 @@ export default function Concert() {
 
       <div className="page mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
+          {over && <EndedPanel c={c} last={days[days.length - 1]} />}
+          {!over && <>
           {c.seat_layout && c.categories.length > 0 && (
             <section className="card mb-10 overflow-hidden">
               <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
@@ -111,8 +117,8 @@ export default function Concert() {
             <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label={t('Show day')}>
               <button onClick={() => setDay(null)} className={cls('chip', !day && '!border-accent bg-accent !text-white')}>{t('All days')}</button>
               {days.map((d, i) => (
-                <button key={d} onClick={() => setDay(d)} className={cls('chip', day && sameDay(day, d) && '!border-accent bg-accent !text-white')}>
-                  {t('Day {n}', { n: i + 1 })} · {dateLong(d).replace(/,? \d{4}$/, '')}
+                <button key={d} onClick={() => setDay(d)} className={cls('chip', day && sameDay(day, d) && '!border-accent bg-accent !text-white', past(d) && 'opacity-60')}>
+                  {t('Day {n}', { n: i + 1 })} · {dateLong(d).replace(/,? \d{4}$/, '')}{past(d) && <span className="text-[11px] font-semibold uppercase">· {t('Ended')}</span>}
                 </button>
               ))}
             </div>
@@ -130,9 +136,11 @@ export default function Concert() {
           <div className="mt-5 space-y-3">
             {listings.length ? listings.map((l, i) => <Reveal key={l.id} delay={i * 60}><ListingRow l={l} color={c.seat_layout ? colorOf(l.category_id) : null} preview={c.preview} /></Reveal>)
               : <Empty icon={Ticket} title={c.on_sale ? t('SOLD OUT') : t('Sales closed')}>
-                  {c.on_sale ? t('No tickets are available in this category right now. New listings appear here as soon as they are approved.') : t('This concert is no longer on sale.')}
+                  {day && past(day) ? t('This show day has already taken place, so its tickets are no longer on sale.')
+                    : c.on_sale ? t('No tickets are available in this category right now. New listings appear here as soon as they are approved.') : t('This concert is no longer on sale.')}
                 </Empty>}
           </div>
+          </>}
           {c.description && <><h2 className="mt-12 text-2xl font-bold">{t('About this concert')}</h2><p className="mt-3 whitespace-pre-line leading-relaxed text-muted">{c.description}</p></>}
         </div>
         <aside className="space-y-4">
@@ -145,6 +153,31 @@ export default function Concert() {
         </aside>
       </div>
     </div>
+  )
+}
+
+function EndedPanel({ c, last }) {
+  const { t } = useT()
+  const link = useLink()
+  const Icon = c.cancelled ? CalendarX2 : CalendarCheck2
+  return (
+    <section className="card overflow-hidden">
+      <div className={cls('flex items-start gap-4 p-5 sm:p-6', c.cancelled ? 'bg-bad/5' : 'bg-accent/5')}>
+        <span className={cls('grid h-12 w-12 shrink-0 place-items-center rounded-2xl', c.cancelled ? 'bg-bad/10 text-bad' : 'bg-accent/10 text-accent')}><Icon className="h-6 w-6" /></span>
+        <div className="min-w-0">
+          <h2 className="text-xl font-bold">{c.cancelled ? t('This concert was cancelled') : t('This concert has ended')}</h2>
+          <p className="mt-1 text-[14px] leading-relaxed text-muted">
+            {c.cancelled ? t('Tickets are no longer on sale. If you bought a ticket on TicketNest, our team will contact you about your refund.')
+              : t('It took place on {date} at {venue}. Tickets are no longer on sale.', { date: dateLong(last), venue: c.venue })}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2 border-t border-line p-4 sm:px-6">
+        <Link to={link(`/artists/${c.artist.slug}`)} className="btn-primary">{t('More {name} concerts', { name: c.artist.name })}<ArrowRight className="h-4 w-4" /></Link>
+        <Link to={link('/concerts')} className="btn-ghost">{t('See upcoming concerts')}</Link>
+        <Link to={link('/tickets')} className="btn-ghost">{t('My tickets')}</Link>
+      </div>
+    </section>
   )
 }
 

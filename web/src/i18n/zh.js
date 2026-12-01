@@ -662,4 +662,13 @@ export default {
   "It's a different ticket, submit anyway": '这是另一张票，仍然提交',
   'Saved, your listing is still on sale': '已保存，你的挂单仍在售',
   'Lowering the price or quantity keeps your listing on sale. Other changes are reviewed again first.': '降低价格或数量后挂单继续在售。其他更改需先重新审核。',
+  'Concert ended': '演唱会已结束',
+  'Ended': '已结束',
+  'This show day has already taken place, so its tickets are no longer on sale.': '这一场已经举行，门票不再出售。',
+  'This concert was cancelled': '这场演唱会已取消',
+  'This concert has ended': '这场演唱会已经结束',
+  'Tickets are no longer on sale. If you bought a ticket on TicketNest, our team will contact you about your refund.': '门票已停止出售。如果你在 TicketNest 购买了门票，我们的团队会联系你办理退款。',
+  'It took place on {date} at {venue}. Tickets are no longer on sale.': '演出已于 {date} 在 {venue} 举行。门票不再出售。',
+  'More {name} concerts': '更多 {name} 演唱会',
+  'See upcoming concerts': '查看即将举行的演唱会',
 }

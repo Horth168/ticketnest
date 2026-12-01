@@ -662,4 +662,13 @@ export default {
   "It's a different ticket, submit anyway": 'វាជាសំបុត្រផ្សេង ដាក់ស្នើដដែល',
   'Saved, your listing is still on sale': 'បានរក្សាទុក ការដាក់លក់របស់អ្នកនៅតែលក់',
   'Lowering the price or quantity keeps your listing on sale. Other changes are reviewed again first.': 'ការបញ្ចុះតម្លៃ ឬចំនួន រក្សាការដាក់លក់ឱ្យនៅលក់ដដែល។ ការផ្លាស់ប្តូរផ្សេងទៀតត្រូវពិនិត្យម្តងទៀតជាមុនសិន។',
+  'Concert ended': 'ការប្រគុំតន្ត្រីបានបញ្ចប់',
+  'Ended': 'បានបញ្ចប់',
+  'This show day has already taken place, so its tickets are no longer on sale.': 'ថ្ងៃសម្តែងនេះបានកន្លងផុតហើយ ដូច្នេះសំបុត្ររបស់វាលែងលក់ទៀតហើយ។',
+  'This concert was cancelled': 'ការប្រគុំតន្ត្រីនេះត្រូវបានលុបចោល',
+  'This concert has ended': 'ការប្រគុំតន្ត្រីនេះបានបញ្ចប់ហើយ',
+  'Tickets are no longer on sale. If you bought a ticket on TicketNest, our team will contact you about your refund.': 'សំបុត្រលែងលក់ទៀតហើយ។ ប្រសិនបើអ្នកបានទិញសំបុត្រនៅលើ TicketNest ក្រុមយើងនឹងទាក់ទងអ្នកអំពីការសងប្រាក់វិញ។',
+  'It took place on {date} at {venue}. Tickets are no longer on sale.': 'វាបានប្រព្រឹត្តទៅនៅថ្ងៃ {date} នៅ {venue}។ សំបុត្រលែងលក់ទៀតហើយ។',
+  'More {name} concerts': 'ការប្រគុំតន្ត្រី {name} ផ្សេងទៀត',
+  'See upcoming concerts': 'មើលការប្រគុំតន្ត្រីខាងមុខ',
 }

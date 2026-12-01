@@ -215,6 +215,8 @@ def _concert_detail(slug: str, db: Session, user: User | None):
     return {**concert_card(c, st.get(c.id)), "description": c.description, "doors_open": c.doors_open,
             "delivery_info": c.delivery_info,
             "artist": artist_out(c.artist), "categories": cats, "on_sale": on_sale,
+            "ended": c.status == ConcertStatus.completed or (c.status != ConcertStatus.cancelled and c.last_at < now),
+            "cancelled": c.status == ConcertStatus.cancelled,
             "sold_out": on_sale and total == 0, "seat_layout": c.seat_layout, "is_demo": c.is_demo,
             "preview": not c.is_published or c.is_demo,
             "listings": [{**listing_public(db, l), "seller_sales": sales.get(l.seller_id, 0)}
@@ -225,7 +227,7 @@ def _concert_detail(slug: str, db: Session, user: User | None):
 @router.get("/listings/{listing_id}/quote")
 def listing_quote(listing_id: int, quantity: int = Query(1, ge=1, le=10), db: Session = Depends(get_db)):
     l = db.get(L, listing_id)
-    if not l or l.status not in PUBLIC_LISTING or not l.concert.is_published:
+    if not l or l.status not in PUBLIC_LISTING or not l.concert.is_published or l.event_at < utcnow():
         raise HTTPException(404, "This listing is no longer on sale")
     q = quote_for(db, l.price_cents, quantity)
     return {"listing": {**listing_public(db, l), "concert": concert_card(l.concert)},
