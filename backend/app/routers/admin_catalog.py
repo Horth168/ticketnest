@@ -114,14 +114,34 @@ def get_concert(concert_id: int, db: Session = Depends(get_db), _: User = Depend
 
 def _apply_categories(db: Session, c: Concert, cats) -> None:
     seen = set()
-    by_id = {x.id: x for x in c.categories}
-    for i, ci in enumerate(cats):
-        key = ci.name.lower()
+    for ci in cats:
+        key = ci.name.strip().lower()
         if key in seen:
             raise HTTPException(422, f"Category '{ci.name}' is listed twice")
         seen.add(key)
+    # A category is matched by its NAME first: retyping names to reorder rows (e.g. the "CAT 4" row becomes
+    # "VIP" and the "VIP" row becomes "CAT 7") just reorders them. Renaming rows in place would swap names
+    # between categories that listings already point to, and trips the one-name-per-concert rule mid-save.
+    existing = list(c.categories)
+    by_name = {x.name.strip().lower(): x for x in existing}
+    by_id = {x.id: x for x in existing}
+    claimed: dict[int, TicketCategory] = {}
+    for i, ci in enumerate(cats):
+        row = by_name.get(ci.name.strip().lower())
+        if row is not None:
+            claimed[i] = row
+    used = {id(r) for r in claimed.values()}
+    for i, ci in enumerate(cats):     # a true rename: the old name is gone from the form and the new one is new
+        if i in claimed or not ci.id:
+            continue
+        row = by_id.get(ci.id)
+        if row is not None and id(row) not in used and row.name.strip().lower() not in seen:
+            claimed[i] = row
+            used.add(id(row))
+    leftovers = [x for x in existing if id(x) not in used]
+    for i, ci in enumerate(cats):
         face = to_cents(ci.face_value) if ci.face_value not in (None, "") else None
-        row = by_id.pop(ci.id, None) if ci.id else None
+        row = claimed.get(i)
         if row is None:
             row = TicketCategory()
             c.categories.append(row)       # added once (concert= in the constructor added it twice)
@@ -130,7 +150,7 @@ def _apply_categories(db: Session, c: Concert, cats) -> None:
         if ci.is_active:
             row.is_proposed = False      # an admin switched a seller's proposed category on
         row.map_zones = ",".join(z.strip() for z in (ci.map_zones or "").split(",") if z.strip())[:400]
-    for leftover in by_id.values():   # removed from the form
+    for leftover in leftovers:   # removed from the form
         if db.query(TicketListing.id).filter_by(category_id=leftover.id).first():
             leftover.is_active = False   # listings use it: hide, don't delete
         else:
