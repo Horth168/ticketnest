@@ -655,4 +655,11 @@ export default {
   'Already on TicketNest, no need to request it': '已在 TicketNest 上，无需申请',
   'Is it one of these? They are already on TicketNest': '是其中之一吗？它们已在 TicketNest 上',
   'Sell here': '在这里出售',
+  'You already listed this ticket': '你已经挂售过这张票',
+  'You already have listing #{id} for the same concert, category and seat. To change the price, edit that listing instead. Listing one ticket twice could sell it to two buyers.': '你已有同一演唱会、票种和座位的挂单 #{id}。要更改价格，请编辑那个挂单。同一张票挂两次可能会卖给两位买家。',
+  'Lowering the price keeps your listing on sale, no new review needed.': '降价后挂单继续在售，无需重新审核。',
+  'Edit my listing #{id}': '编辑我的挂单 #{id}',
+  "It's a different ticket, submit anyway": '这是另一张票，仍然提交',
+  'Saved, your listing is still on sale': '已保存，你的挂单仍在售',
+  'Lowering the price or quantity keeps your listing on sale. Other changes are reviewed again first.': '降低价格或数量后挂单继续在售。其他更改需先重新审核。',
 }

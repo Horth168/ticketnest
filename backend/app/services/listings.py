@@ -114,3 +114,31 @@ def propose_category(db: Session, concert, name: str, user: User):
     audit.log(db, "category.propose", "category", cat.id, actor=user, data={"name": name, "concert_id": concert.id})
     return cat
 
+
+ACTIVE_FOR_DUPLICATES = (ListingStatus.pending, ListingStatus.approved, ListingStatus.available, ListingStatus.reserved)
+
+
+def _seat_key(seat: str | None) -> str:
+    import re
+    return re.sub(r"[^a-z0-9]", "", (seat or "").lower())
+
+
+def find_duplicate(db: Session, *, seller_id: int | None, concert_id: int, category_id: int, show_at, seat_info: str,
+                   exclude_id: int | None = None) -> TicketListing | None:
+    """The same seller's still-active listing for the same concert, show day, category and seat: very likely the
+    same physical ticket listed twice (e.g. relisted at a lower price), which could be sold to two buyers."""
+    from app.utils import as_aware
+    if seller_id is None:
+        return None
+    q = db.query(TicketListing).filter(TicketListing.seller_id == seller_id, TicketListing.concert_id == concert_id,
+                                       TicketListing.category_id == category_id,
+                                       TicketListing.status.in_(ACTIVE_FOR_DUPLICATES))
+    if exclude_id:
+        q = q.filter(TicketListing.id != exclude_id)
+    want_day, want_seat = (as_aware(show_at) if show_at else None), _seat_key(seat_info)
+    for l in q.order_by(TicketListing.id):
+        day = as_aware(l.show_at) if l.show_at else None
+        same_day = (day is None and want_day is None) or bool(day and want_day and abs((day - want_day).total_seconds()) < 60)
+        if same_day and _seat_key(l.seat_info) == want_seat:
+            return l
+    return None

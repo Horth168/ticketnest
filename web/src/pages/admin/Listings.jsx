@@ -129,6 +129,7 @@ function ListingDetail() {
             <p className="mb-2 font-semibold">Details</p>
             {l.show_at && <Row k="Show day" v={`${showDayLabel(l.concert, l.show_at) || dateTime(l.show_at)} · ${time(l.show_at)}`} />}
             {l.category_proposed && <p className="mb-2 rounded-xl bg-accent/10 p-3 text-[13px] text-accent">🆕 <b>New category requested by the seller: {l.category}</b>. Approving this listing adds it to the concert for everyone. To use a different name, reject with a note, or rename it in Concerts first.</p>}
+            {l.duplicate_of && <p className="mb-2 rounded-xl bg-warn/10 p-3 text-[13px] text-warn">⚠️ <b>Possible duplicate of <Link className="underline" to={`../${l.duplicate_of.id}`} relative="path">listing #{l.duplicate_of.id}</Link></b> ({usd2(l.duplicate_of.price_cents)}, {l.duplicate_of.status}): same seller, category and seat. The seller says it is a different ticket, so check both proofs before approving.</p>}
             <Row k="Category" v={l.category_proposed ? `${l.category} (new)` : l.category} /><Row k="Seat" v={l.seat_info || '—'} /><Row k="Type" v={TICKET_TYPES[l.ticket_type]} />
             <Row k="Quantity" v={`${l.quantity} (sold ${l.quantity_sold}, held ${l.quantity_reserved}, available ${l.available})`} />
             <Row k="Original (face) price" v={usd2(l.original_price_cents)} /><Row k={l.seller ? 'Seller listing price' : 'Listing price'} v={usd2(l.price_cents)} />

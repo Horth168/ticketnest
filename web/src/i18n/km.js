@@ -655,4 +655,11 @@ export default {
   'Already on TicketNest, no need to request it': 'មាននៅលើ TicketNest រួចហើយ មិនចាំបាច់ស្នើសុំទេ',
   'Is it one of these? They are already on TicketNest': 'តើជាមួយក្នុងចំណោមទាំងនេះទេ? វាមាននៅលើ TicketNest រួចហើយ',
   'Sell here': 'លក់នៅទីនេះ',
+  'You already listed this ticket': 'អ្នកបានដាក់លក់សំបុត្រនេះរួចហើយ',
+  'You already have listing #{id} for the same concert, category and seat. To change the price, edit that listing instead. Listing one ticket twice could sell it to two buyers.': 'អ្នកមានការដាក់លក់ #{id} សម្រាប់ការប្រគុំតន្ត្រី ប្រភេទ និងកៅអីដដែលរួចហើយ។ ដើម្បីប្តូរតម្លៃ សូមកែការដាក់លក់នោះជំនួសវិញ។ ការដាក់លក់សំបុត្រតែមួយពីរដង អាចលក់វាទៅអ្នកទិញពីរនាក់។',
+  'Lowering the price keeps your listing on sale, no new review needed.': 'ការបញ្ចុះតម្លៃ រក្សាការដាក់លក់របស់អ្នកឱ្យនៅលក់ដដែល មិនចាំបាច់ពិនិត្យម្តងទៀតទេ។',
+  'Edit my listing #{id}': 'កែការដាក់លក់ #{id} របស់ខ្ញុំ',
+  "It's a different ticket, submit anyway": 'វាជាសំបុត្រផ្សេង ដាក់ស្នើដដែល',
+  'Saved, your listing is still on sale': 'បានរក្សាទុក ការដាក់លក់របស់អ្នកនៅតែលក់',
+  'Lowering the price or quantity keeps your listing on sale. Other changes are reviewed again first.': 'ការបញ្ចុះតម្លៃ ឬចំនួន រក្សាការដាក់លក់ឱ្យនៅលក់ដដែល។ ការផ្លាស់ប្តូរផ្សេងទៀតត្រូវពិនិត្យម្តងទៀតជាមុនសិន។',
 }

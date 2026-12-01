@@ -78,6 +78,10 @@ def listing_owner(db: Session, l: TicketListing) -> dict:
 def listing_admin(db: Session, l: TicketListing) -> dict:
     d = listing_owner(db, l)
     d["category_proposed"] = l.category.is_proposed
+    from app.services.listings import find_duplicate
+    dup = find_duplicate(db, seller_id=l.seller_id, concert_id=l.concert_id, category_id=l.category_id,
+                         show_at=l.show_at, seat_info=l.seat_info, exclude_id=l.id)
+    d["duplicate_of"] = {"id": dup.id, "price_cents": dup.price_cents, "status": dup.status.value} if dup else None
     d["seller"] = ({"id": l.seller.id, "name": l.seller.full_name, "email": l.seller.email,
                     "telegram_username": l.seller.telegram_username, "phone": l.seller.phone} if l.seller else None)
     d["reviewed_at"] = iso(l.reviewed_at)

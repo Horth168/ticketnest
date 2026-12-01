@@ -297,7 +297,7 @@ export function MyListings() {
           ))}
         </div>
       )}
-      <EditListing l={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); toast(t('Saved — your listing is back in review')) }} />
+      <EditListing l={edit} onClose={() => setEdit(null)} onSaved={(r) => { setEdit(null); load(); toast(r?.status === 'available' ? t('Saved, your listing is still on sale') : t('Saved — your listing is back in review')) }} />
     </div>
   )
 }
@@ -310,12 +310,12 @@ function EditListing({ l, onClose, onSaved }) {
   if (!l) return null
   const save = async (e) => {
     e.preventDefault(); setError(null)
-    try { await api(`/api/sell/listings/${l.id}`, { method: 'PATCH', body: f }); onSaved() } catch (err) { setError(err) }
+    try { onSaved(await api(`/api/sell/listings/${l.id}`, { method: 'PATCH', body: f })) } catch (err) { setError(err) }
   }
   return (
     <Modal open onClose={onClose} title={t('Edit listing #{id}', { id: l.id })}>
       <form onSubmit={save} className="space-y-4">
-        <p className="text-sm text-muted">{t('Changes are reviewed again before the listing goes back on sale.')}</p>
+        <p className="text-sm text-muted">{l.status === 'available' ? t('Lowering the price or quantity keeps your listing on sale. Other changes are reviewed again first.') : t('Changes are reviewed again before the listing goes back on sale.')}</p>
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('Price (USD)')}><input className="input" inputMode="decimal" value={f.price || ''} onChange={(e) => setF({ ...f, price: e.target.value })} /></Field>
           <Field label={t('Quantity')}><input className="input" type="number" min={Math.max(1, l.quantity_sold)} value={f.quantity || 1} onChange={(e) => setF({ ...f, quantity: Number(e.target.value) })} /></Field>

@@ -1,9 +1,9 @@
 import HumanCheck, { useHuman } from '../components/HumanCheck'
 import { MyConcertRequests, RequestConcertCard, RequestConcertModal } from '../components/ConcertRequest'
-import { Check, ChevronLeft, FileText, ImagePlus, Info, Plus, QrCode, Receipt, Search, ShieldCheck, Trash2 } from 'lucide-react'
+import { AlertTriangle, Check, ChevronLeft, FileText, ImagePlus, Info, Plus, QrCode, Receipt, Search, ShieldCheck, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Empty, ErrorNote, Field, Loading, Poster, Row, Spinner } from '../components/ui'
+import { Empty, ErrorNote, Field, Loading, Modal, Poster, Row, Spinner } from '../components/ui'
 import { useApp, useLink } from '../context/App'
 import { useT } from '../i18n'
 import { api } from '../lib/api'
@@ -87,9 +87,11 @@ export default function Sell() {
     f.contact_name.trim().length >= 2 && f.contact_telegram.replace('@', '').trim().length >= 4 && f.payout_account_name.trim().length >= 2 && f.payout_account_number.trim().length >= 4,
     f.confirm_owner,
   ]
-  const submit = async () => {
-    setBusy(true); setError(null)
+  const [dup, setDup] = useState(null)   // { id, message } when this looks like a ticket already listed
+  const submit = async (differentTicket = false) => {
+    setBusy(true); setError(null); setDup(null)
     const fd = new FormData()
+    if (differentTicket === true) fd.append('different_ticket', 'true')
     fd.append('concert_id', concert.id)
     Object.entries(f).forEach(([k, v]) => { if (!['files', 'receipts', 'payout_qr'].includes(k) && v !== null && v !== undefined && !(k === 'category_id' && f.new_category.trim())) fd.append(k, typeof v === 'boolean' ? String(v) : v) })
     f.files.forEach((file) => fd.append('files', file))
@@ -100,7 +102,10 @@ export default function Sell() {
       haptic('success')
       toast(t('Listing submitted for approval'))
       nav(link('/account/listings'), { replace: true })
-    } catch (e) { setError(e); haptic('error') } finally { setBusy(false) }
+    } catch (e) {
+      const d = e.status === 409 && e.errors?.find?.((x) => x.field === 'duplicate_of')
+      if (d) { setDup({ id: d.message, message: e.message }); haptic('warning') } else { setError(e); haptic('error') }
+    } finally { setBusy(false) }
   }
   const next = () => (step === 5 ? submit() : go(step + 1))
   useMainButton(step === 0 ? null : step === 5 ? t('Submit for approval') : t('Continue'), next, { enabled: ok[step], loading: busy })
@@ -286,6 +291,20 @@ export default function Sell() {
           </div>
         )}
       </div>
+
+      <Modal open={!!dup} onClose={() => setDup(null)} title={t('You already listed this ticket')}>
+        {dup && (
+          <div className="space-y-4">
+            <div className="flex gap-3 rounded-2xl bg-warn/10 p-4">
+              <AlertTriangle className="h-5 w-5 shrink-0 text-warn" />
+              <p className="text-[13.5px] leading-relaxed">{t('You already have listing #{id} for the same concert, category and seat. To change the price, edit that listing instead. Listing one ticket twice could sell it to two buyers.', { id: dup.id })}</p>
+            </div>
+            <p className="text-[13px] text-muted">{t('Lowering the price keeps your listing on sale, no new review needed.')}</p>
+            <button className="btn-primary w-full" onClick={() => nav(link('/account/listings'))}>{t('Edit my listing #{id}', { id: dup.id })}</button>
+            <button className="btn-ghost w-full" disabled={busy} onClick={() => submit(true)}>{busy && <Spinner className="h-4 w-4" />}{t("It's a different ticket, submit anyway")}</button>
+          </div>
+        )}
+      </Modal>
 
       {step > 0 && !window.Telegram?.WebApp?.initData && (
         <div className="mt-6 flex justify-end">

@@ -28,7 +28,7 @@ def test_new_category_hidden_until_listing_approved(client, setup):
     admin_view = client.get(f"/api/admin/listings/{l['id']}", headers=setup["admin"]).json()
     assert admin_view["category_proposed"] is True
     # a second seller typing the same name (any case) reuses it instead of making a duplicate
-    assert _list(client, setup, new_category="cat 8").json()["category"] == "CAT 8"
+    assert _list(client, setup, new_category="cat 8", seat_info="Sec 402").json()["category"] == "CAT 8"
     with SessionLocal() as s:
         assert s.query(TicketCategory).filter(TicketCategory.name == "CAT 8").count() == 1
     # approving the listing makes the category permanent and public

@@ -52,8 +52,31 @@ def new_listing(db: Session, listing: TicketListing) -> None:
             f"Proof files: {len(listing.files)}\nStatus: <b>Pending Approval</b>"
             + (f"\n🆕 <b>New category requested by the seller: {e(listing.category.name)}</b>\n"
                "Approving this listing adds it to the concert for everyone." if listing.category.is_proposed else "")
+            + _duplicate_line(db, listing)
             + _admin_link(f"/listings/{listing.id}"))
     tg.queue_admin(db, text, kind="listing_new", buttons=listing_buttons(listing.id))
+
+
+def _duplicate_line(db: Session, listing: TicketListing) -> str:
+    from app.services.listings import find_duplicate
+    dup = find_duplicate(db, seller_id=listing.seller_id, concert_id=listing.concert_id,
+                         category_id=listing.category_id, show_at=listing.show_at, seat_info=listing.seat_info,
+                         exclude_id=listing.id)
+    if not dup:
+        return ""
+    return (f"\n⚠️ <b>Possible duplicate of listing #{dup.id}</b> (same seller, category and seat, "
+            f"{fmt_usd2(dup.price_cents)}). The seller says it is a different ticket: check the proof before approving.")
+
+
+def listing_lowered(db: Session, listing: TicketListing, old_price: int, old_qty: int) -> None:
+    parts = []
+    if listing.price_cents != old_price:
+        parts.append(f"Price: {fmt_usd2(old_price)} → <b>{fmt_usd2(listing.price_cents)}</b>")
+    if listing.quantity != old_qty:
+        parts.append(f"Quantity: {old_qty} → <b>{listing.quantity}</b>")
+    tg.queue_admin(db, f"💸 <b>{_site(db)} — LISTING UPDATED</b>\nListing: #{listing.id}\n{_listing_line(listing)}\n"
+                       + "\n".join(parts) + "\nStill on sale (a lower price or fewer tickets needs no new review)."
+                       + _admin_link(f"/listings/{listing.id}"), kind="listing_price")
 
 
 def listing_reviewed(db: Session, listing: TicketListing, approved: bool, by: str) -> None:

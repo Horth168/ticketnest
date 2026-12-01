@@ -52,7 +52,7 @@ async def create_listing(request: Request,
                          contact_name: str = Form(...), contact_phone: str = Form(""), contact_telegram: str = Form(...),
                          payout_method: str = Form(...), payout_account_name: str = Form(...),
                          payout_account_number: str = Form(...), confirm_owner: bool = Form(...),
-                         show_at: str = Form(""),
+                         show_at: str = Form(""), different_ticket: bool = Form(False),
                          files: list[UploadFile] = File(...),
                          receipts: list[UploadFile] = File(...),
                          payout_qr: UploadFile | None = File(None),
@@ -75,6 +75,18 @@ async def create_listing(request: Request,
             raise HTTPException(400, "Choose a ticket category for this concert")
     if not 1 <= quantity <= 20:
         raise HTTPException(422, "Quantity must be between 1 and 20")
+    from app.services.listings import find_duplicate
+    dup = find_duplicate(db, seller_id=user.id, concert_id=concert.id, category_id=cat.id, show_at=show_day,
+                         seat_info=seat_info)
+    if dup and not different_ticket:
+        from fastapi.responses import JSONResponse
+        cat_name = cat.name
+        db.rollback()
+        return JSONResponse(status_code=409, content={
+            "detail": f"You already listed this ticket (listing #{dup.id}, {cat_name}"
+                      + (f", {dup.seat_info}" if dup.seat_info else "") + "). To change the price, edit that listing "
+                      "instead: Account > My listings > Edit. Listing the same ticket twice could sell it to two buyers.",
+            "errors": [{"field": "duplicate_of", "message": str(dup.id)}]})
     if ticket_type not in {t.value for t in TicketType}:
         raise HTTPException(422, "Choose a ticket type")
     try:
@@ -180,11 +192,15 @@ def _check_price_cap(db: Session, price_cents: int, face_cents: int) -> None:
 @router.patch("/listings/{listing_id}")
 def edit_listing(listing_id: int, body: ListingEditIn, user: User = Depends(get_current_user),
                  db: Session = Depends(get_db)):
-    """Pending/rejected listings can be changed freely (and go back to review). A live listing can only
-    change price or quantity while nobody is checking out, and goes back to review too."""
+    """Pending/rejected listings can be changed freely (and go back to review). On a live listing, lowering the
+    price or the quantity keeps it on sale (nothing a buyer relies on gets worse); any other change goes back to
+    review. Nothing can change while a buyer is checking out."""
     l = _own(db, user, listing_id)
     if l.status not in (ListingStatus.pending, ListingStatus.rejected, ListingStatus.available) or l.quantity_reserved:
         raise HTTPException(400, "This listing can't be edited right now")
+    was_live = l.status == ListingStatus.available
+    before = {"price": l.price_cents, "original": l.original_price_cents, "qty": l.quantity, "seat": l.seat_info,
+              "notes": l.notes, "type": l.ticket_type, "show": l.show_at}
     if body.price is not None:
         l.price_cents = _price(str(body.price), "listing price")
     if body.original_price is not None:
@@ -203,15 +219,22 @@ def edit_listing(listing_id: int, body: ListingEditIn, user: User = Depends(get_
     if body.show_at is not None and not l.quantity_sold:
         from app.services.listings import resolve_show_day
         l.show_at = resolve_show_day(l.concert, body.show_at)
+    stays_live = (was_live and l.price_cents <= before["price"] and l.original_price_cents == before["original"]
+                  and l.quantity <= before["qty"] and l.seat_info == before["seat"] and l.notes == before["notes"]
+                  and l.ticket_type == before["type"] and l.show_at == before["show"])
     if l.quantity_sold and l.quantity_sold == l.quantity:
         l.status = ListingStatus.sold
+    elif stays_live:
+        l.status = ListingStatus.available   # a lower price / fewer tickets: stays on sale
     else:
-        l.status = ListingStatus.pending  # every change is reviewed again before it is public
+        l.status = ListingStatus.pending  # any other change is reviewed again before it is public
     l.rejection_reason = ""
     audit.log(db, "listing.edit", "listing", l.id, actor=user, data=body.model_dump(exclude_none=True, mode="json"))
     db.flush()
     if l.status == ListingStatus.pending:
         notify.new_listing(db, l)
+    elif stays_live and (l.price_cents != before["price"] or l.quantity != before["qty"]):
+        notify.listing_lowered(db, l, before["price"], before["qty"])
     db.commit()
     return listing_owner(db, l)
 
