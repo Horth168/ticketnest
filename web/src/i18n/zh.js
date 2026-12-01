@@ -651,4 +651,8 @@ export default {
   'Not uploaded': '未上传',
   'View QR': '查看二维码',
   'Replace QR': '更换二维码',
+  'This concert is already on TicketNest. Sell your tickets there instead.': '这场演唱会已在 TicketNest 上。请直接在那里出售你的门票。',
+  'Already on TicketNest, no need to request it': '已在 TicketNest 上，无需申请',
+  'Is it one of these? They are already on TicketNest': '是其中之一吗？它们已在 TicketNest 上',
+  'Sell here': '在这里出售',
 }

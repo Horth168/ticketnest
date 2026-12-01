@@ -6,6 +6,8 @@ is already on TicketNest) → the customer gets a Telegram message and an email,
 """
 from __future__ import annotations
 
+import re
+import unicodedata
 from datetime import timedelta
 
 from fastapi import HTTPException
@@ -49,6 +51,51 @@ def existing_match(db: Session, artist_name: str, starts_at) -> Concert | None:
             .order_by(Concert.starts_at).first())
 
 
+# words that say nothing about WHICH concert it is
+_FILLER = {"the", "a", "an", "of", "in", "at", "and", "x", "live", "world", "tour", "concert", "fan", "fanmeeting",
+           "meeting", "fancon", "asia", "encore", "show", "day", "2024", "2025", "2026", "2027"}
+SAME_SHOW_DAYS = 2
+
+
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKC", text or "").lower()))
+
+
+def _same_artist(concert: Concert, artist_name: str, title: str = "") -> bool:
+    """True when the request is clearly about this concert's artist, even if the customer typed the tour name
+    into the artist box ("BTS WORLD TOUR ARIRANG") or the name in another case/spacing."""
+    asked = _words(f"{artist_name} {title}")
+    artist = _words(concert.artist.name) - _FILLER
+    if artist and artist <= asked:
+        return True
+    typed = _words(artist_name) - _FILLER
+    return bool(typed) and typed <= (_words(f"{concert.artist.name} {concert.title}") - _FILLER)
+
+
+def _same_dates(concert: Concert, starts_at) -> bool:
+    start = as_aware(starts_at)
+    return concert.days[0] - timedelta(days=SAME_SHOW_DAYS) <= start <= concert.last_at + timedelta(days=SAME_SHOW_DAYS)
+
+
+def listed_matches(db: Session, artist_name: str, title: str = "", starts_at=None, limit: int = 3) -> list[Concert]:
+    """Upcoming concerts already on TicketNest that the customer is probably asking for. With a date, only
+    shows within a couple of days of it count; without one (while typing), any upcoming show by that artist."""
+    if len((artist_name or "").strip()) < 2:
+        return []
+    rows = (db.query(Concert).join(Artist)
+            .filter(Concert.is_published.is_(True), Concert.is_demo.is_(False), Concert.ends_at >= utcnow(),
+                    Concert.status != ConcertStatus.cancelled)
+            .order_by(Concert.starts_at).all())
+    out = [c for c in rows if _same_artist(c, artist_name, title) and (starts_at is None or _same_dates(c, starts_at))]
+    return out[:limit]
+
+
+def match_out(c: Concert) -> dict:
+    return {"id": c.id, "slug": c.slug, "title": c.title, "artist": c.artist.name, "city": c.city,
+            "venue": c.venue, "starts_at": iso(c.starts_at), "days": [iso(d) for d in c.days],
+            "poster_url": getattr(c, "poster_url", None)}
+
+
 def out(r: ConcertRequest, *, admin: bool = False, db: Session | None = None) -> dict:
     d = {"id": r.id, "artist_name": r.artist_name, "title": r.title, "venue": r.venue, "city": r.city,
          "country": r.country, "starts_at": iso(r.starts_at), "categories": r.categories, "link": r.link,
@@ -73,6 +120,24 @@ def create(db: Session, user: User, data: dict) -> ConcertRequest:
         raise HTTPException(429, f"You already have {pending} requests waiting. Please wait until our team has checked them.")
     if as_aware(data["starts_at"]) < utcnow():
         raise HTTPException(422, "This concert date is in the past")
+    listed = listed_matches(db, data["artist_name"], data.get("title", ""), data["starts_at"], limit=1)
+    if listed:
+        c = listed[0]
+        raise HTTPException(409, f"{c.title} ({fmt_local(c.starts_at, '%d %b %Y')}) is already on TicketNest, so there is "
+                                 "no need to request it. Pick it from the list and sell your tickets right away.")
+    start = as_aware(data["starts_at"])
+    for old in (db.query(ConcertRequest).filter(ConcertRequest.user_id == user.id,
+                                                ConcertRequest.status != ConcertRequestStatus.approved,
+                                                ConcertRequest.created_at >= utcnow() - timedelta(days=30)).all()):
+        same = (_words(old.artist_name) - _FILLER) & (_words(data["artist_name"]) - _FILLER)
+        if not same or abs(as_aware(old.starts_at) - start) > timedelta(days=SAME_SHOW_DAYS):
+            continue
+        if old.status == ConcertRequestStatus.pending:
+            raise HTTPException(409, "You already asked us to add this concert. Our team is checking it and will "
+                                     "message you soon, there is no need to send it again.")
+        why = f" Reason: {old.admin_note}" if old.admin_note else ""
+        raise HTTPException(409, "Our team already checked this concert request and could not approve it." + why +
+                                 " Please don't send it again. If you think this is a mistake, message our support on Telegram.")
     r = ConcertRequest(user_id=user.id, **data)
     db.add(r)
     db.flush()

@@ -651,4 +651,8 @@ export default {
   'Not uploaded': 'មិនទាន់បានផ្ទុកឡើង',
   'View QR': 'មើល QR',
   'Replace QR': 'ប្តូរ QR',
+  'This concert is already on TicketNest. Sell your tickets there instead.': 'ការប្រគុំតន្ត្រីនេះមាននៅលើ TicketNest រួចហើយ។ សូមលក់សំបុត្ររបស់អ្នកនៅទីនោះ។',
+  'Already on TicketNest, no need to request it': 'មាននៅលើ TicketNest រួចហើយ មិនចាំបាច់ស្នើសុំទេ',
+  'Is it one of these? They are already on TicketNest': 'តើជាមួយក្នុងចំណោមទាំងនេះទេ? វាមាននៅលើ TicketNest រួចហើយ',
+  'Sell here': 'លក់នៅទីនេះ',
 }

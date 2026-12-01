@@ -63,8 +63,11 @@ def test_telegram_buttons_approve_and_reject(client, setup):
 
 def test_duplicate_links_to_existing_concert(client, setup):
     c = setup["concert"]   # "World Tour Test Show" by BLACKPINK, 30 days from now
-    with SessionLocal() as s:
-        starts = s.get(Concert, c["id"]).starts_at
+    with SessionLocal() as s:     # a hidden (not yet published) concert can't be found by customers
+        row = s.get(Concert, c["id"])
+        row.is_published = False
+        starts = row.starts_at
+        s.commit()
     r = client.post("/api/sell/concert-requests", headers=setup["seller"],
                     json=_body(artist_name="blackpink", title="BP Bangkok", starts_at=starts.isoformat())).json()
     item = client.get("/api/admin/concert-requests", headers=setup["admin"]).json()["items"][0]
@@ -80,12 +83,47 @@ def test_request_limits_and_validation(client, setup):
     assert client.post("/api/sell/concert-requests", headers=setup["seller"],
                        json=_body(starts_at=(utcnow() - timedelta(days=1)).isoformat())).status_code == 422
     assert client.post("/api/sell/concert-requests", headers=setup["seller"], json=_body(link="javascript:alert(1)")).status_code == 422
-    for i in range(3):
-        assert client.post("/api/sell/concert-requests", headers=setup["seller"], json=_body(title=f"Show {i}")).status_code == 201
-    assert client.post("/api/sell/concert-requests", headers=setup["seller"], json=_body(title="Show 4")).status_code == 429
+    for name in ("IVE", "TWICE", "NCT"):
+        assert client.post("/api/sell/concert-requests", headers=setup["seller"],
+                           json=_body(artist_name=name, title=f"{name} Show")).status_code == 201
+    assert client.post("/api/sell/concert-requests", headers=setup["seller"],
+                       json=_body(artist_name="ATEEZ", title="ATEEZ Show")).status_code == 429
 
 
 def test_in_app_browser_errors_are_not_alerted():
     alerts._seen.clear(); alerts._sent.clear(); alerts._sent_web.clear()
     assert alerts.client_error("Error invoking postMessage: Java object is gone", "/", "navigation_performance_logger_android:1") is False
     assert alerts.client_error("TypeError: x is undefined", "/", "index.js:1") is True
+
+
+def test_already_listed_concert_cannot_be_requested(client, setup):
+    c = setup["concert"]   # "World Tour Test Show" by BLACKPINK, published, 30 days from now
+    with SessionLocal() as s:
+        starts = s.get(Concert, c["id"]).starts_at
+    # the form warns while typing, even when the tour name is typed into the artist box
+    m = client.get("/api/sell/concert-requests/match", headers=setup["seller"],
+                   params={"artist": "BLACKPINK WORLD TOUR"}).json()
+    assert [x["slug"] for x in m] == [c["slug"]]
+    assert client.get("/api/sell/concert-requests/match", headers=setup["seller"], params={"artist": "IVE"}).json() == []
+    # and the server refuses the request for the same show (a day off still counts)
+    r = client.post("/api/sell/concert-requests", headers=setup["seller"],
+                    json=_body(artist_name="blackpink world tour", title="BP in Bangkok",
+                               starts_at=(starts + timedelta(days=1)).isoformat()))
+    assert r.status_code == 409 and "already on TicketNest" in r.json()["detail"]
+    assert not _admin_texts()                       # admins are not bothered
+    # a different show by the same artist months later is still allowed
+    assert client.post("/api/sell/concert-requests", headers=setup["seller"],
+                       json=_body(artist_name="BLACKPINK", starts_at=(starts + timedelta(days=90)).isoformat())).status_code == 201
+
+
+def test_same_request_cannot_be_sent_twice(client, setup):
+    rid = client.post("/api/sell/concert-requests", headers=setup["seller"], json=_body()).json()["id"]
+    again = client.post("/api/sell/concert-requests", headers=setup["seller"], json=_body(title="SEVENTEEN again"))
+    assert again.status_code == 409 and "already asked" in again.json()["detail"]
+    assert client.post(f"/api/admin/concert-requests/{rid}/reject", headers=setup["admin"],
+                       json={"reason": "Not announced yet"}).status_code == 200
+    after = client.post("/api/sell/concert-requests", headers=setup["seller"], json=_body())
+    assert after.status_code == 409 and "Not announced yet" in after.json()["detail"]
+    assert len(_admin_texts()) == 1
+    # another customer can still ask
+    assert client.post("/api/sell/concert-requests", headers=setup["buyer"], json=_body()).status_code == 201

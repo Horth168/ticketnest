@@ -247,6 +247,23 @@ def my_concert_requests(user: User = Depends(get_current_user), db: Session = De
     return [creq.out(r) for r in rows]
 
 
+@router.get("/concert-requests/match")
+@limiter.limit("60/minute")
+def concert_request_match(request: Request, artist: str = "", title: str = "", starts_at: str = "",
+                          user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """While a customer fills in the request form: concerts already on TicketNest that look like the same one,
+    so they can sell straight away instead of requesting it again."""
+    from datetime import datetime
+    from app.services import concert_requests as creq
+    when = None
+    if starts_at:
+        try:
+            when = datetime.fromisoformat(starts_at.replace("Z", "+00:00"))
+        except ValueError:
+            when = None
+    return [creq.match_out(c) for c in creq.listed_matches(db, artist[:120], title[:200], when)]
+
+
 @router.post("/concert-requests", status_code=201, dependencies=[Depends(require_human)])
 @limiter.limit("6/hour")
 def request_concert(request: Request, body: ConcertRequestIn, user: User = Depends(get_current_user),

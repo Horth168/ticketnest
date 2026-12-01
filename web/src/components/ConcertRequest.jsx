@@ -1,19 +1,19 @@
 // "Can't find your concert?" — customers ask TicketNest to add a concert so they can sell tickets for it.
 // The admin group gets a Telegram alert with Approve / Reject; the customer is told within about 2–3 hours.
-import { CalendarPlus, CheckCircle2, Clock, XCircle } from 'lucide-react'
+import { AlertTriangle, CalendarPlus, CheckCircle2, ChevronRight, Clock, XCircle } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useApp } from '../context/App'
 import { useT } from '../i18n'
 import { api } from '../lib/api'
-import { cls, dateLong, fromLocalInput } from '../lib/format'
+import { cls, dateLong, dayRange, fromLocalInput } from '../lib/format'
 import { haptic } from '../lib/telegram'
 import HumanCheck, { useHuman } from './HumanCheck'
-import { ErrorNote, Field, Modal } from './ui'
+import { ErrorNote, Field, Modal, Poster } from './ui'
 import { DateTimePicker } from './Picker'
 
 const EMPTY = { artist_name: '', title: '', venue: '', city: '', country: '', starts_at: '', categories: '', link: '', notes: '' }
 
-export function RequestConcertModal({ open, onClose, onDone, initialArtist = '' }) {
+export function RequestConcertModal({ open, onClose, onDone, onSell, initialArtist = '' }) {
   const { toast } = useApp()
   const { t } = useT()
   const human = useHuman()
@@ -23,7 +23,18 @@ export function RequestConcertModal({ open, onClose, onDone, initialArtist = '' 
   const [sent, setSent] = useState(false)
   useEffect(() => { if (open) { setF({ ...EMPTY, artist_name: initialArtist }); setError(null); setSent(false) } }, [open, initialArtist])
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
-  const ready = f.artist_name.trim() && f.title.trim().length >= 2 && f.venue.trim().length >= 2 && f.city.trim().length >= 2 &&
+  // concerts already on TicketNest that look like the one being typed: sell there instead of requesting
+  const [matches, setMatches] = useState([])
+  useEffect(() => {
+    if (!open || f.artist_name.trim().length < 2) { setMatches([]); return }
+    const id = setTimeout(() => {
+      const qs = new URLSearchParams({ artist: f.artist_name.trim(), title: f.title.trim(), starts_at: f.starts_at ? fromLocalInput(f.starts_at) : '' })
+      api(`/api/sell/concert-requests/match?${qs}`).then(setMatches).catch(() => setMatches([]))
+    }, 350)
+    return () => clearTimeout(id)
+  }, [open, f.artist_name, f.title, f.starts_at])
+  const blocked = !!f.starts_at && matches.length > 0
+  const ready = !blocked && f.artist_name.trim() && f.title.trim().length >= 2 && f.venue.trim().length >= 2 && f.city.trim().length >= 2 &&
     f.country.trim().length >= 2 && f.starts_at
   const submit = async () => {
     setBusy(true); setError(null)
@@ -46,6 +57,7 @@ export function RequestConcertModal({ open, onClose, onDone, initialArtist = '' 
         <div className="space-y-3">
           <p className="rounded-xl bg-accent/5 p-3 text-[12.5px] leading-relaxed text-muted">{t('Tell us about the concert you have tickets for. We check that it is a real, announced concert, then add it, usually within 2–3 hours.')}</p>
           <Field label={t('Artist')}><input className="input" value={f.artist_name} onChange={set('artist_name')} placeholder="e.g. SEVENTEEN" maxLength={120} /></Field>
+          {matches.length > 0 && <AlreadyListed matches={matches} blocked={blocked} onSell={onSell} />}
           <Field label={t('Concert name')}><input className="input" value={f.title} onChange={set('title')} placeholder="e.g. SEVENTEEN World Tour in Singapore" maxLength={200} /></Field>
           <Field label={t('Date and start time (Cambodia time)')}><DateTimePicker value={f.starts_at} onChange={(v) => setF((s) => ({ ...s, starts_at: v }))} title={t('Date and start time')} /></Field>
           <Field label={t('Venue')}><input className="input" value={f.venue} onChange={set('venue')} placeholder="e.g. National Stadium" maxLength={200} /></Field>
@@ -58,10 +70,36 @@ export function RequestConcertModal({ open, onClose, onDone, initialArtist = '' 
           <Field label={t('Notes (optional)')}><textarea className="input min-h-[70px]" value={f.notes} onChange={set('notes')} maxLength={1000} /></Field>
           <HumanCheck human={human} className="flex justify-center" />
           <ErrorNote error={error} />
+          {blocked && <p className="text-center text-[12.5px] font-medium text-warn">{t('This concert is already on TicketNest. Sell your tickets there instead.')}</p>}
           <button className="btn-primary w-full" disabled={!ready || busy} onClick={submit}>{busy ? t('Sending…') : t('Send request')}</button>
         </div>
       )}
     </Modal>
+  )
+}
+
+function AlreadyListed({ matches, blocked, onSell }) {
+  const { t } = useT()
+  return (
+    <div className={cls('rounded-2xl border p-3', blocked ? 'border-warn/50 bg-warn/10' : 'border-accent/30 bg-accent/5')}>
+      <p className="flex items-start gap-2 text-[13px] font-semibold">
+        <AlertTriangle className={cls('mt-0.5 h-4 w-4 shrink-0', blocked ? 'text-warn' : 'text-accent')} />
+        <span>{blocked ? t('Already on TicketNest, no need to request it') : t('Is it one of these? They are already on TicketNest')}</span>
+      </p>
+      <div className="mt-2 space-y-2">
+        {matches.map((c) => (
+          <button key={c.id} type="button" onClick={() => onSell?.(c.slug)}
+            className="flex w-full items-center gap-3 rounded-xl bg-surface p-2 text-left shadow-sm transition hover:ring-2 hover:ring-accent/30">
+            <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg"><Poster src={c.poster_url} title={c.title} artist={c.artist} /></div>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 text-sm font-semibold leading-snug">{c.title}</p>
+              <p className="truncate text-[12px] text-muted">{c.city} · {(({ day, mon }) => `${day} ${mon}`)(dayRange(c))}</p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-accent px-3 py-1.5 text-[12px] font-semibold text-white">{t('Sell here')}<ChevronRight className="h-3.5 w-3.5" /></span>
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 

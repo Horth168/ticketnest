@@ -139,7 +139,7 @@ export default function Sell() {
               {!shown.length && <Empty title={t('No concert matches your search')}>{t('Check the spelling, or request the concert below.')}</Empty>}
             </div>
             <RequestConcertCard onClick={() => setReqOpen(true)} />
-            <RequestConcertModal open={reqOpen} onClose={() => setReqOpen(false)} onDone={() => setReqRefresh((n) => n + 1)} initialArtist={shown.length ? '' : q} />
+            <RequestConcertModal open={reqOpen} onClose={() => setReqOpen(false)} onDone={() => setReqRefresh((n) => n + 1)} onSell={(slug) => { setReqOpen(false); pickSlug(slug) }} initialArtist={shown.length ? '' : q} />
           </div>
         ))}
 
