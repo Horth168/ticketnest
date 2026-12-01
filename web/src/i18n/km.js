@@ -621,4 +621,7 @@ export default {
   'Date and start time (Cambodia time)': 'កាលបរិច្ឆេទ និងម៉ោងចាប់ផ្តើម (ម៉ោងកម្ពុជា)',
   'Your tickets are for': 'សំបុត្ររបស់អ្នកសម្រាប់',
   'This concert has {n} show days. These tickets are only valid on the day above.': 'ការប្រគុំតន្ត្រីនេះមាន {n} ថ្ងៃ។ សំបុត្រទាំងនេះប្រើបានតែនៅថ្ងៃខាងលើប៉ុណ្ណោះ។',
+  'per ticket · incl. {pct} fee': 'ក្នុងមួយសំបុត្រ · រួមថ្លៃសេវា {pct}',
+  'per ticket': 'ក្នុងមួយសំបុត្រ',
+  'incl. {pct} fee': 'រួមថ្លៃសេវា {pct}',
 }

@@ -621,4 +621,7 @@ export default {
   'Date and start time (Cambodia time)': '日期和开始时间（柬埔寨时间）',
   'Your tickets are for': '你的门票日期',
   'This concert has {n} show days. These tickets are only valid on the day above.': '本演唱会共有 {n} 天。这些门票仅在上述日期有效。',
+  'per ticket · incl. {pct} fee': '每张 · 含 {pct} 服务费',
+  'per ticket': '每张',
+  'incl. {pct} fee': '含 {pct} 服务费',
 }

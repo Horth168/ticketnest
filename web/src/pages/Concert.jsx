@@ -1,4 +1,4 @@
-import { BadgeCheck, Bell, BellRing, CalendarDays, Clock, Eye, Info, MapPin, Maximize2, MessageCircle, Minus, Plus, Share2, ShieldCheck, Ticket, X } from 'lucide-react'
+import { Armchair, BadgeCheck, Bell, BellRing, CalendarDays, Clock, Eye, Info, MapPin, Maximize2, MessageCircle, Minus, Plus, Share2, ShieldCheck, Ticket, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -216,39 +216,56 @@ export function ListingRow({ l, color = null, preview = false }) {
   const [qty, setQty] = useState(1)
   const reserved = l.status === 'reserved' || l.available === 0
   const max = Math.min(10, l.available)
+  const tone = color || 'rgb(var(--accent))'
+  const chip = 'inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-semibold'
   return (
-    <div className={cls('card card-hover flex flex-col gap-4 p-4 sm:flex-row sm:items-center', reserved && 'opacity-70')}>
-      <div className="flex min-w-0 flex-1 items-start gap-4">
-        <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent/10 text-center font-display text-[13px] font-bold leading-tight text-accent"
-          style={color ? { background: `${color}22`, color } : undefined}>{l.category.length > 8 ? l.category.split(' ').map((w) => w[0]).join('') : l.category}
-          {color && <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full ring-2 ring-surface" style={{ background: color }} />}</div>
-        <div className="min-w-0">
-          <ShowDate at={l.event_at} day={l.show_day} days={l.show_days} className="mb-1.5" />
-          <p className="font-semibold">{l.category}{l.seat_info && <span className="font-normal text-muted"> · {l.seat_info}</span>}</p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">{t(TICKET_TYPES[l.ticket_type])} · {t(l.seller_label)}
-            {l.face_value_or_less && <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11.5px] font-semibold text-accent">{t('Face value or less')}</span>}
-            {l.seller_sales > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-good/10 px-2 py-0.5 text-[11.5px] font-semibold text-good"><BadgeCheck className="h-3.5 w-3.5" />{t('{n} sold', { n: l.seller_sales })}</span>}</p>
-          {l.notes && <p className="mt-1 line-clamp-2 text-[13px] text-muted">{l.notes}</p>}
-          <p className="mt-1 text-[12px] text-muted">{t('Seller price {price} + {pct} fee', { price: usd(l.price_cents), pct: pct(settings?.fees?.buyer_markup_bps ?? 1500) })}</p>
+    <div className={cls('group relative overflow-hidden rounded-[22px] border border-line bg-surface shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-lift', reserved && 'opacity-70')}>
+      {/* category colour strip */}
+      <span className="absolute inset-y-0 left-0 w-1.5" style={{ background: `linear-gradient(180deg, ${tone}, ${tone}66)` }} />
+      <div className="py-4 pl-5 pr-4 sm:pl-6">
+        <div className="flex items-start justify-between gap-3">
+          <ShowDate at={l.event_at} day={l.show_day} days={l.show_days} />
+          {l.available > 0 && l.available <= 2 && !reserved && <span className="shrink-0 rounded-full bg-warn/10 px-2 py-1 text-[11px] font-bold text-warn">{t('{n} left', { n: l.available })}</span>}
         </div>
+        <div className="mt-3 flex items-center gap-2.5">
+          <span className="h-3 w-3 shrink-0 rounded-full ring-4" style={{ background: tone, '--tw-ring-color': `${color || 'rgb(var(--accent) / 1)'}33` }} />
+          <h3 className="min-w-0 truncate font-display text-[20px] font-bold leading-tight">{l.category}</h3>
+        </div>
+        {l.seat_info && <p className="mt-1.5 flex items-start gap-1.5 text-[13.5px] text-ink/80"><Armchair className="mt-0.5 h-4 w-4 shrink-0 text-muted" /><span className="min-w-0">{l.seat_info}</span></p>}
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <span className={cls(chip, 'bg-raised text-muted')}><Ticket className="h-3.5 w-3.5" />{t(TICKET_TYPES[l.ticket_type])}</span>
+          <span className={cls(chip, 'bg-good/10 text-good')}><ShieldCheck className="h-3.5 w-3.5" />{t(l.seller_label)}</span>
+          {l.face_value_or_less && <span className={cls(chip, 'bg-accent/10 text-accent')}><BadgeCheck className="h-3.5 w-3.5" />{t('Face value or less')}</span>}
+          {l.seller_sales > 0 && <span className={cls(chip, 'bg-good/10 text-good')}><BadgeCheck className="h-3.5 w-3.5" />{t('{n} sold', { n: l.seller_sales })}</span>}
+        </div>
+        {l.notes && <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-muted">{l.notes}</p>}
       </div>
-      <div className="flex items-center justify-between gap-4 sm:justify-end">
-        <div className="text-right">
-          <p className="font-display text-xl font-bold tabular-nums">{usd(l.buyer_price_cents)}</p>
-          <p className="text-[12px] text-muted">{reserved ? t('On hold — check back soon') : t('per ticket · {n} left', { n: l.available })}</p>
+
+      {/* perforated tear line, like a real ticket stub */}
+      <div className="relative h-0">
+        <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full border border-line bg-bg" />
+        <span className="absolute -right-3 -top-3 h-6 w-6 rounded-full border border-line bg-bg" />
+        <span className="absolute inset-x-5 top-0 border-t-2 border-dashed border-line" />
+      </div>
+
+      <div className="flex items-center justify-between gap-3 py-3.5 pl-5 pr-4 sm:pl-6">
+        <div className="min-w-0">
+          <p className="font-display text-[26px] font-bold leading-none tabular-nums">{usd(l.buyer_price_cents)}</p>
+          {reserved ? <p className="mt-1 text-[11.5px] text-muted">{t('On hold — check back soon')}</p>
+            : <p className="mt-1 text-[11.5px] leading-tight text-muted">{t('per ticket')}<br />{t('incl. {pct} fee', { pct: pct(settings?.fees?.buyer_markup_bps ?? 1500) })}</p>}
         </div>
         {!reserved && (
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {max > 1 && (
-              <div className="flex items-center rounded-xl border border-line">
-                <button className="grid h-10 w-9 place-items-center text-muted disabled:opacity-30" disabled={qty <= 1} onClick={() => setQty(qty - 1)} aria-label={t('Fewer')}><Minus className="h-4 w-4" /></button>
-                <span className="w-6 text-center text-sm font-semibold tabular-nums">{qty}</span>
-                <button className="grid h-10 w-9 place-items-center text-muted disabled:opacity-30" disabled={qty >= max} onClick={() => setQty(qty + 1)} aria-label={t('More')}><Plus className="h-4 w-4" /></button>
+              <div className="flex h-11 items-center rounded-full border border-line bg-raised">
+                <button className="grid h-11 w-9 place-items-center text-muted transition active:scale-90 disabled:opacity-30" disabled={qty <= 1} onClick={() => setQty(qty - 1)} aria-label={t('Fewer')}><Minus className="h-4 w-4" /></button>
+                <span className="w-5 text-center text-[15px] font-bold tabular-nums">{qty}</span>
+                <button className="grid h-11 w-9 place-items-center text-muted transition active:scale-90 disabled:opacity-30" disabled={qty >= max} onClick={() => setQty(qty + 1)} aria-label={t('More')}><Plus className="h-4 w-4" /></button>
               </div>
             )}
             {preview
-              ? <span className="rounded-xl border border-line px-3 py-2 text-[13px] font-semibold text-muted">{t('Demo only')}</span>
-              : <button className="btn-accent h-10" onClick={() => nav(link(`/checkout/${l.id}?qty=${qty}`))}>{t('Buy')}</button>}
+              ? <span className="rounded-full border border-line px-4 py-2.5 text-[13px] font-semibold text-muted">{t('Demo only')}</span>
+              : <button className="holo-bg h-11 rounded-full px-6 text-[15px] font-bold text-white shadow-[0_10px_24px_-8px_rgba(214,90,200,.7)] transition hover:brightness-110 active:scale-95" onClick={() => nav(link(`/checkout/${l.id}?qty=${qty}`))}>{t('Buy')}</button>}
           </div>
         )}
       </div>
