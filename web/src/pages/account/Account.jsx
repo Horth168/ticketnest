@@ -12,6 +12,7 @@ import { prepareFiles } from '../../lib/files'
 import { cls, dateLong, dateShort, dateTime, usd2 } from '../../lib/format'
 import { inTelegram } from '../../lib/telegram'
 import { openFile } from '../../lib/api'
+import { Select } from '../../components/Picker'
 
 const TITLES = { settings: 'Profile & settings', listings: 'My listings', wallet: 'Wallet & withdrawals', invoices: 'Invoices', orders: 'My orders' }
 export const PAYOUT_NOTE = 'You are paid after the concert, not when a buyer buys your ticket. Your earnings (listing price minus commission) reach your wallet 24 to 48 hours after the concert ends, once the buyer has the ticket and has not reported a problem. You can then request a withdrawal.'
@@ -118,7 +119,7 @@ export function Profile() {
         <Section icon={CreditCard} title={t('Payout details')} sub={t('Where we send your earnings when you sell tickets.')}>
           <p className="mb-5 flex gap-2 rounded-xl bg-accent/5 p-3.5 text-[13px] leading-relaxed text-muted"><Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{t(PAYOUT_NOTE)}</p>
           <form className="grid gap-4 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); save(p, 'payout') }}>
-            <Field label={t('Bank / wallet')}><select className="input" value={p.payout_method} onChange={(e) => setP({ ...p, payout_method: e.target.value })}>{['ABA', 'ACLEDA', 'Wing', 'Bakong', 'Other bank'].map((m) => <option key={m}>{m}</option>)}</select></Field>
+            <Field label={t('Bank / wallet')}><Select title={t('Bank / wallet')} value={p.payout_method} onChange={(v) => setP({ ...p, payout_method: v })} options={['ABA', 'ACLEDA', 'Wing', 'Bakong', 'Other bank'].map((m) => [m, t(m)])} /></Field>
             <Field label={t('Account name')}><input className="input" value={p.payout_account_name} onChange={(e) => setP({ ...p, payout_account_name: e.target.value })} /></Field>
             <Field label={t('Account number')}><input className="input" inputMode="numeric" value={p.payout_account_number} onChange={(e) => setP({ ...p, payout_account_number: e.target.value })} /></Field>
             <div className="sm:col-span-3"><button className="btn-ghost" disabled={busy === 'payout'}>{busy === 'payout' && <Spinner className="h-4 w-4" />}{t('Save payout details')}</button></div>
@@ -393,7 +394,7 @@ function WithdrawModal({ open, onClose, max, user, onDone }) {
           <div className="flex gap-2"><input className="input" inputMode="decimal" value={f.amount} onChange={set('amount')} placeholder={(max / 100).toFixed(2)} />
             <button type="button" className="btn-ghost" onClick={() => setF({ ...f, amount: (max / 100).toFixed(2) })}>{t('Max')}</button></div>
         </Field>
-        <Field label={t('Bank / wallet')}><select className="input" value={f.method} onChange={set('method')}>{['ABA', 'ACLEDA', 'Wing', 'Bakong', 'Other bank'].map((m) => <option key={m}>{m}</option>)}</select></Field>
+        <Field label={t('Bank / wallet')}><Select title={t('Bank / wallet')} value={f.method} onChange={(v) => setF({ ...f, method: v })} options={['ABA', 'ACLEDA', 'Wing', 'Bakong', 'Other bank'].map((m) => [m, t(m)])} /></Field>
         <Field label={t('Account name')}><input className="input" value={f.account_name} onChange={set('account_name')} /></Field>
         <Field label={t('Account number')}><input className="input" inputMode="numeric" value={f.account_number} onChange={set('account_number')} /></Field>
         {!user?.payout?.has_qr && <p className="text-[12px] text-muted">{t('Tip: upload your bank QR in Profile → Payout details so we can pay you faster.')}</p>}

@@ -9,6 +9,7 @@ import { api } from '../lib/api'
 import { useT } from '../i18n'
 import { Reveal } from '../components/Motion'
 import { cls } from '../lib/format'
+import { DateTimePicker, Select } from '../components/Picker'
 
 const KEYS = ['q', 'artist', 'country', 'city', 'venue', 'category', 'date_from', 'date_to', 'available']
 
@@ -57,8 +58,8 @@ export default function Explore({ compact = false }) {
       <Sel label={t('Venue')} value={params.get('venue')} onChange={(v) => set('venue', v)} options={(filters?.venues || []).map((c) => [c, c])} />
       <Sel label={t('Ticket category')} value={params.get('category')} onChange={(v) => set('category', v)} options={(filters?.categories || []).map((c) => [c, c])} />
       <div className="grid grid-cols-2 gap-3">
-        <label className="block min-w-0"><span className="label">{t('From')}</span><input type="date" className="input h-12" value={params.get('date_from')?.slice(0, 10) || ''} onChange={(e) => set('date_from', e.target.value)} /></label>
-        <label className="block min-w-0"><span className="label">{t('To')}</span><input type="date" className="input h-12" value={params.get('date_to')?.slice(0, 10) || ''} onChange={(e) => set('date_to', e.target.value ? `${e.target.value}T23:59:59` : '')} /></label>
+        <div className="min-w-0"><span className="label">{t('From')}</span><DateTimePicker mode="date" className="h-12" placeholder={t('Any date')} value={params.get('date_from')?.slice(0, 10) || ''} onChange={(v) => set('date_from', v)} title={t('From')} /></div>
+        <div className="min-w-0"><span className="label">{t('To')}</span><DateTimePicker mode="date" className="h-12" placeholder={t('Any date')} min={params.get('date_from')?.slice(0, 10) || ''} value={params.get('date_to')?.slice(0, 10) || ''} onChange={(v) => set('date_to', v ? `${v}T23:59:59` : '')} title={t('To')} /></div>
       </div>
       <button type="button" role="switch" aria-checked={!!params.get('available')} onClick={() => set('available', params.get('available') ? '' : '1')}
         className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 text-left text-sm font-medium transition hover:bg-raised">
@@ -111,16 +112,10 @@ export default function Explore({ compact = false }) {
 function Sel({ label, value, onChange, options }) {
   const { t } = useT()
   return (
-    <label className="block min-w-0">
+    <div className="block min-w-0">
       <span className="label">{label}</span>
-      <span className="relative block">
-        <select className={cls('input h-12 appearance-none pr-10', value && 'border-accent/50 font-semibold')} value={value || ''} onChange={(e) => onChange(e.target.value)}>
-          <option value="">{t('All')}</option>
-          {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-      </span>
-    </label>
+      <Select title={label} value={value || ''} onChange={onChange} className={cls('h-12', value && 'border-accent/50 font-semibold')} options={[['', t('All')], ...options]} />
+    </div>
   )
 }
 

@@ -8,6 +8,7 @@ import { useApp } from '../../context/App'
 import { api } from '../../lib/api'
 import { dateTime, fromLocalInput, toLocalInput as localInput } from '../../lib/format'
 import { H, Tabs } from './AdminApp'
+import { DateTimePicker } from '../../components/Picker'
 
 const TONE = { pending: 'warn', approved: 'good', rejected: 'bad' }
 
@@ -90,7 +91,7 @@ function ApproveModal({ r, onClose, onDone }) {
       <div className="mt-3 space-y-3">
         <Field label="Artist (an existing artist with the same name is reused)"><input className="input" value={f.artist_name} onChange={set('artist_name')} /></Field>
         <Field label="Concert name"><input className="input" value={f.title} onChange={set('title')} /></Field>
-        <Field label="Date and start time"><input className="input" type="datetime-local" value={f.starts_at} onChange={set('starts_at')} /></Field>
+        <Field label="Date and start time"><DateTimePicker value={f.starts_at} onChange={(v) => setF((s) => ({ ...s, starts_at: v }))} title="Concert date & time" /></Field>
         <Field label="Venue"><input className="input" value={f.venue} onChange={set('venue')} /></Field>
         <div className="grid grid-cols-2 gap-2">
           <Field label="City"><input className="input" value={f.city} onChange={set('city')} /></Field>

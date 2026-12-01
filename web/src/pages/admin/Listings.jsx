@@ -8,6 +8,7 @@ import { useApp } from '../../context/App'
 import { api, openFile } from '../../lib/api'
 import { concertDays, dateLong, dateTime, showDayLabel, TICKET_TYPES, time, usd2 } from '../../lib/format'
 import { H, Tabs } from './AdminApp'
+import { Select } from '../../components/Picker'
 
 export default function Listings() {
   return <Routes><Route index element={<ListingList />} /><Route path=":id" element={<ListingDetail />} /></Routes>
@@ -224,9 +225,9 @@ function ManualListing({ open, onClose, onDone }) {
   return (
     <Modal open={open} onClose={onClose} title="Add TicketNest tickets">
       <div className="space-y-3">
-        <Field label="Concert"><select className="input" value={f.concert_id} onChange={(e) => setF({ ...f, concert_id: e.target.value, category_id: '' })}><option value="">Choose…</option>{concerts.map((x) => <option key={x.id} value={x.id}>{x.title} · {x.city}</option>)}</select></Field>
-        {c && concertDays(c).length > 1 && <Field label="Show day"><select className="input" value={f.show_at || ''} onChange={set('show_at')}><option value="">Choose…</option>{concertDays(c).map((d, i) => <option key={d} value={d}>Day {i + 1} · {dateTime(d)}</option>)}</select></Field>}
-        <Field label="Category"><select className="input" value={f.category_id} onChange={set('category_id')}><option value="">Choose…</option>{c?.categories.filter((k) => k.is_active).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></Field>
+        <Field label="Concert"><Select title="Concert" value={f.concert_id} onChange={(v) => setF({ ...f, concert_id: v, category_id: '', show_at: '' })} options={concerts.map((x) => [x.id, x.title, `${x.city} · ${dateTime(x.starts_at)}`])} /></Field>
+        {c && concertDays(c).length > 1 && <Field label="Show day"><Select title="Show day" value={f.show_at || ''} onChange={(v) => setF({ ...f, show_at: v })} options={concertDays(c).map((d, i) => [d, `Day ${i + 1}`, dateTime(d)])} /></Field>}
+        <Field label="Category"><Select title="Category" value={f.category_id} onChange={(v) => setF({ ...f, category_id: v })} disabled={!c} placeholder={c ? 'Choose…' : 'Choose a concert first'} options={(c?.categories || []).filter((k) => k.is_active).map((k) => [k.id, k.name])} /></Field>
         <div className="grid grid-cols-3 gap-2">
           <Field label="Price (USD)"><input className="input" value={f.price} onChange={set('price')} /></Field>
           <Field label="Face value"><input className="input" value={f.original_price} onChange={set('original_price')} /></Field>

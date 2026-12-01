@@ -10,6 +10,7 @@ import { H, Tabs } from './AdminApp'
 import { PayoutQr } from './Listings'
 import ConcertRequests from './ConcertRequests'
 import SeatMap, { CAT_COLORS, LAYOUTS } from '../../components/SeatMap'
+import { DateTimePicker, Select } from '../../components/Picker'
 
 export default function Ops() {
   return (
@@ -213,15 +214,15 @@ function ConcertForm({ c, artists, onClose, onSaved }) {
   return (
     <Modal open onClose={onClose} title={c.id ? 'Edit concert' : 'Add concert'} wide>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Artist"><select className="input" value={f.artist_id} onChange={set('artist_id')}><option value="">Choose…</option>{artists.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field>
+        <Field label="Artist"><Select title="Artist" value={f.artist_id} onChange={(v) => setF({ ...f, artist_id: v })} searchable options={artists.map((a) => [a.id, a.name])} /></Field>
         <Field label="Concert name"><input className="input" value={f.title} onChange={set('title')} /></Field>
         <Field label="Venue"><input className="input" value={f.venue} onChange={set('venue')} /></Field>
-        <Field label={(f.extra || []).length ? 'Day 1 · date & time (Cambodia time)' : 'Date & time (Cambodia time)'}><input className="input" type="datetime-local" value={f.starts_at} onChange={set('starts_at')} /></Field>
+        <Field label={(f.extra || []).length ? 'Day 1 · date & time (Cambodia time)' : 'Date & time (Cambodia time)'}><DateTimePicker value={f.starts_at} onChange={(v) => setF({ ...f, starts_at: v })} title="Concert date & time" /></Field>
         <Field label="City"><input className="input" value={f.city} onChange={set('city')} /></Field>
         <Field label="Country"><input className="input" value={f.country} onChange={set('country')} /></Field>
         <Field label="Doors open"><input className="input" value={f.doors_open} onChange={set('doors_open')} placeholder="e.g. 17:30" /></Field>
-        <Field label="Status"><select className="input" value={f.status} onChange={set('status')}>{['scheduled', 'postponed', 'cancelled', 'completed'].map((s) => <option key={s}>{s}</option>)}</select></Field>
-        <Field label="Seat map"><select className="input" value={f.seat_layout || ''} onChange={set('seat_layout')}><option value="">No seat map</option>{Object.entries(LAYOUTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label="Status"><Select title="Status" value={f.status} onChange={(v) => setF({ ...f, status: v })} options={[['scheduled', 'Scheduled', 'On sale as normal'], ['postponed', 'Postponed', 'New date coming; stays on sale'], ['cancelled', 'Cancelled', 'Stops sales'], ['completed', 'Completed', 'The show has happened']]} /></Field>
+        <Field label="Seat map"><Select title="Seat map" value={f.seat_layout || ''} onChange={(v) => setF({ ...f, seat_layout: v })} options={[['', 'No seat map'], ...Object.entries(LAYOUTS)]} /></Field>
       </div>
       <div className="mt-3 rounded-2xl border border-line p-3">
         <p className="text-sm font-semibold">More show days</p>
@@ -229,7 +230,7 @@ function ConcertForm({ c, artists, onClose, onSaved }) {
         {(f.extra || []).map((d, i) => (
           <div key={i} className="mt-2 flex items-center gap-2">
             <span className="w-14 shrink-0 text-[13px] text-muted">Day {i + 2}</span>
-            <input className="input min-w-0 flex-1" type="datetime-local" value={d} onChange={(e) => setF({ ...f, extra: f.extra.map((x, j) => (j === i ? e.target.value : x)) })} />
+            <div className="min-w-0 flex-1"><DateTimePicker value={d} onChange={(v) => setF({ ...f, extra: f.extra.map((x, j) => (j === i ? v : x)) })} title={`Day ${i + 2}`} /></div>
             <button type="button" className="btn-ghost shrink-0 px-3" aria-label="Remove day" onClick={() => setF({ ...f, extra: f.extra.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /></button>
           </div>
         ))}
@@ -401,9 +402,7 @@ function UsersPage() {
                 </div>
                 {canEdit(u) && (
                   <div className="flex items-center gap-2 pl-[56px] sm:pl-0">
-                    <select className="input w-auto py-2 text-[13px]" value={u.role} onChange={(e) => patch(u, { role: e.target.value })} aria-label="Role">
-                      <option value="customer">Customer</option><option value="staff">Staff</option><option value="admin">Admin</option>
-                    </select>
+                    <div className="w-36"><Select size="sm" aria-label="Role" value={u.role} onChange={(v) => v !== u.role && patch(u, { role: v })} options={[['customer', 'Customer'], ['staff', 'Staff', 'Listings, orders, delivery'], ['admin', 'Admin', 'Everything incl. money and settings']]} /></div>
                     <button className={cls('py-2 text-[13px]', u.is_active ? 'btn-ghost hover:!text-bad' : 'btn-accent')} onClick={() => patch(u, { is_active: !u.is_active })}>
                       {u.is_active ? 'Disable' : 'Enable'}
                     </button>
@@ -496,7 +495,7 @@ function SettingsPage() {
           {(preview || s.payments.khqr_account) && <div className="rounded-xl bg-raised p-4 text-sm">{(preview || s.payments.khqr_account).error ? <span className="text-bad">{preview.error}</span> : <>
             <p className="font-semibold">Payments go to:</p><Row k="Name" v={(preview || s.payments.khqr_account).name} /><Row k="Bakong ID" v={(preview || s.payments.khqr_account).bakong_id} /><Row k="Account" v={(preview || s.payments.khqr_account).account || '—'} /></>}</div>}
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="QR currency"><select className="input" {...bind('payments', 'khqr_currency')}><option>USD</option><option>KHR</option></select></Field>
+            <Field label="QR currency"><Select title="QR currency" value={s.payments.khqr_currency ?? 'USD'} onChange={(v) => setS({ ...s, payments: { ...s.payments, khqr_currency: v } })} options={[['USD', 'USD', 'US dollar'], ['KHR', 'KHR', 'Khmer riel']]} /></Field>
             <Field label="QR / ticket hold (minutes)"><input className="input" type="number" {...bind('payments', 'qr_expiry_minutes', true)} /></Field>
             <Field label="Late payment grace (minutes)"><input className="input" type="number" {...bind('payments', 'grace_minutes', true)} /></Field>
           </div>
@@ -511,8 +510,7 @@ function SettingsPage() {
           <Field label="Mini App link" hint="From BotFather, e.g. https://t.me/YourBot/app"><input className="input" {...bind('telegram', 'mini_app_url')} /></Field>
           <div className="grid gap-4 rounded-2xl border border-line p-4 sm:grid-cols-[1fr_160px] sm:items-end">
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.telegram.daily_report} onChange={(e) => setS({ ...s, telegram: { ...s.telegram, daily_report: e.target.checked } })} />Send a daily report to the admin group</label>
-            <Field label="Report time (Phnom Penh)"><select className="input" value={s.telegram.daily_report_hour} onChange={(e) => setS({ ...s, telegram: { ...s.telegram, daily_report_hour: Number(e.target.value) } })}>
-              {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}</select></Field>
+            <Field label="Report time (Phnom Penh)"><Select title="Report time" value={s.telegram.daily_report_hour} onChange={(v) => setS({ ...s, telegram: { ...s.telegram, daily_report_hour: Number(v) } })} options={Array.from({ length: 24 }, (_, h) => [h, `${String(h).padStart(2, '0')}:00`])} /></Field>
           </div>
           <div className="flex flex-wrap gap-5 text-sm">
             <label className="flex items-center gap-2"><input type="checkbox" checked={s.telegram.admin_alerts} onChange={(e) => setS({ ...s, telegram: { ...s.telegram, admin_alerts: e.target.checked } })} />Admin alerts</label>
@@ -680,10 +678,7 @@ function LaunchCleanup({ onDone }) {
       <p className="mt-1 text-[13px] leading-relaxed text-muted">Use once before going public. Keeps admin and staff accounts, artists, settings and the one concert you choose. Deletes every other concert and all test orders, payments, wallets, withdrawals, listings, reviews and customer accounts. A full backup is saved first.</p>
       <div className="mt-4" />
       <Field label="Concert to keep">
-        <select className="input" value={keep} onChange={(e) => setKeep(e.target.value)}>
-          <option value="">Choose…</option>
-          {concerts.map((c) => <option key={c.id} value={c.id}>{c.title} · {c.city}</option>)}
-        </select>
+        <Select title="Concert to keep" value={keep} onChange={(v) => setKeep(String(v))} options={concerts.map((c) => [c.id, c.title, `${c.city} · ${dateTime(c.starts_at)}`])} />
       </Field>
       {keep && !plan && <Loading />}
       {plan && (

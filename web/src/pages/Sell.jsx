@@ -12,6 +12,7 @@ import { cls, concertDays, dateLong, pct, showDayLabel, TICKET_TYPES, time, usd2
 import { haptic } from '../lib/telegram'
 import { useMainButton } from '../tg/hooks'
 import { PAYOUT_NOTE } from './account/Account'
+import { Select } from '../components/Picker'
 
 const STEPS = ['Concert', 'Category', 'Ticket details', 'Proof & receipt', 'Contact & payout', 'Review']
 const MAX = 5
@@ -179,7 +180,7 @@ export default function Sell() {
                 error={overCap ? t('Too high: the most you can ask is ${max}', { max: (Number(f.original_price) * cap / 100).toFixed(2) }) : undefined}>
                 <input className="input" inputMode="decimal" value={f.price} onChange={(e) => set('price', e.target.value)} placeholder="100" /></Field>
               <Field label={t('Quantity')}><input className="input" type="number" min={1} max={20} value={f.quantity} onChange={(e) => set('quantity', Math.max(1, Math.min(20, Number(e.target.value) || 1)))} /></Field>
-              <Field label={t('Ticket type')}><select className="input" value={f.ticket_type} onChange={(e) => set('ticket_type', e.target.value)}>{Object.entries(TICKET_TYPES).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}</select></Field>
+              <Field label={t('Ticket type')}><Select title={t('Ticket type')} value={f.ticket_type} onChange={(v) => set('ticket_type', v)} options={Object.entries(TICKET_TYPES).map(([k, v]) => [k, t(v)])} /></Field>
             </div>
             <Field label={t('Seat number (if any)')}><input className="input" value={f.seat_info} onChange={(e) => set('seat_info', e.target.value)} placeholder={t('e.g. Block B, Row 12, Seats 5–6')} /></Field>
             <Field label={t('Additional information')}><textarea className="input min-h-[88px]" value={f.notes} onChange={(e) => set('notes', e.target.value)} placeholder={t('Anything a buyer should know (transfer method, restrictions…)')} /></Field>
@@ -225,7 +226,7 @@ export default function Sell() {
             <div className="card space-y-4 p-5">
               <p className="font-semibold">{t('Payout details')}</p>
               <div className="grid gap-4 sm:grid-cols-3">
-                <Field label={t('Bank / wallet')}><select className="input" value={f.payout_method} onChange={(e) => set('payout_method', e.target.value)}>{['ABA', 'ACLEDA', 'Wing', 'Bakong', 'Other bank'].map((m) => <option key={m}>{m}</option>)}</select></Field>
+                <Field label={t('Bank / wallet')}><Select title={t('Bank / wallet')} value={f.payout_method} onChange={(v) => set('payout_method', v)} options={['ABA', 'ACLEDA', 'Wing', 'Bakong', 'Other bank'].map((m) => [m, t(m)])} /></Field>
                 <Field label={t('Account name')}><input className="input" value={f.payout_account_name} onChange={(e) => set('payout_account_name', e.target.value)} /></Field>
                 <Field label={t('Account number')}><input className="input" inputMode="numeric" value={f.payout_account_number} onChange={(e) => set('payout_account_number', e.target.value)} /></Field>
               </div>
