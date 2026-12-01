@@ -1,7 +1,8 @@
 import HumanCheck, { useHuman } from '../components/HumanCheck'
+import { MyConcertRequests, RequestConcertCard, RequestConcertModal } from '../components/ConcertRequest'
 import { Check, ChevronLeft, FileText, ImagePlus, Info, QrCode, Receipt, Search, ShieldCheck, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Empty, ErrorNote, Field, Loading, Poster, Row, Spinner } from '../components/ui'
 import { useApp, useLink } from '../context/App'
 import { useT } from '../i18n'
@@ -47,6 +48,9 @@ export default function Sell() {
   const nav = useNavigate()
   const link = useLink()
   const [step, setStep] = useState(0)
+  const [sp] = useSearchParams()
+  const [reqOpen, setReqOpen] = useState(false)
+  const [reqRefresh, setReqRefresh] = useState(0)
   const [concerts, setConcerts] = useState(null)
   const [concert, setConcert] = useState(null)
   const [q, setQ] = useState('')
@@ -66,6 +70,8 @@ export default function Sell() {
     return () => clearTimeout(tm)
   }, [f.price])
   const pick = async (c) => { setConcert(await api(`/api/concerts/${c.slug}`)); set('category_id', null); setStep(1); haptic('light') }
+  const pickSlug = (slug) => pick({ slug }).catch(() => {})
+  useEffect(() => { const slug = sp.get('concert'); if (slug) pickSlug(slug) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const go = (n) => { setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }) }
 
   const priceHigh = Number(f.price) > 0 && Number(f.original_price) > 0 && Number(f.price) > Number(f.original_price) * 3
@@ -119,6 +125,7 @@ export default function Sell() {
       <div key={`s${step}`} className="rise mt-6">
         {step === 0 && (!concerts ? <Loading /> : (
           <div>
+            <MyConcertRequests onSell={pickSlug} refresh={reqRefresh} />
             <div className="relative"><Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /><input className="input pl-10" placeholder={t('Search your concert')} value={q} onChange={(e) => setQ(e.target.value)} /></div>
             <div className="mt-4 space-y-2">
               {shown.map((c) => (
@@ -127,8 +134,10 @@ export default function Sell() {
                   <div className="min-w-0"><p className="truncate font-semibold">{c.title}</p><p className="truncate text-sm text-muted">{c.artist.name} · {c.city} · {dateLong(c.starts_at)}</p></div>
                 </button>
               ))}
-              {!shown.length && <Empty title={t("Can't find your concert?")}>{t("Only concerts added by our team can be listed. Use the chat button or message support and we'll add it.")}</Empty>}
+              {!shown.length && <Empty title={t('No concert matches your search')}>{t('Check the spelling, or request the concert below.')}</Empty>}
             </div>
+            <RequestConcertCard onClick={() => setReqOpen(true)} />
+            <RequestConcertModal open={reqOpen} onClose={() => setReqOpen(false)} onDone={() => setReqRefresh((n) => n + 1)} initialArtist={shown.length ? '' : q} />
           </div>
         ))}
 

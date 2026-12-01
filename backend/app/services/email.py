@@ -329,3 +329,25 @@ def send_concert_alert(to: str, name: str, listing, price_text: str) -> None:
                layout("New tickets on sale", intro, rows, ("See tickets", url),
                       footer="You get this because you tapped “Notify me” for this concert. Turn it off on the concert page."),
                kind="concert_alert")
+
+
+def send_concert_request_result(req, concert, *, approved: bool) -> None:
+    """Tell the customer whether the concert they asked us to add was approved."""
+    user = req.user
+    if not user or not user.email:
+        return
+    site = settings.SITE_URL.rstrip("/")
+    if approved:
+        intro = (f"Hi {escape(user.full_name)}, good news: <b>{escape(concert.title)}</b> is now on TicketNest. "
+                 "You can list your tickets for it now. Every listing is still checked by our team before it goes on sale.")
+        text = f"Your concert request was approved: {concert.title} is now on TicketNest. List your tickets: {site}/sell?concert={concert.slug}"
+        send_later(user.email, f"Concert added: {concert.title} · TicketNest", text,
+                   layout("Your concert request is approved", intro,
+                          button=("Sell my tickets", f"{site}/sell?concert={concert.slug}")), kind="concert_request")
+    else:
+        reason = f" Reason: {escape(req.admin_note)}." if req.admin_note else ""
+        intro = (f"Hi {escape(user.full_name)}, we couldn't add <b>{escape(req.title)}</b> to TicketNest.{reason} "
+                 "If you think this is a mistake, contact our support on Telegram.")
+        text = f"Your request to add {req.title} was not approved.{(' Reason: ' + req.admin_note) if req.admin_note else ''}"
+        send_later(user.email, "About your concert request · TicketNest", text,
+                   layout("Concert request not approved", intro), kind="concert_request")

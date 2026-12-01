@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
 from app.models import Artist, Concert, ConcertStatus, TicketCategory, TicketListing, User
-from app.schemas import ArtistIn, ConcertIn
+from app.schemas import ArtistIn, ConcertIn, ConcertRequestApproveIn, ConcertRequestRejectIn
 from app.security import require_admin, require_staff
 from app.serializers import artist_out, concert_card
 from app.services import audit, storage
@@ -183,3 +183,44 @@ def delete_concert(concert_id: int, db: Session = Depends(get_db), user: User = 
     audit.log(db, "concert.delete", "concert", concert_id, actor=user)
     db.commit()
     return {"ok": True, "message": msg}
+
+
+# ---------------------------------------------------------------- concert requests from customers
+@router.get("/concert-requests")
+def list_concert_requests(status: str = "pending", db: Session = Depends(get_db), _: User = Depends(require_staff)):
+    from app.models import ConcertRequest, ConcertRequestStatus
+    from app.services import concert_requests as creq
+    q = db.query(ConcertRequest)
+    if status in {s.value for s in ConcertRequestStatus}:
+        q = q.filter(ConcertRequest.status == ConcertRequestStatus(status))
+    pending = db.query(func.count(ConcertRequest.id)).filter(ConcertRequest.status == ConcertRequestStatus.pending).scalar()
+    return {"pending": pending, "items": [creq.out(r, admin=True, db=db) for r in q.order_by(ConcertRequest.id.desc()).limit(100)]}
+
+
+@router.post("/concert-requests/{request_id}/approve")
+def approve_concert_request(request_id: int, body: ConcertRequestApproveIn, db: Session = Depends(get_db),
+                            user: User = Depends(require_staff)):
+    from app.models import ConcertRequest
+    from app.services import concert_requests as creq
+    r = db.get(ConcertRequest, request_id)
+    if not r:
+        raise HTTPException(404, "Request not found")
+    overrides = body.model_dump(exclude={"concert_id"}, exclude_none=True)
+    creq.approve(db, r, user, overrides=overrides, link_concert_id=body.concert_id)
+    db.commit()
+    db.refresh(r)
+    return creq.out(r, admin=True, db=db)
+
+
+@router.post("/concert-requests/{request_id}/reject")
+def reject_concert_request(request_id: int, body: ConcertRequestRejectIn, db: Session = Depends(get_db),
+                           user: User = Depends(require_staff)):
+    from app.models import ConcertRequest
+    from app.services import concert_requests as creq
+    r = db.get(ConcertRequest, request_id)
+    if not r:
+        raise HTTPException(404, "Request not found")
+    creq.reject(db, r, body.reason, user)
+    db.commit()
+    db.refresh(r)
+    return creq.out(r, admin=True, db=db)

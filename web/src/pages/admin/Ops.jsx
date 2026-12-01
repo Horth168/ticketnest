@@ -8,6 +8,7 @@ import { api, openFile } from '../../lib/api'
 import { cls, dateTime, pct, usd2 } from '../../lib/format'
 import { H, Tabs } from './AdminApp'
 import { PayoutQr } from './Listings'
+import ConcertRequests from './ConcertRequests'
 import SeatMap, { CAT_COLORS, LAYOUTS } from '../../components/SeatMap'
 
 export default function Ops() {
@@ -16,6 +17,7 @@ export default function Ops() {
       <Route path="payments" element={<Payments />} />
       <Route path="withdrawals" element={<Withdrawals />} />
       <Route path="concerts" element={<Concerts />} />
+      <Route path="concert-requests" element={<ConcertRequests />} />
       <Route path="artists" element={<Artists />} />
       <Route path="users" element={<UsersPage />} />
       <Route path="reports" element={<Reports />} />

@@ -193,3 +193,43 @@ class ListingEditIn(Clean):
     seat_info: str | None = Field(None, max_length=200)
     notes: str | None = Field(None, max_length=2000)
     ticket_type: Literal["e_ticket", "mobile_transfer", "paper", "other"] | None = None
+
+
+# ---------------------------------------------------------------- concert requests
+class ConcertRequestIn(Clean):
+    artist_name: str = Field(min_length=1, max_length=120)
+    title: str = Field(min_length=2, max_length=200)
+    venue: str = Field(min_length=2, max_length=200)
+    city: str = Field(min_length=2, max_length=100)
+    country: str = Field(min_length=2, max_length=100)
+    starts_at: datetime
+    categories: str = Field("", max_length=300)
+    link: str = Field("", max_length=500)
+    notes: str = Field("", max_length=1000)
+
+    @field_validator("artist_name", "title", "venue", "city", "country", "categories", "notes")
+    @classmethod
+    def _txt(cls, v: str) -> str:
+        return clean_text(v, 1000)
+
+    @field_validator("link")
+    @classmethod
+    def _link(cls, v: str) -> str:
+        if v and not v.lower().startswith(("https://", "http://")):
+            raise ValueError("Link must start with https://")
+        return v
+
+
+class ConcertRequestApproveIn(Clean):
+    concert_id: int | None = None          # link to a concert that is already on TicketNest
+    artist_name: str | None = Field(None, max_length=120)
+    title: str | None = Field(None, max_length=200)
+    venue: str | None = Field(None, max_length=200)
+    city: str | None = Field(None, max_length=100)
+    country: str | None = Field(None, max_length=100)
+    starts_at: datetime | None = None
+    categories: str | None = Field(None, max_length=300)
+
+
+class ConcertRequestRejectIn(Clean):
+    reason: str = Field("", max_length=500)

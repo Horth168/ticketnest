@@ -152,7 +152,7 @@ export default function Layout() {
     return () => window.removeEventListener('scroll', f)
   }, [])
   return (
-    <div className="flex min-h-screen flex-col pb-[calc(64px+var(--safe-bottom))] lg:pb-0">
+    <div className="flex min-h-screen flex-col pb-[calc(64px+var(--tab-safe))] lg:pb-0">
       <header className={cls('safe-header sticky top-0 z-50 border-b pt-[var(--safe-top)] transition-all duration-300', scrolled ? 'border-line bg-bg/85 shadow-card backdrop-blur-xl' : 'border-transparent bg-bg/60 backdrop-blur-md')}>
         <div className="page flex h-16 items-center gap-3">
           <Link to="/" aria-label="TicketNest" className="transition hover:opacity-80"><Logo /></Link>
@@ -237,7 +237,7 @@ export function TabBar({ tg = false }) {
   ]
   return (
     <>
-      <nav aria-label="Main" className={cls('fixed inset-x-0 bottom-0 z-[80] border-t border-line/80 bg-surface/85 pb-[var(--safe-bottom)] backdrop-blur-xl', !tg && 'lg:hidden')}>
+      <nav aria-label="Main" className={cls('fixed inset-x-0 bottom-0 z-[80] border-t border-line/80 bg-surface/85 pb-[var(--tab-safe)] backdrop-blur-xl', !tg && 'lg:hidden')}>
         <div className="mx-auto grid h-16 max-w-md grid-cols-5 px-2">
           {tabs.map(([to, label, Icon, on]) => !to ? (
             <button key="trade" onClick={() => { haptic('light'); setSheet((o) => !o) }} aria-label={label} aria-expanded={sheet} className="group flex flex-col items-center justify-center">
@@ -276,7 +276,7 @@ function TradeSheet({ onClose }) {
   return (
     <div className="fixed inset-0 z-[75] lg:hidden" onClick={onClose}>
       <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" style={{ animation: 'fade-in .2s ease' }} />
-      <div className="absolute inset-x-3 bottom-[calc(76px+var(--safe-bottom))] mx-auto max-w-md rounded-3xl border border-line bg-surface p-3 shadow-lift"
+      <div className="absolute inset-x-3 bottom-[calc(76px+var(--tab-safe))] mx-auto max-w-md rounded-3xl border border-line bg-surface p-3 shadow-lift"
         style={{ animation: 'sheet-up .28s cubic-bezier(.2,.8,.2,1)' }} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('Buy · Sell')}>
         <div className="grid grid-cols-2 gap-2.5">
           {cards.map(([to, Icon, title, sub, tone]) => (

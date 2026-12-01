@@ -9,7 +9,7 @@ from app.database import get_db
 from app.limiter import limiter
 from app.models import (Concert, ConcertStatus, ListingStatus, Order, OrderItem, OrderStatus, TicketCategory,
                         TicketImage, TicketListing, TicketType, User)
-from app.schemas import ListingEditIn
+from app.schemas import ConcertRequestIn, ListingEditIn
 from app.security import get_current_user
 from app.serializers import listing_owner
 from app.services import audit, notify, storage, wallet
@@ -226,3 +226,23 @@ def my_proof(listing_id: int, file_id: int, user: User = Depends(get_current_use
         raise HTTPException(404, "File not found")
     return Response(storage.read_private(f.storage_key), media_type=f.content_type,
                     headers={"Cache-Control": "private, no-store", "Content-Disposition": "inline"})
+
+
+# ---------------------------------------------------------------- concert requests
+@router.get("/concert-requests")
+def my_concert_requests(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    from app.models import ConcertRequest
+    from app.services import concert_requests as creq
+    rows = db.query(ConcertRequest).filter(ConcertRequest.user_id == user.id).order_by(ConcertRequest.id.desc()).limit(30)
+    return [creq.out(r) for r in rows]
+
+
+@router.post("/concert-requests", status_code=201, dependencies=[Depends(require_human)])
+@limiter.limit("6/hour")
+def request_concert(request: Request, body: ConcertRequestIn, user: User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    """Ask TicketNest to add a concert that isn't listed yet. An admin reviews it, usually within 2-3 hours."""
+    from app.services import concert_requests as creq
+    r = creq.create(db, user, body.model_dump())
+    db.commit()
+    return creq.out(r)

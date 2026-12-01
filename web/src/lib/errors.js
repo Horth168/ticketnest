@@ -3,7 +3,9 @@
 import { apiUrl } from './api'
 
 const IGNORE = [/ResizeObserver loop/i, /Script error\.?$/i, /extension:\/\//i, /Non-Error promise rejection/i,
-  /Load failed$/i, /Failed to fetch$/i, /NetworkError/i, /AbortError/i, /cancelled|canceled/i]
+  /Load failed$/i, /Failed to fetch$/i, /NetworkError/i, /AbortError/i, /cancelled|canceled/i,
+  // scripts that phone apps (Facebook, Messenger, Instagram, TikTok…) inject into their in-app browser
+  /Java object is gone/i, /JavascriptInterface/i, /WeixinJSBridge/i, /webkit\.messageHandlers/i]
 const sent = new Set()
 
 function report(message, source = '') {
@@ -33,7 +35,11 @@ export function installErrorReporting() {
   if (import.meta.env.DEV) return
   window.addEventListener('error', (e) => {
     const msg = e?.error?.message || e?.message || ''
-    if (!staleChunk(msg)) report(msg, `${(e.filename || '').split('/').pop()}:${e.lineno || ''}`)
+    if (staleChunk(msg)) return
+    // Only report errors from TicketNest's own files. Errors from scripts injected by in-app browsers or
+    // extensions (e.g. "navigation_performance_logger_android") are not ours and can't be fixed here.
+    if (e.filename && !e.filename.startsWith(location.origin)) return
+    report(msg, `${(e.filename || '').split('/').pop()}:${e.lineno || ''}`)
   })
   window.addEventListener('unhandledrejection', (e) => {
     const msg = e?.reason?.message || String(e?.reason || '')

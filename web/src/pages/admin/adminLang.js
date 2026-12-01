@@ -8,6 +8,10 @@ import { useEffect, useState } from 'react'
 export const KM = {
   // navigation & layout
   'Overview': 'ទិដ្ឋភាពទូទៅ', 'Sales': 'ការលក់', 'Orders': 'ការបញ្ជាទិញ', 'Payments': 'ការទូទាត់', 'Withdrawals': 'ការដកប្រាក់',
+  'Concert requests': 'សំណើបន្ថែមការប្រគុំតន្ត្រី', 'Review & approve': 'ពិនិត្យ និងអនុម័ត', 'Approve (link existing)': 'អនុម័ត (ភ្ជាប់ទៅមួយដែលមានស្រាប់)',
+  'Approve & publish concert': 'អនុម័ត និងផ្សព្វផ្សាយការប្រគុំតន្ត្រី', 'Reject request': 'បដិសេធសំណើ', 'Approve concert request': 'អនុម័តសំណើការប្រគុំតន្ត្រី',
+  'Reject concert request': 'បដិសេធសំណើការប្រគុំតន្ត្រី', 'Link to the existing concert': 'ភ្ជាប់ទៅការប្រគុំតន្ត្រីដែលមានស្រាប់', 'No requests waiting': 'គ្មានសំណើកំពុងរង់ចាំ',
+  'Waiting': 'កំពុងរង់ចាំ', 'Concert name': 'ឈ្មោះការប្រគុំតន្ត្រី', 'Ticket categories': 'ប្រភេទសំបុត្រ', 'Date and start time': 'កាលបរិច្ឆេទ និងម៉ោងចាប់ផ្តើម',
   'Catalogue': 'កាតាឡុក', 'Listings': 'ការដាក់លក់', 'Concerts': 'ការប្រគុំតន្ត្រី', 'Artists': 'សិល្បករ',
   'People & reports': 'មនុស្ស និងរបាយការណ៍', 'Users': 'អ្នកប្រើប្រាស់', 'Reviews': 'មតិអតិថិជន', 'Reports': 'របាយការណ៍',
   'System': 'ប្រព័ន្ធ', 'Settings': 'ការកំណត់', 'Backups': 'ការបម្រុងទុក', 'Audit log': 'កំណត់ហេតុសកម្មភាព',

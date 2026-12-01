@@ -287,6 +287,26 @@ def _button(db: Session, cq: dict) -> None:
             elif action == "files":
                 answer("Sending files…")
                 _send_listing_files(chat_id, l)
+        elif kind == "creq":
+            from app.models import ConcertRequest, ConcertRequestStatus
+            from app.services import concert_requests as creq
+            r = db.get(ConcertRequest, ident)
+            if not r:
+                return answer("Request not found", True)
+            if r.status != ConcertRequestStatus.pending:
+                answer(f"Already {r.status.value}", True)
+                return done(f"Concert request #{r.id} was already {r.status.value}.")
+            if action == "ok":
+                c = creq.approve(db, r, actor, label=f"{who} ({label})")
+                db.commit()
+                answer("Approved ✅")
+                done(f"✅ Concert request #{r.id} approved by {e(who)}. <b>{e(c.title)}</b> is published and "
+                     "customers can sell tickets for it. Add a poster and seat map in the admin dashboard.")
+            elif action == "no":
+                creq.reject(db, r, "We couldn't confirm this concert", actor, label=f"{who} ({label})")
+                db.commit()
+                answer("Rejected")
+                done(f"❌ Concert request #{r.id} rejected by {e(who)}. The customer was told.")
         elif kind == "ord":
             o = db.get(Order, ident)
             if not o:

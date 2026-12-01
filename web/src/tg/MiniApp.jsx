@@ -88,7 +88,7 @@ export default function MiniApp() {
   const hideTabs = /\/(checkout|orders\/TN)/.test(loc.pathname)
   return (
     <BaseProvider value="/tg">
-      <div className="min-h-screen pb-[calc(84px+var(--safe-bottom))] pt-[var(--safe-top)]">
+      <div className="min-h-screen pb-[calc(84px+var(--tab-safe))] pt-[var(--safe-top)]">
         <Routes>
           <Route index element={<><Home /><ReviewsGap /></>} />
           <Route path="explore" element={<Explore compact />} />

@@ -1,4 +1,4 @@
-import { BarChart3, CreditCard, DatabaseBackup, FileClock, Image, LayoutDashboard, ListChecks, LogOut, Menu, Mic2, Moon, Package, Settings, Star, Sun, Users, Wallet, X } from 'lucide-react'
+import { BarChart3, CalendarPlus, CreditCard, DatabaseBackup, FileClock, Image, LayoutDashboard, ListChecks, LogOut, Menu, Mic2, Moon, Package, Settings, Star, Sun, Users, Wallet, X } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { PageTransition } from '../../components/Motion'
@@ -16,7 +16,7 @@ const Ops = lazy(() => import('./Ops'))
 export const GROUPS = [
   ['', [['', 'Overview', LayoutDashboard]]],
   ['Sales', [['orders', 'Orders', Package], ['payments', 'Payments', CreditCard], ['withdrawals', 'Withdrawals', Wallet]]],
-  ['Catalogue', [['listings', 'Listings', ListChecks], ['concerts', 'Concerts', Image], ['artists', 'Artists', Mic2]]],
+  ['Catalogue', [['listings', 'Listings', ListChecks], ['concerts', 'Concerts', Image], ['concert-requests', 'Concert requests', CalendarPlus], ['artists', 'Artists', Mic2]]],
   ['People & reports', [['users', 'Users', Users], ['reviews', 'Reviews', Star], ['reports', 'Reports', BarChart3]]],
   ['System', [['settings', 'Settings', Settings, true], ['backups', 'Backups', DatabaseBackup, true], ['audit', 'Audit log', FileClock, true]]],
 ]

@@ -8,6 +8,22 @@ import Layout from './components/Layout'
 import { Loading } from './components/ui'
 import { AppProvider } from './context/App'
 import { I18nProvider } from './i18n'
+
+// iPhone home-screen app: some iOS versions report a 0 top safe area at launch, which puts the header under the
+// notch / Dynamic Island. Measure it; if it is 0 on a tall (notched) iPhone, use a safe default instead.
+function fixStandaloneSafeArea() {
+  if (!window.navigator.standalone) return
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'
+  document.body.appendChild(probe)
+  const tall = Math.max(window.screen.height, window.screen.width) >= 812
+  const root = document.documentElement.style
+  if (probe.offsetHeight === 0 && tall) root.setProperty('--safe-top', '50px')
+  else root.removeProperty('--safe-top')
+  probe.remove()
+}
+fixStandaloneSafeArea()
+window.addEventListener('orientationchange', () => setTimeout(fixStandaloneSafeArea, 300))
 import { installErrorReporting } from './lib/errors'
 import Account, { MyInvoices, MyListings, MyWallet, Profile } from './pages/account/Account'
 import { Forgot, Login, Register, Reset } from './pages/Auth'

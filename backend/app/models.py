@@ -608,3 +608,35 @@ class Review(TS, Base):
     reviewed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     user: Mapped[User | None] = relationship(foreign_keys=[user_id])
+
+
+# ===================================================================== concert requests
+class ConcertRequestStatus(str, enum.Enum):
+    pending = "pending"
+    approved = "approved"
+    rejected = "rejected"
+
+
+class ConcertRequest(TS, Base):
+    """A customer asks TicketNest to add a concert that isn't listed yet, so they can sell tickets for it.
+    An admin approves it (the concert is created and published, or linked to an existing one) or rejects it."""
+    __tablename__ = "concert_requests"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    artist_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    venue: Mapped[str] = mapped_column(String(200), nullable=False)
+    city: Mapped[str] = mapped_column(String(100), nullable=False)
+    country: Mapped[str] = mapped_column(String(100), nullable=False)
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    categories: Mapped[str] = mapped_column(String(300), default="", nullable=False)   # "VIP, CAT 1, Standing"
+    link: Mapped[str] = mapped_column(String(500), default="", nullable=False)          # official announcement page
+    notes: Mapped[str] = mapped_column(String(1000), default="", nullable=False)
+    status: Mapped[ConcertRequestStatus] = mapped_column(_enum(ConcertRequestStatus), default=ConcertRequestStatus.pending,
+                                                         index=True, nullable=False)
+    concert_id: Mapped[int | None] = mapped_column(ForeignKey("concerts.id", ondelete="SET NULL"))
+    admin_note: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    reviewed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    user: Mapped[User | None] = relationship(foreign_keys=[user_id])
+    concert: Mapped[Concert | None] = relationship()

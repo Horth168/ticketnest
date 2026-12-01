@@ -21,6 +21,8 @@
   --bad: 214 48 64;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* space under the bottom tab bar: the iPhone home-indicator area, trimmed like a native tab bar */
+  --tab-safe: max(calc(var(--safe-bottom) - 16px), 0px);
   color-scheme: light;
 }
 .dark {
@@ -147,9 +149,10 @@ h1, h2, h3, .font-display { font-family: theme('fontFamily.display'); letter-spa
 .holo-ring:focus-within::before { box-shadow: 0 0 0 4px rgba(196, 91, 255, .25); }
 @keyframes holo-shift { 0%,100% { background-position: 0% 50% } 50% { background-position: 100% 50% } }
 
-/* Installed app (home screen): the status bar is white text over the page, so keep a dark band behind it in light mode */
-.safe-header::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--safe-top); background: #0A0910; }
-.dark .safe-header::before { background: transparent; }
+/* Installed app (home screen): the status bar sits over the page, so keep a solid band behind it (dark in light
+   mode for the white status-bar text, the page colour in dark mode) so nothing scrolls blurred under the Dynamic Island */
+.safe-header::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--safe-top); background: #0A0910; z-index: 1; }
+.dark .safe-header::before { background: rgb(var(--bg)); }
 @media (display-mode: standalone) {
   html, body { overscroll-behavior-y: none; }
   body { -webkit-user-select: none; user-select: none; }

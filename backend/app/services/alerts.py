@@ -75,5 +75,13 @@ def job_error(job: str, exc: BaseException) -> None:
     send("BACKGROUND JOB FAILED", job, f"{type(exc).__name__}: {exc}", signature=f"job|{job}|{type(exc).__name__}")
 
 
+# Errors from scripts that phone apps inject into their in-app browsers (Facebook, Messenger, Instagram,
+# TikTok, LINE, WeChat…). They are not TicketNest code and can't be fixed here, so they are not alerted.
+FOREIGN = ("java object is gone", "javascriptinterface", "navigation_performance_logger", "weixinjsbridge",
+           "webkit.messagehandlers", "zaloJSV2".lower())
+
+
 def client_error(message: str, page: str, source: str = "") -> bool:
+    if any(x in f"{message} {source}".lower() for x in FOREIGN):
+        return False
     return send("WEBSITE ERROR", page, f"{message}\n{source}".strip(), signature=f"web|{message[:160]}", web=True)
