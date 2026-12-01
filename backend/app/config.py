@@ -108,11 +108,18 @@ class Settings(BaseSettings):
 
     @property
     def admin_telegram_ids(self) -> set[int]:
+        """Telegram user IDs allowed to use the bot's admin commands and buttons. Read from TELEGRAM_ADMIN_ID
+        (one or more IDs, separated by commas, spaces or semicolons) and also from any extra variables named
+        TELEGRAM_ADMIN_ID_1, TELEGRAM_ADMIN_ID_2, ... so a new admin can be added as a separate variable."""
+        import os
+        import re
+        values = [self.TELEGRAM_ADMIN_ID] + [v for k, v in os.environ.items()
+                                             if re.fullmatch(r"TELEGRAM_ADMIN_ID_\w+", k)]
         out = set()
-        for part in self.TELEGRAM_ADMIN_ID.replace(";", ",").split(","):
-            part = part.strip()
-            if part.isdigit():
-                out.add(int(part))
+        for value in values:
+            for part in re.split(r"[\s,;]+", value or ""):
+                if part.isdigit():
+                    out.add(int(part))
         return out
 
 

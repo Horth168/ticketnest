@@ -77,3 +77,13 @@ def test_start_lets_bot_message_customer(client):
         handle_update(s, {"message": {"chat": {"id": 88, "type": "private"}, "from": {"id": 88, "username": "fan88"},
                                       "text": "/start"}})
         assert s.query(TelegramUser).filter_by(telegram_id=88).one().can_message is True
+
+
+def test_extra_admin_id_variables_are_read(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "TELEGRAM_ADMIN_ID", "777")
+    monkeypatch.setenv("TELEGRAM_ADMIN_ID_1", "1104885541")
+    monkeypatch.setenv("TELEGRAM_ADMIN_ID_SISTER", " 222 ; 333 ")
+    assert settings.admin_telegram_ids == {777, 1104885541, 222, 333}
+    monkeypatch.setattr(settings, "TELEGRAM_ADMIN_ID", "777, 888 999")
+    assert {777, 888, 999} <= settings.admin_telegram_ids
