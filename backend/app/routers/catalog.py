@@ -26,7 +26,7 @@ def _live_concerts(db: Session):
     return (db.query(Concert).join(Artist).options(joinedload(Concert.artist))
             .filter(Concert.is_published.is_(True), Artist.is_active.is_(True),
                     Concert.status.in_([ConcertStatus.scheduled, ConcertStatus.postponed]),
-                    Concert.starts_at >= utcnow()))
+                    Concert.ends_at >= utcnow()))
 
 
 def stats_for(db: Session, concert_ids: list[int]) -> dict[int, dict]:
@@ -68,7 +68,7 @@ def _home(db: Session = Depends(get_db)):
                .order_by(Artist.is_popular.desc(), Artist.name).limit(14).all())
     recent = (db.query(L).join(Concert).options(joinedload(L.concert).joinedload(Concert.artist), joinedload(L.category))
               .filter(L.status == "available", AVAILABLE > 0, Concert.is_published.is_(True),
-                      Concert.starts_at >= utcnow())
+                      Concert.ends_at >= utcnow())
               .order_by(L.created_at.desc()).limit(8).all())
     categories = (db.query(TicketCategory.name, func.count(L.id)).join(L, L.category_id == TicketCategory.id)
                   .filter(L.status == "available", AVAILABLE > 0).group_by(TicketCategory.name)
@@ -136,7 +136,7 @@ def _concerts(db: Session = Depends(get_db), q: str = "", artist: str = "", coun
     if venue:
         query = query.filter(Concert.venue.ilike(f"%{venue[:80]}%"))
     if date_from:
-        query = query.filter(Concert.starts_at >= date_from)
+        query = query.filter(Concert.ends_at >= date_from)
     if date_to:
         query = query.filter(Concert.starts_at <= date_to)
     if category or available:
@@ -161,7 +161,7 @@ def _concert_filters(db: Session = Depends(get_db)):
     cities = sorted({(co, ci) for co, ci in live.with_entities(Concert.country, Concert.city).distinct()})
     venues = sorted({v for (v,) in live.with_entities(Concert.venue).distinct()})
     cats = sorted({n for (n,) in db.query(TicketCategory.name).join(Concert)
-                   .filter(Concert.is_published.is_(True), Concert.starts_at >= utcnow()).distinct()})
+                   .filter(Concert.is_published.is_(True), Concert.ends_at >= utcnow()).distinct()})
     artists = [{"slug": a.slug, "name": a.name} for a in
                db.query(Artist).filter(Artist.is_active.is_(True)).order_by(Artist.name).all()]
     return {"countries": countries, "cities": [{"country": co, "city": ci} for co, ci in cities], "venues": venues,
@@ -201,7 +201,9 @@ def _concert_detail(slug: str, db: Session, user: User | None):
         s["available"] += l.available
         if l.available and (s["from"] is None or l.price_cents < s["from"]):
             s["from"] = l.price_cents
-    on_sale = c.status in (ConcertStatus.scheduled, ConcertStatus.postponed) and as_aware(c.starts_at) >= utcnow()
+    on_sale = c.status in (ConcertStatus.scheduled, ConcertStatus.postponed) and c.last_at >= utcnow()
+    now = utcnow()
+    listings = [l for l in listings if l.event_at >= now]   # a multi-day concert: day-1 tickets stop once day 1 has started
     cats = [{"id": cat.id, "name": cat.name, "description": cat.description, "face_value_cents": cat.face_value_cents,
              "zones": [z for z in cat.map_zones.split(",") if z],
              "available": per_cat.get(cat.id, {}).get("available", 0) if on_sale else 0,

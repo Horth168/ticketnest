@@ -14,13 +14,33 @@ const TZ = 'Asia/Phnom_Penh'
 // set by the language provider so every date follows the chosen language
 let LOC = 'en-GB'
 export const setFormatLocale = (l) => { LOC = l }
-export const dateLong = (iso) => iso ? new Date(iso).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''
-export const dateShort = (iso) => iso ? new Date(iso).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) : ''
-export const time = (iso) => iso ? new Date(iso).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : ''
+// every date is shown in Cambodia time (where TicketNest and its customers are), whatever the device's time zone
+export const dateLong = (iso) => iso ? new Date(iso).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: TZ }) : ''
+export const dateShort = (iso) => iso ? new Date(iso).toLocaleDateString(LOC, { day: 'numeric', month: 'short', timeZone: TZ }) : ''
+export const time = (iso) => iso ? new Date(iso).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit', timeZone: TZ }) : ''
 export const dateTime = (iso) => iso ? new Date(iso).toLocaleString(LOC, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: TZ }) : ''
+const LOC2 = () => (LOC === 'en-GB' ? 'en-US' : LOC)
 export const dayParts = (iso) => {
   const d = new Date(iso)
-  return { day: d.getDate(), mon: d.toLocaleString(LOC === 'en-GB' ? 'en-US' : LOC, { month: 'short' }).toUpperCase(), dow: d.toLocaleString(LOC === 'en-GB' ? 'en-US' : LOC, { weekday: 'short' }) }
+  const part = (o) => d.toLocaleString(LOC2(), { ...o, timeZone: TZ })
+  return { day: Number(new Intl.DateTimeFormat('en-US', { day: 'numeric', timeZone: TZ }).format(d)), mon: part({ month: 'short' }).toUpperCase(), dow: part({ weekday: 'short' }) }
+}
+/** Show days of a (possibly multi-day) concert: c.days from the API, or just its start. */
+export const concertDays = (c) => (c?.days?.length ? c.days : c?.starts_at ? [c.starts_at] : [])
+/** "16–17 JAN" style badge parts for a concert card. */
+export const dayRange = (c) => {
+  const days = concertDays(c)
+  const a = dayParts(days[0]), b = dayParts(days[days.length - 1])
+  if (days.length < 2) return { ...a, multi: false }
+  return { day: a.mon === b.mon ? `${a.day}–${b.day}` : `${a.day}–${b.day}`, mon: a.mon === b.mon ? a.mon : `${a.mon}–${b.mon}`, dow: `${a.dow}–${b.dow}`, multi: true, count: days.length }
+}
+/** "Sat 16 Jan" / "Day 2 · Sun 17 Jan" label for a listing's show day. */
+export const showDayLabel = (c, iso, t = (x, v) => x.replace('{n}', v?.n)) => {
+  const days = concertDays(c)
+  if (!iso || days.length < 2) return ''
+  const i = days.findIndex((d) => Math.abs(new Date(d) - new Date(iso)) < 60000)
+  const p = dayParts(iso)
+  return `${i >= 0 ? `${t('Day {n}', { n: i + 1 })} · ` : ''}${p.dow} ${p.day} ${p.mon.charAt(0)}${p.mon.slice(1).toLowerCase()}`
 }
 
 export const ORDER_STATUS = {
@@ -36,3 +56,20 @@ export const LISTING_STATUS = {
 export const TICKET_TYPES = { e_ticket: 'E-ticket (PDF / QR)', mobile_transfer: 'Mobile transfer', paper: 'Paper ticket', other: 'Other' }
 
 export const newKey = () => (crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`).replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40)
+
+/** Date boxes (<input type="datetime-local">) always mean Cambodia time (UTC+7, no daylight saving), the same
+ *  time zone the site shows dates in, whatever time zone the admin's or customer's device is set to.
+ *  (Slicing the ISO string used to show UTC as if it were local time, which moved the date on every save.) */
+const KH_OFFSET_MS = 7 * 60 * 60 * 1000
+export function toLocalInput(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return new Date(d.getTime() + KH_OFFSET_MS).toISOString().slice(0, 16)
+}
+/** Value of a datetime-local box (Cambodia time) -> ISO string in UTC for the API. */
+export function fromLocalInput(value) {
+  if (!value) return null
+  const d = new Date(`${value.length === 16 ? `${value}:00` : value}+07:00`)
+  return Number.isNaN(d.getTime()) ? null : d.toISOString()
+}

@@ -612,4 +612,11 @@ export default {
   'Request it and our team will add it, usually within 2–3 hours.': '提交申请，我们的团队会添加，通常在 2–3 小时内。',
   'No concert matches your search': '没有符合搜索的演唱会',
   'Check the spelling, or request the concert below.': '请检查拼写，或在下方申请添加该演唱会。',
+  'View full poster': '查看完整海报',
+  'Day {n}': '第 {n} 天',
+  'All days': '全部日期',
+  'Show day': '演出日期',
+  '{n} days': '{n} 天',
+  'Which day are your tickets for?': '你的门票是哪一天的？',
+  'Date and start time (Cambodia time)': '日期和开始时间（柬埔寨时间）',
 }

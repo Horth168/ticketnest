@@ -6,14 +6,10 @@ import { Link } from 'react-router-dom'
 import { Badge, Empty, Field, Loading, Modal } from '../../components/ui'
 import { useApp } from '../../context/App'
 import { api } from '../../lib/api'
-import { dateTime } from '../../lib/format'
+import { dateTime, fromLocalInput, toLocalInput as localInput } from '../../lib/format'
 import { H, Tabs } from './AdminApp'
 
 const TONE = { pending: 'warn', approved: 'good', rejected: 'bad' }
-const localInput = (iso) => {
-  const d = new Date(iso)
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-}
 
 export default function ConcertRequests() {
   const { toast } = useApp()
@@ -102,7 +98,7 @@ function ApproveModal({ r, onClose, onDone }) {
         </div>
         <Field label="Ticket categories" hint='Comma separated. Empty = one "General" category.'><input className="input" value={f.categories} onChange={set('categories')} /></Field>
         <button className="btn-primary w-full" disabled={busy || !f.title.trim() || !f.artist_name.trim() || !f.starts_at}
-          onClick={() => send({ ...f, starts_at: new Date(f.starts_at).toISOString() })}>{busy ? 'Publishing…' : 'Approve & publish concert'}</button>
+          onClick={() => send({ ...f, starts_at: fromLocalInput(f.starts_at) })}>{busy ? 'Publishing…' : 'Approve & publish concert'}</button>
       </div>
     </Modal>
   )

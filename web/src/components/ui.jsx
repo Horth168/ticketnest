@@ -124,11 +124,22 @@ export function Modal({ open, onClose, title, children, wide = false }) {
 
 // Poster fallback when the admin hasn't uploaded one: a calm duotone tile with stage beams.
 const HUES = [258, 340, 200, 20, 160, 290, 230]
-export function Poster({ src, title, artist, className = '' }) {
+/** Concert poster. By default the whole poster is shown (never cropped): it sits centred over a blurred,
+ *  darkened copy of itself that fills the rest of the frame, so every card keeps the same size whatever
+ *  the poster's shape (tall Instagram posters, wide banners, square images). fit={false} crops to fill. */
+export function Poster({ src, title, artist, className = '', fit = true }) {
   const [failed, setFailed] = useState(false)
   if (src && !failed) {
-    return <img src={src} alt={title || artist || 'Concert poster'} loading="lazy" onError={() => setFailed(true)}
-      className={cls('h-full w-full object-cover', className)} />
+    const alt = title || artist || 'Concert poster'
+    if (!fit) return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={cls('h-full w-full object-cover', className)} />
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-[#0A0910]">
+        <img src={src} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+        <span className="absolute inset-0 bg-black/25" />
+        <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)}
+          className={cls('relative h-full w-full object-contain drop-shadow-[0_8px_24px_rgba(0,0,0,.45)]', className)} />
+      </div>
+    )
   }
   const seed = [...(artist || title || 'T')].reduce((a, c) => a + c.charCodeAt(0), 0)
   const h = HUES[seed % HUES.length]

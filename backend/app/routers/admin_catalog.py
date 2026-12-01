@@ -135,6 +135,28 @@ def _apply_categories(db: Session, c: Concert, cats) -> None:
             c.categories.remove(leftover)
 
 
+def _extra_dates(starts_at, extra) -> list[str]:
+    """Other show days as ISO strings: no duplicates, not equal to the first day, earliest first."""
+    from app.utils import as_aware
+    first = as_aware(starts_at)
+    out = sorted({as_aware(d) for d in extra or [] if abs((as_aware(d) - first).total_seconds()) >= 60})
+    return [d.isoformat() for d in out]
+
+
+def _check_removed_days(db: Session, c: Concert, new_days: list) -> None:
+    """Don't drop a show day that still has tickets listed for it."""
+    from app.models import ListingStatus
+    from app.utils import as_aware, fmt_local
+    from datetime import datetime
+    keep = [as_aware(datetime.fromisoformat(d) if isinstance(d, str) else d) for d in new_days]
+    live = (ListingStatus.pending, ListingStatus.approved, ListingStatus.available, ListingStatus.reserved, ListingStatus.sold)
+    for l in db.query(TicketListing).filter(TicketListing.concert_id == c.id, TicketListing.show_at.isnot(None),
+                                           TicketListing.status.in_(live)):
+        if not any(abs((as_aware(l.show_at) - d).total_seconds()) < 60 for d in keep):
+            raise HTTPException(409, f"Listing #{l.id} is for {fmt_local(l.show_at, '%a %d %b %Y, %H:%M')}. "
+                                     "Keep that show day, or disable the listing first.")
+
+
 @router.post("/concerts", status_code=201)
 def create_concert(body: ConcertIn, db: Session = Depends(get_db), user: User = Depends(require_staff)):
     artist = db.get(Artist, body.artist_id)
@@ -142,6 +164,7 @@ def create_concert(body: ConcertIn, db: Session = Depends(get_db), user: User = 
         raise HTTPException(400, "Choose an artist")
     data = body.model_dump(exclude={"categories"})
     data["status"] = ConcertStatus(data["status"])
+    data["extra_dates"] = _extra_dates(body.starts_at, body.extra_dates)
     c = Concert(**data, slug=_unique_slug(db, Concert, slugify(f"{artist.name} {body.title} {body.city}")))
     db.add(c)
     _apply_categories(db, c, body.categories)
@@ -158,8 +181,11 @@ def update_concert(concert_id: int, body: ConcertIn, db: Session = Depends(get_d
         raise HTTPException(404, "Concert not found")
     if not db.get(Artist, body.artist_id):
         raise HTTPException(400, "Choose an artist")
-    for k, v in body.model_dump(exclude={"categories"}).items():
+    extra = _extra_dates(body.starts_at, body.extra_dates)
+    _check_removed_days(db, c, [body.starts_at, *extra])
+    for k, v in body.model_dump(exclude={"categories", "extra_dates"}).items():
         setattr(c, k, ConcertStatus(v) if k == "status" else v)
+    c.extra_dates = extra
     if c.is_demo:
         c.is_published = False   # demo concerts stay staff-only
     _apply_categories(db, c, body.categories)

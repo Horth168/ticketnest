@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useApp } from '../context/App'
 import { useT } from '../i18n'
 import { api } from '../lib/api'
-import { cls, dateLong } from '../lib/format'
+import { cls, dateLong, fromLocalInput } from '../lib/format'
 import { haptic } from '../lib/telegram'
 import HumanCheck, { useHuman } from './HumanCheck'
 import { ErrorNote, Field, Modal } from './ui'
@@ -27,7 +27,7 @@ export function RequestConcertModal({ open, onClose, onDone, initialArtist = '' 
   const submit = async () => {
     setBusy(true); setError(null)
     try {
-      const body = { ...f, starts_at: new Date(f.starts_at).toISOString(), link: f.link.trim() }
+      const body = { ...f, starts_at: fromLocalInput(f.starts_at), link: f.link.trim() }
       await api('/api/sell/concert-requests', { method: 'POST', body, human: await human.token() })
       haptic('success'); setSent(true); onDone?.()
     } catch (e) { setError(e); toast(e.message, 'error') } finally { setBusy(false) }
@@ -46,7 +46,7 @@ export function RequestConcertModal({ open, onClose, onDone, initialArtist = '' 
           <p className="rounded-xl bg-accent/5 p-3 text-[12.5px] leading-relaxed text-muted">{t('Tell us about the concert you have tickets for. We check that it is a real, announced concert, then add it, usually within 2–3 hours.')}</p>
           <Field label={t('Artist')}><input className="input" value={f.artist_name} onChange={set('artist_name')} placeholder="e.g. SEVENTEEN" maxLength={120} /></Field>
           <Field label={t('Concert name')}><input className="input" value={f.title} onChange={set('title')} placeholder="e.g. SEVENTEEN World Tour in Singapore" maxLength={200} /></Field>
-          <Field label={t('Date and start time')}><input className="input" type="datetime-local" value={f.starts_at} onChange={set('starts_at')} /></Field>
+          <Field label={t('Date and start time (Cambodia time)')}><input className="input" type="datetime-local" value={f.starts_at} onChange={set('starts_at')} /></Field>
           <Field label={t('Venue')}><input className="input" value={f.venue} onChange={set('venue')} placeholder="e.g. National Stadium" maxLength={200} /></Field>
           <div className="grid grid-cols-2 gap-2">
             <Field label={t('City')}><input className="input" value={f.city} onChange={set('city')} placeholder="Singapore" maxLength={100} /></Field>

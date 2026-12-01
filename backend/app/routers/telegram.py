@@ -214,7 +214,7 @@ def _pending(db: Session, cid) -> None:
 def _stock(db: Session, cid) -> None:
     L = TicketListing
     rows = (db.query(Concert.title, func.sum(L.quantity - L.quantity_reserved - L.quantity_sold), func.count(L.id))
-            .join(L, L.concert_id == Concert.id).filter(L.status == ListingStatus.available, Concert.starts_at >= utcnow())
+            .join(L, L.concert_id == Concert.id).filter(L.status == ListingStatus.available, Concert.ends_at >= utcnow())
             .group_by(Concert.title).order_by(Concert.title).all())
     if not rows:
         _reply(cid, "No tickets are on sale right now.")

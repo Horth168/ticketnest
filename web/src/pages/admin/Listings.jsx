@@ -6,7 +6,7 @@ import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { Empty, ErrorNote, Field, ListingBadge, Loading, Modal, OrderBadge, Row } from '../../components/ui'
 import { useApp } from '../../context/App'
 import { api, openFile } from '../../lib/api'
-import { dateLong, dateTime, TICKET_TYPES, usd2 } from '../../lib/format'
+import { concertDays, dateLong, dateTime, showDayLabel, TICKET_TYPES, time, usd2 } from '../../lib/format'
 import { H, Tabs } from './AdminApp'
 
 export default function Listings() {
@@ -126,6 +126,7 @@ function ListingDetail() {
           </div>}
           <div className="card p-5">
             <p className="mb-2 font-semibold">Details</p>
+            {l.show_at && <Row k="Show day" v={`${showDayLabel(l.concert, l.show_at) || dateTime(l.show_at)} · ${time(l.show_at)}`} />}
             <Row k="Category" v={l.category} /><Row k="Seat" v={l.seat_info || '—'} /><Row k="Type" v={TICKET_TYPES[l.ticket_type]} />
             <Row k="Quantity" v={`${l.quantity} (sold ${l.quantity_sold}, held ${l.quantity_reserved}, available ${l.available})`} />
             <Row k="Original (face) price" v={usd2(l.original_price_cents)} /><Row k={l.seller ? 'Seller listing price' : 'Listing price'} v={usd2(l.price_cents)} />
@@ -224,6 +225,7 @@ function ManualListing({ open, onClose, onDone }) {
     <Modal open={open} onClose={onClose} title="Add TicketNest tickets">
       <div className="space-y-3">
         <Field label="Concert"><select className="input" value={f.concert_id} onChange={(e) => setF({ ...f, concert_id: e.target.value, category_id: '' })}><option value="">Choose…</option>{concerts.map((x) => <option key={x.id} value={x.id}>{x.title} · {x.city}</option>)}</select></Field>
+        {c && concertDays(c).length > 1 && <Field label="Show day"><select className="input" value={f.show_at || ''} onChange={set('show_at')}><option value="">Choose…</option>{concertDays(c).map((d, i) => <option key={d} value={d}>Day {i + 1} · {dateTime(d)}</option>)}</select></Field>}
         <Field label="Category"><select className="input" value={f.category_id} onChange={set('category_id')}><option value="">Choose…</option>{c?.categories.filter((k) => k.is_active).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></Field>
         <div className="grid grid-cols-3 gap-2">
           <Field label="Price (USD)"><input className="input" value={f.price} onChange={set('price')} /></Field>

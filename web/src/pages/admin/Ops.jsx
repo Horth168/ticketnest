@@ -5,7 +5,7 @@ import { Link, Route, Routes } from 'react-router-dom'
 import { Avatar, Badge, Empty, ErrorNote, Field, Loading, Modal, Poster, Row } from '../../components/ui'
 import { useApp } from '../../context/App'
 import { api, openFile } from '../../lib/api'
-import { cls, dateTime, pct, usd2 } from '../../lib/format'
+import { cls, dateTime, fromLocalInput, pct, toLocalInput, usd2 } from '../../lib/format'
 import { H, Tabs } from './AdminApp'
 import { PayoutQr } from './Listings'
 import ConcertRequests from './ConcertRequests'
@@ -173,11 +173,11 @@ function Concerts() {
   useEffect(() => { load(); api('/api/admin/artists').then(setArtists) }, [load])
   return (
     <div>
-      <H title="Concerts" sub="Add real concerts with their official dates and venues."><button className="btn-primary" onClick={() => setEdit(EMPTY_CONCERT)}><Plus className="h-4 w-4" />Add concert</button></H>
+      <H title="Concerts" sub="Add real concerts with their official dates and venues."><button className="btn-primary" onClick={() => setEdit({ ...EMPTY_CONCERT, extra: [] })}><Plus className="h-4 w-4" />Add concert</button></H>
       {!rows ? <Loading /> : !rows.length ? <Empty title="No concerts yet">Add the first concert so sellers can list tickets for it.</Empty> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((c) => (
-            <button key={c.id} onClick={() => setEdit({ ...c, starts_at: c.starts_at.slice(0, 16) })} className="card overflow-hidden text-left transition hover:border-accent">
+            <button key={c.id} onClick={() => setEdit({ ...c, starts_at: toLocalInput(c.starts_at), extra: (c.days || []).slice(1).map(toLocalInput) })} className="card overflow-hidden text-left transition hover:border-accent">
               <div className="aspect-[16/9]"><Poster src={c.poster_url} title={c.title} artist={c.artist.name} /></div>
               <div className="p-4"><p className="eyebrow">{c.artist.name}</p><p className="font-semibold">{c.title}</p><p className="text-[13px] text-muted">{c.city} · {dateTime(c.starts_at)}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">{c.is_demo && <Badge tone="warn">Demo</Badge>}{!c.is_published && <Badge>Unpublished</Badge>}{c.seat_layout && <Badge tone="accent">Seat map</Badge>}{c.is_featured && <Badge tone="accent">Featured</Badge>}{c.status !== 'scheduled' && <Badge tone="warn">{c.status}</Badge>}
@@ -204,7 +204,9 @@ function ConcertForm({ c, artists, onClose, onSaved }) {
   const setCat = (i, k, v) => setF({ ...f, categories: f.categories.map((x, j) => (j === i ? { ...x, [k]: v } : x)) })
   const save = async () => {
     setBusy(true); setError(null)
-    const body = { ...f, artist_id: Number(f.artist_id), starts_at: new Date(f.starts_at).toISOString(),
+    const { extra = [], ...rest } = f
+    const body = { ...rest, artist_id: Number(f.artist_id), starts_at: fromLocalInput(f.starts_at),
+      extra_dates: extra.filter(Boolean).map(fromLocalInput),
       categories: f.categories.filter((x) => x.name?.trim()).map((x, i) => ({ id: x.id, name: x.name.trim(), description: x.description || '', face_value: x.face_value_cents != null ? x.face_value_cents / 100 : x.face_value || null, sort_order: i, is_active: x.is_active ?? true, map_zones: x.map_zones || '' })) }
     try { await api(c.id ? `/api/admin/concerts/${c.id}` : '/api/admin/concerts', { method: c.id ? 'PUT' : 'POST', body }); onSaved() } catch (e) { setError(e) } finally { setBusy(false) }
   }
@@ -214,12 +216,26 @@ function ConcertForm({ c, artists, onClose, onSaved }) {
         <Field label="Artist"><select className="input" value={f.artist_id} onChange={set('artist_id')}><option value="">Choose…</option>{artists.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field>
         <Field label="Concert name"><input className="input" value={f.title} onChange={set('title')} /></Field>
         <Field label="Venue"><input className="input" value={f.venue} onChange={set('venue')} /></Field>
-        <Field label="Date & time (local)"><input className="input" type="datetime-local" value={f.starts_at} onChange={set('starts_at')} /></Field>
+        <Field label={(f.extra || []).length ? 'Day 1 · date & time (Cambodia time)' : 'Date & time (Cambodia time)'}><input className="input" type="datetime-local" value={f.starts_at} onChange={set('starts_at')} /></Field>
         <Field label="City"><input className="input" value={f.city} onChange={set('city')} /></Field>
         <Field label="Country"><input className="input" value={f.country} onChange={set('country')} /></Field>
         <Field label="Doors open"><input className="input" value={f.doors_open} onChange={set('doors_open')} placeholder="e.g. 17:30" /></Field>
         <Field label="Status"><select className="input" value={f.status} onChange={set('status')}>{['scheduled', 'postponed', 'cancelled', 'completed'].map((s) => <option key={s}>{s}</option>)}</select></Field>
         <Field label="Seat map"><select className="input" value={f.seat_layout || ''} onChange={set('seat_layout')}><option value="">No seat map</option>{Object.entries(LAYOUTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+      </div>
+      <div className="mt-3 rounded-2xl border border-line p-3">
+        <p className="text-sm font-semibold">More show days</p>
+        <p className="mt-0.5 text-[12px] text-muted">For concerts on two or more days (e.g. 16 and 17 Jan). Sellers choose which day their tickets are for, and buyers see it on every ticket.</p>
+        {(f.extra || []).map((d, i) => (
+          <div key={i} className="mt-2 flex items-center gap-2">
+            <span className="w-14 shrink-0 text-[13px] text-muted">Day {i + 2}</span>
+            <input className="input min-w-0 flex-1" type="datetime-local" value={d} onChange={(e) => setF({ ...f, extra: f.extra.map((x, j) => (j === i ? e.target.value : x)) })} />
+            <button type="button" className="btn-ghost shrink-0 px-3" aria-label="Remove day" onClick={() => setF({ ...f, extra: f.extra.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /></button>
+          </div>
+        ))}
+        {(f.extra || []).length < 6 && <button type="button" className="btn-ghost mt-2 py-1.5 text-[13px]" disabled={!f.starts_at}
+          onClick={() => { const last = (f.extra || []).filter(Boolean).slice(-1)[0] || f.starts_at; const n = new Date(fromLocalInput(last)); n.setUTCDate(n.getUTCDate() + 1); setF({ ...f, extra: [...(f.extra || []), toLocalInput(n.toISOString())] }) }}>
+          <Plus className="h-4 w-4" />Add another day</button>}
       </div>
       <Field label="Poster" className="mt-3">
         <div className="flex items-center gap-3">

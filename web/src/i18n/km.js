@@ -612,4 +612,11 @@ export default {
   'Request it and our team will add it, usually within 2–3 hours.': 'ស្នើវា ហើយក្រុមយើងនឹងបន្ថែម ជាធម្មតាក្នុងរយៈពេល ២–៣ ម៉ោង។',
   'No concert matches your search': 'គ្មានការប្រគុំតន្ត្រីត្រូវនឹងការស្វែងរករបស់អ្នក',
   'Check the spelling, or request the concert below.': 'ពិនិត្យអក្ខរាវិរុទ្ធ ឬស្នើការប្រគុំតន្ត្រីខាងក្រោម។',
+  'View full poster': 'មើលផូស្ទ័រពេញ',
+  'Day {n}': 'ថ្ងៃទី {n}',
+  'All days': 'គ្រប់ថ្ងៃ',
+  'Show day': 'ថ្ងៃសម្តែង',
+  '{n} days': '{n} ថ្ងៃ',
+  'Which day are your tickets for?': 'សំបុត្ររបស់អ្នកសម្រាប់ថ្ងៃណា?',
+  'Date and start time (Cambodia time)': 'កាលបរិច្ឆេទ និងម៉ោងចាប់ផ្តើម (ម៉ោងកម្ពុជា)',
 }

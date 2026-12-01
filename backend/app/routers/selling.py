@@ -52,6 +52,7 @@ async def create_listing(request: Request,
                          contact_name: str = Form(...), contact_phone: str = Form(""), contact_telegram: str = Form(...),
                          payout_method: str = Form(...), payout_account_name: str = Form(...),
                          payout_account_number: str = Form(...), confirm_owner: bool = Form(...),
+                         show_at: str = Form(""),
                          files: list[UploadFile] = File(...),
                          receipts: list[UploadFile] = File(...),
                          payout_qr: UploadFile | None = File(None),
@@ -61,8 +62,10 @@ async def create_listing(request: Request,
         raise HTTPException(422, "Please confirm the tickets are yours and genuine")
     concert = db.get(Concert, concert_id)
     if not concert or not concert.is_published or concert.status == ConcertStatus.cancelled \
-            or as_aware(concert.starts_at) < utcnow():
+            or concert.last_at < utcnow():
         raise HTTPException(400, "Choose an upcoming concert")
+    from app.services.listings import resolve_show_day
+    show_day = resolve_show_day(concert, show_at)
     cat = db.get(TicketCategory, category_id)
     if not cat or cat.concert_id != concert.id or not cat.is_active:
         raise HTTPException(400, "Choose a ticket category for this concert")
@@ -99,7 +102,7 @@ async def create_listing(request: Request,
     listing = TicketListing(
         seller_id=user.id, concert_id=concert.id, category_id=cat.id,
         original_price_cents=_price(original_price, "original price"), price_cents=_price(price, "listing price"),
-        quantity=quantity, seat_info=clean_text(seat_info, 200), ticket_type=TicketType(ticket_type),
+        quantity=quantity, show_at=show_day, seat_info=clean_text(seat_info, 200), ticket_type=TicketType(ticket_type),
         notes=clean_text(notes, 2000), status=ListingStatus.pending, contact_name=clean_text(contact_name, 120),
         contact_phone=clean_text(contact_phone, 32), contact_telegram=tg_name,
         payout_method=clean_text(payout_method, 40), payout_account_name=clean_text(payout_account_name, 120),
@@ -193,6 +196,9 @@ def edit_listing(listing_id: int, body: ListingEditIn, user: User = Depends(get_
         l.notes = clean_text(body.notes, 2000)
     if body.ticket_type:
         l.ticket_type = TicketType(body.ticket_type)
+    if body.show_at is not None and not l.quantity_sold:
+        from app.services.listings import resolve_show_day
+        l.show_at = resolve_show_day(l.concert, body.show_at)
     if l.quantity_sold and l.quantity_sold == l.quantity:
         l.status = ListingStatus.sold
     else:

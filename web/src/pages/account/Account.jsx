@@ -270,7 +270,7 @@ export function MyListings() {
               <div className="flex flex-wrap items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{l.concert.title}</p>
-                  <p className="text-[13px] text-muted">#{l.id} · {l.category}{l.seat_info && ` · ${l.seat_info}`} · {dateLong(l.concert.starts_at)}</p>
+                  <p className="text-[13px] text-muted">#{l.id} · {l.category}{l.seat_info && ` · ${l.seat_info}`} · {dateLong(l.event_at || l.concert.starts_at)}</p>
                 </div>
                 <ListingBadge status={l.status} />
               </div>

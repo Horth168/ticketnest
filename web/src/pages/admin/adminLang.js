@@ -12,6 +12,7 @@ export const KM = {
   'Approve & publish concert': 'អនុម័ត និងផ្សព្វផ្សាយការប្រគុំតន្ត្រី', 'Reject request': 'បដិសេធសំណើ', 'Approve concert request': 'អនុម័តសំណើការប្រគុំតន្ត្រី',
   'Reject concert request': 'បដិសេធសំណើការប្រគុំតន្ត្រី', 'Link to the existing concert': 'ភ្ជាប់ទៅការប្រគុំតន្ត្រីដែលមានស្រាប់', 'No requests waiting': 'គ្មានសំណើកំពុងរង់ចាំ',
   'Waiting': 'កំពុងរង់ចាំ', 'Concert name': 'ឈ្មោះការប្រគុំតន្ត្រី', 'Ticket categories': 'ប្រភេទសំបុត្រ', 'Date and start time': 'កាលបរិច្ឆេទ និងម៉ោងចាប់ផ្តើម',
+  'More show days': 'ថ្ងៃសម្តែងបន្ថែម', 'Add another day': 'បន្ថែមថ្ងៃមួយទៀត', 'Show day': 'ថ្ងៃសម្តែង', 'Date & time (Cambodia time)': 'កាលបរិច្ឆេទ និងម៉ោង (ម៉ោងកម្ពុជា)',
   'Catalogue': 'កាតាឡុក', 'Listings': 'ការដាក់លក់', 'Concerts': 'ការប្រគុំតន្ត្រី', 'Artists': 'សិល្បករ',
   'People & reports': 'មនុស្ស និងរបាយការណ៍', 'Users': 'អ្នកប្រើប្រាស់', 'Reviews': 'មតិអតិថិជន', 'Reports': 'របាយការណ៍',
   'System': 'ប្រព័ន្ធ', 'Settings': 'ការកំណត់', 'Backups': 'ការបម្រុងទុក', 'Audit log': 'កំណត់ហេតុសកម្មភាព',

@@ -201,6 +201,7 @@ class ManualListingIn(BaseModel):
     category_id: int
     price: str | float
     original_price: str | float | None = None   # face value; optional
+    show_at: str | None = None                  # multi-day concerts: which show day
     quantity: int = Field(ge=1, le=500)
     seat_info: str = Field("", max_length=200)
     notes: str = Field("", max_length=2000)
@@ -222,8 +223,10 @@ def manual_listing(body: ManualListingIn, db: Session = Depends(get_db), user: U
         raise HTTPException(422, "Enter prices as numbers, for example 250 or 250.50")
     if original_cents <= 0:
         raise HTTPException(422, "Face value must be positive")
+    from app.services.listings import resolve_show_day
+    show_day = resolve_show_day(db.get(Concert, body.concert_id), body.show_at)
     l = TicketListing(seller_id=None, concert_id=body.concert_id, category_id=cat.id, price_cents=price_cents,
-                      original_price_cents=original_cents, quantity=body.quantity,
+                      original_price_cents=original_cents, quantity=body.quantity, show_at=show_day,
                       seat_info=clean_text(body.seat_info, 200), notes=clean_text(body.notes, 2000),
                       ticket_type=TicketType(body.ticket_type), status=ListingStatus.available,
                       contact_name="TicketNest", reviewed_by_id=user.id, reviewed_at=utcnow())

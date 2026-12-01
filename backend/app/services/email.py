@@ -274,7 +274,7 @@ def send_listing_submitted(db, listing) -> None:
         return
     q = quote_for(db, listing.price_cents, listing.quantity)
     rows = _rows([("Listing", f"#{listing.id}"), ("Concert", listing.concert.title),
-                  ("Date", fmt_local(listing.concert.starts_at, "%a %d %b %Y, %H:%M")),
+                  ("Date", fmt_local(listing.event_at, "%a %d %b %Y, %H:%M")),
                   ("Category", f"{listing.category.name} × {listing.quantity}"), ("Seat", listing.seat_info or "-"),
                   ("Original price (per ticket)", fmt_usd2(listing.original_price_cents)),
                   ("Your listing price (per ticket)", fmt_usd2(listing.price_cents)),

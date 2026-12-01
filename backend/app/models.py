@@ -132,7 +132,11 @@ class Concert(TS, Base):
     venue: Mapped[str] = mapped_column(String(200), nullable=False)
     city: Mapped[str] = mapped_column(String(100), index=True, nullable=False)
     country: Mapped[str] = mapped_column(String(100), index=True, nullable=False)
-    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, nullable=False)
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True, nullable=False)   # first show
+    # multi-day concerts: start times of the other show days (ISO strings); a ticket is for one specific day
+    extra_dates: Mapped[list] = mapped_column(JSON, default=list, nullable=False, server_default="[]")
+    # start of the last show (= starts_at for one-day concerts): the concert stays on sale until then
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     doors_open: Mapped[str] = mapped_column(String(40), default="", nullable=False)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
     poster_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
@@ -146,6 +150,23 @@ class Concert(TS, Base):
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
 
     artist: Mapped[Artist] = relationship(back_populates="concerts")
+
+    @property
+    def days(self) -> list[datetime]:
+        """Every show start, earliest first (one entry for a one-day concert)."""
+        from app.utils import as_aware
+        out = {as_aware(self.starts_at)}
+        for v in self.extra_dates or []:
+            try:
+                out.add(as_aware(datetime.fromisoformat(str(v).replace("Z", "+00:00"))))
+            except ValueError:
+                continue
+        return sorted(out)
+
+    @property
+    def last_at(self) -> datetime:
+        return self.days[-1]
+
     categories: Mapped[list[TicketCategory]] = relationship(back_populates="concert", cascade="all, delete-orphan",
                                                             order_by="TicketCategory.sort_order")
 
@@ -204,6 +225,8 @@ class TicketListing(TS, Base):
     quantity_reserved: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     quantity_sold: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     seat_info: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    # which show day the tickets are for (multi-day concerts); None = the concert's only / first day
+    show_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ticket_type: Mapped[TicketType] = mapped_column(_enum(TicketType), default=TicketType.e_ticket, nullable=False)
     notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
     status: Mapped[ListingStatus] = mapped_column(_enum(ListingStatus), default=ListingStatus.pending, index=True,
@@ -228,6 +251,12 @@ class TicketListing(TS, Base):
     @property
     def available(self) -> int:
         return max(0, self.quantity - self.quantity_reserved - self.quantity_sold)
+
+    @property
+    def event_at(self) -> datetime:
+        """When the tickets in this listing are for (its show day, or the concert's start)."""
+        from app.utils import as_aware
+        return as_aware(self.show_at) if self.show_at else as_aware(self.concert.starts_at)
 
 
 class TicketImage(Base):
@@ -640,3 +669,14 @@ class ConcertRequest(TS, Base):
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     user: Mapped[User | None] = relationship(foreign_keys=[user_id])
     concert: Mapped[Concert | None] = relationship()
+
+
+# keep Concert.ends_at (the last show's start) in step with starts_at + extra_dates on every save
+from sqlalchemy import event as _sa_event  # noqa: E402
+
+
+@_sa_event.listens_for(Concert, "before_insert")
+@_sa_event.listens_for(Concert, "before_update")
+def _concert_ends_at(_mapper, _conn, target: Concert) -> None:
+    if target.starts_at is not None:
+        target.ends_at = target.last_at

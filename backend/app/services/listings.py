@@ -57,3 +57,27 @@ def enable(db: Session, listing: TicketListing, actor: User) -> None:
     db.flush()
     inventory.refresh_status(db, listing)
     audit.log(db, "listing.enable", "listing", listing.id, actor=actor)
+
+
+def resolve_show_day(concert, value) -> "datetime | None":
+    """Which show day a listing is for. One-day concerts: None (the concert's date). Multi-day concerts: the
+    seller must pick one of the concert's days, and it must not have started yet."""
+    from datetime import datetime
+    from app.utils import as_aware
+    days = concert.days
+    if len(days) == 1:
+        return None
+    if value in (None, ""):
+        raise HTTPException(422, "Choose which show day your tickets are for")
+    try:
+        want = value if isinstance(value, datetime) else datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        raise HTTPException(422, "Choose which show day your tickets are for")
+    want = as_aware(want)
+    day = next((d for d in days if abs((d - want).total_seconds()) < 60), None)
+    if day is None:
+        raise HTTPException(422, "That show day is not one of this concert's dates")
+    if day < utcnow():
+        raise HTTPException(400, "That show day has already started")
+    return day
+

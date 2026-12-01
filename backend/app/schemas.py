@@ -184,6 +184,7 @@ class ConcertIn(Clean):
     is_published: bool = True
     seat_layout: Literal["", "stadium", "arena"] = ""
     categories: list[CategoryIn] = []
+    extra_dates: list[datetime] = Field(default_factory=list, max_length=6)   # other show days (multi-day concerts)
 
 
 class ListingEditIn(Clean):
@@ -193,6 +194,7 @@ class ListingEditIn(Clean):
     seat_info: str | None = Field(None, max_length=200)
     notes: str | None = Field(None, max_length=2000)
     ticket_type: Literal["e_ticket", "mobile_transfer", "paper", "other"] | None = None
+    show_at: datetime | None = None
 
 
 # ---------------------------------------------------------------- concert requests

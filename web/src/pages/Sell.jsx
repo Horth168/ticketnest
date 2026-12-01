@@ -8,7 +8,7 @@ import { useApp, useLink } from '../context/App'
 import { useT } from '../i18n'
 import { api } from '../lib/api'
 import { prepareFiles } from '../lib/files'
-import { cls, dateLong, pct, TICKET_TYPES, usd2 } from '../lib/format'
+import { cls, concertDays, dateLong, pct, showDayLabel, TICKET_TYPES, time, usd2 } from '../lib/format'
 import { haptic } from '../lib/telegram'
 import { useMainButton } from '../tg/hooks'
 import { PAYOUT_NOTE } from './account/Account'
@@ -58,7 +58,7 @@ export default function Sell() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [f, setF] = useState({ category_id: null, original_price: '', price: '', quantity: 1, seat_info: '', ticket_type: 'e_ticket',
-    notes: '', files: [], receipts: [], payout_qr: null, contact_name: user?.full_name || '', contact_phone: user?.phone || '',
+    notes: '', show_at: '', files: [], receipts: [], payout_qr: null, contact_name: user?.full_name || '', contact_phone: user?.phone || '',
     contact_telegram: user?.telegram_username || '', payout_method: user?.payout?.method || 'ABA',
     payout_account_name: user?.payout?.account_name || '', payout_account_number: user?.payout?.account_number || '', confirm_owner: false })
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }))
@@ -69,7 +69,7 @@ export default function Sell() {
     const tm = setTimeout(() => api(`/api/sell/preview?price=${encodeURIComponent(f.price)}`).then(setPreview).catch(() => setPreview(null)), 250)
     return () => clearTimeout(tm)
   }, [f.price])
-  const pick = async (c) => { setConcert(await api(`/api/concerts/${c.slug}`)); set('category_id', null); setStep(1); haptic('light') }
+  const pick = async (c) => { setConcert(await api(`/api/concerts/${c.slug}`)); set('category_id', null); set('show_at', ''); setStep(1); haptic('light') }
   const pickSlug = (slug) => pick({ slug }).catch(() => {})
   useEffect(() => { const slug = sp.get('concert'); if (slug) pickSlug(slug) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const go = (n) => { setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }) }
@@ -80,7 +80,7 @@ export default function Sell() {
   const overCap = !!(cap && Number(f.price) > 0 && Number(f.original_price) > 0 && Number(f.price) > Number(f.original_price) * cap / 100 + 1e-9)
   const ok = [
     !!concert, !!f.category_id,
-    Number(f.original_price) >= 1 && Number(f.price) >= 1 && f.quantity >= 1 && f.quantity <= 20 && !overCap,
+    Number(f.original_price) >= 1 && Number(f.price) >= 1 && f.quantity >= 1 && f.quantity <= 20 && !overCap && (concertDays(concert).length < 2 || !!f.show_at),
     f.files.length >= 1 && f.receipts.length >= 1,
     f.contact_name.trim().length >= 2 && f.contact_telegram.replace('@', '').trim().length >= 4 && f.payout_account_name.trim().length >= 2 && f.payout_account_number.trim().length >= 4,
     f.confirm_owner,
@@ -156,6 +156,23 @@ export default function Sell() {
 
         {step === 2 && (
           <div className="card space-y-4 p-5">
+            {concert && concertDays(concert).length > 1 && (
+              <div>
+                <p className="label">{t('Which day are your tickets for?')}</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {concertDays(concert).map((d, i) => {
+                    const past = new Date(d) < new Date()
+                    return (
+                      <button key={d} type="button" disabled={past} onClick={() => { set('show_at', d); haptic('light') }}
+                        className={cls('rounded-xl border p-3 text-left text-sm transition disabled:opacity-40', f.show_at === d ? 'border-accent bg-accent/5 ring-4 ring-accent/15' : 'border-line hover:border-accent/60')}>
+                        <span className="block text-[12px] font-bold text-accent">{t('Day {n}', { n: i + 1 })}</span>
+                        <span className="font-semibold">{dateLong(d)}</span> · {time(d)}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t('Original ticket price (USD)')} hint={t('What you paid per ticket — you will prove it with the receipt')}><input className="input" inputMode="decimal" value={f.original_price} onChange={(e) => set('original_price', e.target.value)} placeholder="100" /></Field>
               <Field label={t('Your listing price (USD)')} hint={cap ? t('Per ticket · at most {pct}% of the original price', { pct: cap }) : t('Per ticket')}
@@ -227,7 +244,7 @@ export default function Sell() {
           <div className="space-y-4">
             <div className="card p-5">
               <p className="font-semibold">{concert.title}</p>
-              <p className="text-sm text-muted">{concert.artist.name} · {concert.city} · {dateLong(concert.starts_at)}</p>
+              <p className="text-sm text-muted">{concert.artist.name} · {concert.city} · {dateLong(f.show_at || concert.starts_at)}{f.show_at ? ` · ${showDayLabel(concert, f.show_at, t)}` : ''}</p>
               <div className="mt-4">
                 <Row k={t('Category')} v={cat.name} /><Row k={t('Quantity')} v={f.quantity} /><Row k={t('Seat')} v={f.seat_info || '—'} />
                 <Row k={t('Ticket type')} v={t(TICKET_TYPES[f.ticket_type])} /><Row k={t('Original price')} v={`$${f.original_price}`} />

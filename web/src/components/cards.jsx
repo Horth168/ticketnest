@@ -2,7 +2,7 @@ import { CalendarDays, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLink } from '../context/App'
 import { useT } from '../i18n'
-import { cls, dayParts, time, usd } from '../lib/format'
+import { cls, dayRange, time, usd } from '../lib/format'
 import { Poster } from './ui'
 
 function tilt(e) {
@@ -17,7 +17,7 @@ function untilt(e) { e.currentTarget.style.setProperty('--ry', '0deg'); e.curren
 export function ConcertCard({ c, className = '' }) {
   const link = useLink()
   const { t } = useT()
-  const d = dayParts(c.starts_at)
+  const d = dayRange(c)
   const soldOut = !c.tickets_available
   return (
     <Link to={link(`/concerts/${c.slug}`)} onPointerMove={tilt} onPointerLeave={untilt}
@@ -27,7 +27,7 @@ export function ConcertCard({ c, className = '' }) {
           className="transition duration-500 group-hover:scale-[1.03]" />
         <div className="absolute left-3 top-3 rounded-xl bg-surface/95 px-2.5 py-1.5 text-center shadow-card backdrop-blur">
           <p className="text-[10px] font-bold tracking-wider text-accent">{d.mon}</p>
-          <p className="font-display text-xl font-bold leading-none">{d.day}</p>
+          <p className={cls('font-display font-bold leading-none', d.multi ? 'text-[17px]' : 'text-xl')}>{d.day}</p>
         </div>
         {c.status === 'postponed' && <span className="absolute right-3 top-3 rounded-full bg-warn px-2.5 py-1 text-[11px] font-bold text-white">{t('POSTPONED')}</span>}
       </div>
@@ -36,7 +36,7 @@ export function ConcertCard({ c, className = '' }) {
         <h3 className="mt-1 line-clamp-2 text-[17px] font-semibold leading-snug">{c.title}</h3>
         <p className="mt-2 flex items-center gap-1.5 text-[13px] text-muted"><MapPin className="h-3.5 w-3.5" />{c.venue} · {c.city}</p>
         <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
-          <span className="flex items-center gap-1.5 text-[13px] text-muted"><CalendarDays className="h-3.5 w-3.5" />{d.dow} · {time(c.starts_at)}</span>
+          <span className="flex items-center gap-1.5 text-[13px] text-muted"><CalendarDays className="h-3.5 w-3.5" />{d.multi ? `${d.dow} · ${t('{n} days', { n: d.count })}` : `${d.dow} · ${time(c.starts_at)}`}</span>
           {soldOut
             ? <span className="text-[13px] font-bold tracking-wide text-muted">{t('SOLD OUT')}</span>
             : <span className="text-[13px]"><span className="text-muted">{t('from')} </span><b className="text-[15px]">{usd(c.from_price_cents)}</b></span>}

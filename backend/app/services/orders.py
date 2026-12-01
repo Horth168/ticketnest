@@ -89,7 +89,7 @@ def create_order(db: Session, buyer: User, *, listing_id: int, quantity: int, co
         raise HTTPException(400, "You can't buy your own tickets")
     concert = listing.concert
     if concert.status in (ConcertStatus.cancelled, ConcertStatus.completed) or not concert.is_published \
-            or as_aware(concert.starts_at) < utcnow():
+            or listing.event_at < utcnow():
         raise HTTPException(400, "Tickets for this concert can no longer be bought")
 
     inventory.reserve(db, listing, quantity)          # atomic: raises 409 if someone else got them first
@@ -105,7 +105,7 @@ def create_order(db: Session, buyer: User, *, listing_id: int, quantity: int, co
                   expires_at=utcnow() + timedelta(minutes=minutes))
     order.items.append(OrderItem(
         listing_id=listing.id, seller_id=listing.seller_id, concert_title=concert.title, artist_name=concert.artist.name,
-        category_name=listing.category.name, concert_starts_at=concert.starts_at,
+        category_name=listing.category.name, concert_starts_at=listing.event_at,   # the show day these tickets are for
         venue=f"{concert.venue}, {concert.city}, {concert.country}", seat_info=listing.seat_info, quantity=quantity,
         unit_price_cents=q.unit_price_cents, unit_markup_cents=q.unit_markup_cents,
         unit_total_cents=q.unit_total_cents))

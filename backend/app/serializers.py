@@ -30,7 +30,8 @@ def artist_out(a: Artist, *, upcoming: int | None = None) -> dict:
 def concert_card(c: Concert, stats: dict | None = None) -> dict:
     s = stats or {}
     return {"id": c.id, "slug": c.slug, "title": c.title, "venue": c.venue, "city": c.city, "country": c.country,
-            "starts_at": iso(c.starts_at), "poster_url": c.poster_url, "status": c.status.value,
+            "starts_at": iso(c.starts_at), "ends_at": iso(c.last_at), "days": [iso(d) for d in c.days],
+            "poster_url": c.poster_url, "status": c.status.value,
             "is_featured": c.is_featured, "is_published": c.is_published,
             "artist": {"id": c.artist.id, "name": c.artist.name, "slug": c.artist.slug, "image_url": c.artist.image_url},
             "tickets_available": s.get("available", 0), "from_price_cents": s.get("from_price"),
@@ -44,7 +45,9 @@ def listing_public(db: Session, l: TicketListing) -> dict:
             "seat_info": l.seat_info, "ticket_type": l.ticket_type.value, "notes": l.notes,
             "status": l.status.value, "seller_label": "Verified seller" if l.seller_id else "TicketNest",
             "face_value_or_less": l.price_cents <= l.original_price_cents,
-            "listed_at": iso(l.created_at)}
+            "listed_at": iso(l.created_at),
+            # multi-day concerts: the day these tickets are for (None on one-day concerts)
+            "show_at": iso(l.show_at) if l.show_at else None, "event_at": iso(l.event_at)}
 
 
 def listing_owner(db: Session, l: TicketListing) -> dict:

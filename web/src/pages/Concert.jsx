@@ -1,5 +1,6 @@
-import { BadgeCheck, Bell, BellRing, CalendarDays, Clock, Eye, Info, MapPin, MessageCircle, Minus, Plus, Share2, ShieldCheck, Ticket } from 'lucide-react'
+import { BadgeCheck, Bell, BellRing, CalendarDays, Clock, Eye, Info, MapPin, Maximize2, MessageCircle, Minus, Plus, Share2, ShieldCheck, Ticket, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArtistImage, ConcertCard, isLogo } from '../components/cards'
 import { Reveal } from '../components/Motion'
@@ -10,13 +11,15 @@ import { concertJsonLd, usePageMeta } from '../lib/seo'
 import { Badge, Empty, Loading, Poster } from '../components/ui'
 import { useApp, useLink } from '../context/App'
 import { api, apiUrl } from '../lib/api'
-import { cls, dateLong, pct, time, TICKET_TYPES, usd } from '../lib/format'
+import { cls, concertDays, dateLong, pct, showDayLabel, time, TICKET_TYPES, usd } from '../lib/format'
 
 export default function Concert() {
   const { slug } = useParams()
   const [c, setC] = useState(null)
   const [error, setError] = useState(null)
   const [cat, setCat] = useState(null)
+  const [zoom, setZoom] = useState(false)
+  const [day, setDay] = useState(null)
   const link = useLink()
   const { t } = useT()
   useEffect(() => { setC(null); api(`/api/concerts/${slug}`).then(setC).catch(setError) }, [slug])
@@ -27,7 +30,9 @@ export default function Concert() {
   } : {})
   if (error) return <div className="page pt-10"><Empty icon={Ticket} title={t('Concert not found')}>{t('It may have been removed or the link is wrong.')}</Empty></div>
   if (!c) return <Loading />
-  const listings = c.listings.filter((l) => !cat || l.category_id === cat)
+  const days = concertDays(c)
+  const sameDay = (a, b) => Math.abs(new Date(a) - new Date(b)) < 60000
+  const listings = c.listings.filter((l) => (!cat || l.category_id === cat) && (!day || sameDay(l.event_at || c.starts_at, day)))
   const colorOf = (id) => CAT_COLORS[Math.max(0, c.categories.findIndex((k) => k.id === id)) % CAT_COLORS.length]
   const pick = (id) => {
     setCat(id)
@@ -43,13 +48,25 @@ export default function Concert() {
       )}
       <div className="relative overflow-hidden border-b border-line bg-surface">
         <div className="page grid gap-8 py-8 md:grid-cols-[minmax(0,420px)_1fr] md:py-12">
-          <div className="aspect-[4/3] overflow-hidden rounded-3xl border border-line shadow-lift"><Poster src={c.poster_url} title={c.title} artist={c.artist.name} /></div>
+          <button type="button" disabled={!c.poster_url} onClick={() => setZoom(true)} aria-label={t('View full poster')}
+            className="group relative block aspect-[4/3] w-full overflow-hidden rounded-3xl border border-line text-left shadow-lift">
+            <Poster src={c.poster_url} title={c.title} artist={c.artist.name} />
+            {c.poster_url && <span className="absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition group-hover:scale-110"><Maximize2 className="h-4 w-4" /></span>}
+          </button>
+          {zoom && <PosterViewer src={c.poster_url} title={c.title} onClose={() => setZoom(false)} />}
           <div className="flex flex-col justify-center">
             <Link to={link(`/artists/${c.artist.slug}`)} className="eyebrow hover:text-accent">{c.artist.name}</Link>
             <h1 className="mt-2 text-[34px] font-bold leading-tight sm:text-[44px]">{c.title}</h1>
             <div className="mt-5 grid gap-3 text-[15px] sm:grid-cols-2">
-              <p className="flex items-center gap-2.5"><CalendarDays className="h-5 w-5 text-muted" />{dateLong(c.starts_at)}</p>
-              <p className="flex items-center gap-2.5"><Clock className="h-5 w-5 text-muted" />{time(c.starts_at)}{c.doors_open && ` · ${t('doors')} ${c.doors_open}`}</p>
+              {days.length > 1 ? (
+                <div className="flex items-start gap-2.5 sm:col-span-2"><CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-muted" />
+                  <div>{days.map((d, i) => <p key={d}><span className="text-muted">{t('Day {n}', { n: i + 1 })} · </span>{dateLong(d)} · {time(d)}</p>)}
+                    {c.doors_open && <p className="text-[13px] text-muted">{t('doors')} {c.doors_open}</p>}</div>
+                </div>
+              ) : <>
+                <p className="flex items-center gap-2.5"><CalendarDays className="h-5 w-5 text-muted" />{dateLong(c.starts_at)}</p>
+                <p className="flex items-center gap-2.5"><Clock className="h-5 w-5 text-muted" />{time(c.starts_at)}{c.doors_open && ` · ${t('doors')} ${c.doors_open}`}</p>
+              </>}
               <p className="flex items-center gap-2.5 sm:col-span-2"><MapPin className="h-5 w-5 text-muted" />{c.venue}, {c.city}, {c.country}</p>
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
@@ -90,6 +107,16 @@ export default function Concert() {
             </section>
           )}
           <h2 id="tickets-list" className="scroll-mt-24 text-2xl font-bold">{t('Tickets')}</h2>
+          {days.length > 1 && (
+            <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label={t('Show day')}>
+              <button onClick={() => setDay(null)} className={cls('chip', !day && '!border-accent bg-accent !text-white')}>{t('All days')}</button>
+              {days.map((d, i) => (
+                <button key={d} onClick={() => setDay(d)} className={cls('chip', day && sameDay(day, d) && '!border-accent bg-accent !text-white')}>
+                  {t('Day {n}', { n: i + 1 })} · {dateLong(d).replace(/,? \d{4}$/, '')}
+                </button>
+              ))}
+            </div>
+          )}
           {c.categories.length > 0 && (
             <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4">
               <button onClick={() => setCat(null)} className={cls('chip', !cat && '!border-ink bg-ink !text-bg')}>{t('All')}</button>
@@ -101,7 +128,7 @@ export default function Concert() {
             </div>
           )}
           <div className="mt-5 space-y-3">
-            {listings.length ? listings.map((l, i) => <Reveal key={l.id} delay={i * 60}><ListingRow l={l} color={c.seat_layout ? colorOf(l.category_id) : null} preview={c.preview} /></Reveal>)
+            {listings.length ? listings.map((l, i) => <Reveal key={l.id} delay={i * 60}><ListingRow l={l} color={c.seat_layout ? colorOf(l.category_id) : null} preview={c.preview} dayLabel={showDayLabel(c, l.event_at, t)} /></Reveal>)
               : <Empty icon={Ticket} title={c.on_sale ? t('SOLD OUT') : t('Sales closed')}>
                   {c.on_sale ? t('No tickets are available in this category right now. New listings appear here as soon as they are approved.') : t('This concert is no longer on sale.')}
                 </Empty>}
@@ -181,7 +208,7 @@ function ShareButton({ c }) {
   return <button onClick={share} className="btn-ghost h-11"><Share2 className="h-4 w-4" />{t('Share')}</button>
 }
 
-export function ListingRow({ l, color = null, preview = false }) {
+export function ListingRow({ l, color = null, preview = false, dayLabel = '' }) {
   const nav = useNavigate()
   const link = useLink()
   const { settings } = useApp()
@@ -196,6 +223,7 @@ export function ListingRow({ l, color = null, preview = false }) {
           style={color ? { background: `${color}22`, color } : undefined}>{l.category.length > 8 ? l.category.split(' ').map((w) => w[0]).join('') : l.category}
           {color && <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full ring-2 ring-surface" style={{ background: color }} />}</div>
         <div className="min-w-0">
+          {dayLabel && <p className="mb-1 inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11.5px] font-bold text-accent"><CalendarDays className="h-3 w-3" />{dayLabel}</p>}
           <p className="font-semibold">{l.category}{l.seat_info && <span className="font-normal text-muted"> · {l.seat_info}</span>}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">{t(TICKET_TYPES[l.ticket_type])} · {t(l.seller_label)}
             {l.face_value_or_less && <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11.5px] font-semibold text-accent">{t('Face value or less')}</span>}
@@ -256,3 +284,22 @@ export function Artist() {
     </div>
   )
 }
+
+function PosterViewer({ src, title, onClose }) {
+  const { t } = useT()
+  useEffect(() => {
+    const k = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = prev }
+  }, [onClose])
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={title} onClick={onClose} className="fixed inset-0 z-[130] flex items-center justify-center bg-black/95 p-3" style={{ animation: 'fade-in .18s ease' }}>
+      <button onClick={onClose} aria-label={t('Close')} className="absolute right-4 top-[calc(var(--safe-top)+12px)] grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white"><X className="h-5 w-5" /></button>
+      <img src={src} alt={title} className="max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-90px)] max-w-full rounded-xl object-contain" onClick={(e) => e.stopPropagation()} />
+    </div>,
+    document.body,
+  )
+}
+
