@@ -78,7 +78,8 @@ def job_error(job: str, exc: BaseException) -> None:
 # Errors from scripts that phone apps inject into their in-app browsers (Facebook, Messenger, Instagram,
 # TikTok, LINE, WeChat…). They are not TicketNest code and can't be fixed here, so they are not alerted.
 FOREIGN = ("java object is gone", "javascriptinterface", "navigation_performance_logger", "weixinjsbridge",
-           "webkit.messagehandlers", "zaloJSV2".lower())
+           "webkit.messagehandlers", "zaloJSV2".lower(),
+           "(reading 'm_id')")   # a browser extension, not TicketNest code
 
 
 def client_error(message: str, page: str, source: str = "") -> bool:

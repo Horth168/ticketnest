@@ -46,7 +46,7 @@ def test_new_ticket_and_price_drop_are_posted_once(client, setup, monkeypatch):
     slug = setup["concert"]["slug"]
     assert post["buttons"][0][0]["url"] == f"https://ticketnest.example/concerts/{slug}"
     assert post["buttons"][0][1]["url"] == f"https://ticketnest.example/sell?concert={slug}"
-    assert post["buttons"][0][0]["style"] == "success" and post["buttons"][0][1]["style"] == "primary"
+    assert post["buttons"][0][0]["style"] == "success" and post["buttons"][0][1]["style"] == "danger"
     # a price drop is posted; a price rise is not
     TG_SENT.clear()
     edit = {"price": "80", "quantity": 2, "seat_info": "Sec 401", "notes": ""}

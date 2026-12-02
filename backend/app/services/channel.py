@@ -46,17 +46,17 @@ def _site() -> str:
 
 
 def buttons(db: Session, concert: Concert | None = None) -> list[list[dict]] | None:
-    """Coloured buttons under each post: Buy (green), Sell (blue), and the Mini App.
+    """Coloured buttons under each post: Buy (green), Sell (red), Open the Mini App (blue).
     Telegram allows three colours: "success" green, "primary" blue, "danger" red."""
     site, rows = _site(), []
     if site:
         buy = f"{site}/concerts/{concert.slug}" if concert is not None else f"{site}/concerts"
         sell = f"{site}/sell?concert={concert.slug}" if concert is not None else f"{site}/sell"
         rows.append([{"text": "🎫 Buy tickets", "url": buy, "style": "success"},
-                     {"text": "💸 Sell tickets", "url": sell, "style": "primary"}])
+                     {"text": "💸 Sell tickets", "url": sell, "style": "danger"}])
     app = get_setting(db, "telegram").get("mini_app_url") or ""
     if app.startswith("https://"):
-        rows.append([{"text": "📱 Open TicketNest in Telegram", "url": app}])
+        rows.append([{"text": "📱 Open TicketNest in Telegram", "url": app, "style": "primary"}])
     return rows or None
 
 
