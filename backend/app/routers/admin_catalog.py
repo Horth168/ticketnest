@@ -192,6 +192,8 @@ def create_concert(body: ConcertIn, db: Session = Depends(get_db), user: User = 
     _apply_categories(db, c, body.categories)
     db.flush()
     audit.log(db, "concert.create", "concert", c.id, actor=user, data={"title": c.title})
+    from app.services import channel
+    channel.post_concert(db, c)
     db.commit()
     return concert_admin(db, c)
 
@@ -212,9 +214,28 @@ def update_concert(concert_id: int, body: ConcertIn, db: Session = Depends(get_d
         c.is_published = False   # demo concerts stay staff-only
     _apply_categories(db, c, body.categories)
     audit.log(db, "concert.update", "concert", c.id, actor=user)
+    db.flush()
+    from app.services import channel
+    channel.post_concert(db, c)          # first time it is published (never posted twice)
     db.commit()
     db.refresh(c)
     return concert_admin(db, c)
+
+
+@router.post("/concerts/{concert_id}/announce")
+def announce_concert(concert_id: int, db: Session = Depends(get_db), user: User = Depends(require_staff)):
+    """Post this concert to the TicketNest Telegram channel again (with Buy / Sell buttons)."""
+    from app.services import channel
+    c = db.get(Concert, concert_id)
+    if not c:
+        raise HTTPException(404, "Concert not found")
+    if not channel.target(db):
+        raise HTTPException(400, "Set the Telegram channel first: Settings > Telegram")
+    if not channel.post_concert(db, c, force=True):
+        raise HTTPException(400, "Only published concerts can be posted")
+    audit.log(db, "concert.announce", "concert", c.id, actor=user)
+    db.commit()
+    return {"ok": True}
 
 
 @router.delete("/concerts/{concert_id}")

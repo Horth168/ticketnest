@@ -143,6 +143,7 @@ class Concert(TS, Base):
     delivery_info: Mapped[str] = mapped_column(Text, default="", nullable=False)
     status: Mapped[ConcertStatus] = mapped_column(_enum(ConcertStatus), default=ConcertStatus.scheduled, nullable=False)
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    channel_posted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))   # announced in the Telegram channel
     is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     # seat map drawn on the concert page: "" (none), "stadium" or "arena"; zones are set per category
     seat_layout: Mapped[str] = mapped_column(String(20), default="", server_default="", nullable=False)
@@ -244,6 +245,7 @@ class TicketListing(TS, Base):
     payout_qr_key: Mapped[str] = mapped_column(String(300), default="", server_default="", nullable=False)
     reviewed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    channel_posted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))   # posted in the Telegram channel
 
     seller: Mapped[User | None] = relationship(foreign_keys=[seller_id])
     concert: Mapped[Concert] = relationship()

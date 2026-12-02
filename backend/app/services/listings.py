@@ -32,6 +32,8 @@ def approve(db: Session, listing: TicketListing, actor: User | None, label: str 
     notify.listing_reviewed(db, listing, True, actor.full_name if actor else label)
     if listing.status == S.available:
         notify.concert_alerts(db, listing)
+        from app.services import channel
+        channel.post_listing(db, listing)
 
 
 def reject(db: Session, listing: TicketListing, reason: str, actor: User | None, label: str = "") -> None:

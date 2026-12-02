@@ -235,6 +235,8 @@ def manual_listing(body: ManualListingIn, db: Session = Depends(get_db), user: U
     db.add(l)
     db.flush()
     audit.log(db, "listing.manual_create", "listing", l.id, actor=user)
+    from app.services import channel
+    channel.post_listing(db, l)
     db.commit()
     return listing_admin(db, l)
 
@@ -616,6 +618,14 @@ def put_settings(key: str, body: dict, db: Session = Depends(get_db), user: User
                 raise HTTPException(422, f"{k} must be between {lo} and {hi}")
     if key == "telegram" and "daily_report_hour" in body and not 0 <= int(body["daily_report_hour"]) <= 23:
         raise HTTPException(422, "Report hour must be 0-23")
+    if key == "telegram" and "channel_id" in body:
+        from app.services.channel import clean_channel
+        try:
+            body["channel_id"] = clean_channel(body["channel_id"])
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from e
+    if key == "telegram" and "channel_posts" in body:
+        body["channel_posts"] = bool(body["channel_posts"])
     if key == "telegram":
         from app.utils import clean_tg_username
         for k in ("support_username", "delivery_username"):
@@ -671,6 +681,21 @@ def test_telegram(_: User = Depends(require_admin), db: Session = Depends(get_db
     results = [bool((tg.send_now(t, "✅ TicketNest test alert: the bot can post here.") or {}).get("ok"))
                for t in tg.admin_targets()]
     return {"ok": all(results)}
+
+
+@router.post("/settings/channel-welcome")
+def channel_welcome(_: User = Depends(require_admin), db: Session = Depends(get_db)):
+    """Post the TicketNest intro with Buy / Sell buttons to the channel now (pin it in Telegram)."""
+    from app.services import channel, telegram as tg
+    chat = get_setting(db, "telegram").get("channel_id")
+    if not tg.enabled() or not chat:
+        raise HTTPException(400, "Save the channel (e.g. @ticketnestchannel) first")
+    text, buttons = channel.welcome(db)
+    res = tg.send_now(chat, text, buttons) or {}
+    if not res.get("ok"):
+        raise HTTPException(400, "Telegram refused the post: " + str(res.get("description") or "no answer")
+                            + ". Make sure the bot is an admin of the channel with 'Post messages' allowed.")
+    return {"ok": True, "message_id": (res.get("result") or {}).get("message_id")}
 
 
 # ---------------------------------------------------------------- reports

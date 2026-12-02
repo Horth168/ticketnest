@@ -235,6 +235,9 @@ def edit_listing(listing_id: int, body: ListingEditIn, user: User = Depends(get_
         notify.new_listing(db, l)
     elif stays_live and (l.price_cents != before["price"] or l.quantity != before["qty"]):
         notify.listing_lowered(db, l, before["price"], before["qty"])
+        if l.price_cents < before["price"]:
+            from app.services import channel
+            channel.post_listing(db, l, price_drop_from=before["price"])
     db.commit()
     return listing_owner(db, l)
 

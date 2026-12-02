@@ -1,4 +1,4 @@
-import { Download, Plus, Search, ShieldCheck, Trash2, Upload, User, UserCog } from 'lucide-react'
+import { Download, Megaphone, Plus, Search, Send, ShieldCheck, Trash2, Upload, User, UserCog } from 'lucide-react'
 import { confirmDialog } from '../../components/Dialog'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
@@ -194,6 +194,19 @@ function Concerts() {
 
 const zoneList = (x) => (x.map_zones || '').split(',').filter(Boolean)
 
+function ChannelPostButton({ id }) {
+  const { toast } = useApp()
+  const [busy, setBusy] = useState(false)
+  return (
+    <button className="btn-ghost" disabled={busy} title="Post this concert to the Telegram channel with Buy / Sell buttons"
+      onClick={async () => {
+        if (!await confirmDialog({ title: 'Post to the Telegram channel?', message: 'The concert is posted to your public channel with its poster and Buy / Sell buttons.', confirmText: 'Post' })) return
+        setBusy(true)
+        try { await api(`/api/admin/concerts/${id}/announce`, { method: 'POST' }); toast('Posted to the channel') } catch (e) { toast(e.message, 'error') } finally { setBusy(false) }
+      }}><Megaphone className="h-4 w-4" />Post to channel</button>
+  )
+}
+
 function ConcertForm({ c, artists, onClose, onSaved }) {
   const [f, setF] = useState(c)
   const [mapCat, setMapCat] = useState(0)
@@ -288,6 +301,7 @@ function ConcertForm({ c, artists, onClose, onSaved }) {
       <ErrorNote error={error} />
       <div className="mt-5 flex gap-2">
         <button className="btn-primary flex-1" disabled={busy} onClick={save}>Save concert</button>
+        {c.id && c.is_published && <ChannelPostButton id={c.id} />}
         {c.id && <button className="btn-danger" onClick={async () => { if (await confirmDialog({ title: 'Delete this concert?', message: 'If it already has listings it is unpublished instead, so order history stays intact.', confirmText: 'Delete', danger: true })) { await api(`/api/admin/concerts/${c.id}`, { method: 'DELETE' }); onSaved() } }}>Delete</button>}
       </div>
     </Modal>
@@ -508,6 +522,15 @@ function SettingsPage() {
             <Field label="Delivery Telegram username" hint="The account that sends tickets to buyers"><input className="input" {...bind('telegram', 'delivery_username')} placeholder="ticketnest" /></Field>
           </div>
           <Field label="Mini App link" hint="From BotFather, e.g. https://t.me/YourBot/app"><input className="input" {...bind('telegram', 'mini_app_url')} /></Field>
+          <div className="space-y-3 rounded-2xl border border-line p-4">
+            <p className="flex items-center gap-2 font-semibold"><Megaphone className="h-4 w-4 text-accent" />Public Telegram channel</p>
+            <p className="text-[13px] leading-relaxed text-muted">New concerts, new tickets and price drops are posted here automatically, with the poster and <b>Buy</b> / <b>Sell</b> buttons under each post. Add the bot to the channel as an admin with <b>Post messages</b> allowed.</p>
+            <Field label="Channel" hint="e.g. @ticketnestchannel or https://t.me/ticketnestchannel"><input className="input" {...bind('telegram', 'channel_id')} placeholder="@ticketnestchannel" /></Field>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.telegram.channel_posts ?? true} onChange={(e) => setS({ ...s, telegram: { ...s.telegram, channel_posts: e.target.checked } })} />Post new concerts, tickets and price drops automatically</label>
+            <button className="btn-ghost" onClick={async () => {
+              try { await put('telegram', s.telegram); await api('/api/admin/settings/channel-welcome', { method: 'POST' }); toast('Intro posted. Open the channel and pin it.') } catch (e) { toast(e.message, 'error') }
+            }}><Send className="h-4 w-4" />Post intro with Buy / Sell buttons</button>
+          </div>
           <div className="grid gap-4 rounded-2xl border border-line p-4 sm:grid-cols-[1fr_160px] sm:items-end">
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.telegram.daily_report} onChange={(e) => setS({ ...s, telegram: { ...s.telegram, daily_report: e.target.checked } })} />Send a daily report to the admin group</label>
             <Field label="Report time (Phnom Penh)"><Select title="Report time" value={s.telegram.daily_report_hour} onChange={(v) => setS({ ...s, telegram: { ...s.telegram, daily_report_hour: Number(v) } })} options={Array.from({ length: 24 }, (_, h) => [h, `${String(h).padStart(2, '0')}:00`])} /></Field>

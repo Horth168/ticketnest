@@ -172,10 +172,12 @@ def register_webhook_async() -> None:
 
 
 # ---------------------------------------------------------------- outbox
-def queue(db: Session, chat_id, text: str, *, kind: str, buttons: list[list[dict]] | None = None) -> None:
+def queue(db: Session, chat_id, text: str, *, kind: str, buttons: list[list[dict]] | None = None,
+          photo: str | None = None) -> None:
     if not chat_id:
         return
-    db.info.setdefault(OUTBOX, []).append({"chat": str(chat_id), "text": text, "kind": kind, "buttons": buttons})
+    db.info.setdefault(OUTBOX, []).append({"chat": str(chat_id), "text": text, "kind": kind, "buttons": buttons,
+                                           "photo": photo})
 
 
 def queue_admin(db: Session, text: str, *, kind: str, buttons: list[list[dict]] | None = None) -> None:
@@ -199,7 +201,13 @@ def _deliver(items: list[dict]) -> None:
     for item in items:
         status, error = "skipped", "bot not configured"
         if enabled():
-            res = send_now(item["chat"], item["text"], item["buttons"])
+            res = None
+            if item.get("photo") and len(item["text"]) <= 1024:   # a poster with the text as its caption
+                markup = {"reply_markup": {"inline_keyboard": item["buttons"]}} if item["buttons"] else {}
+                res = call("sendPhoto", chat_id=item["chat"], photo=item["photo"], caption=item["text"],
+                           parse_mode="HTML", **markup)
+            if not (res and res.get("ok")):
+                res = send_now(item["chat"], item["text"], item["buttons"])
             status = "sent" if res and res.get("ok") else "failed"
             error = "" if status == "sent" else str((res or {}).get("description", "no response"))[:300]
         rows.append(TelegramNotification(chat_id=item["chat"], kind=item["kind"], text=item["text"][:4000],

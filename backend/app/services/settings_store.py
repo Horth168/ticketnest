@@ -31,6 +31,8 @@ DEFAULTS: dict[str, dict] = {
         "customer_updates": True,
         "daily_report": True,            # daily summary to the admin group
         "daily_report_hour": 21,         # local hour (Phnom Penh) it is sent at
+        "channel_id": "",                # public channel, e.g. @ticketnestchannel (the bot must be its admin)
+        "channel_posts": True,           # post new concerts, new tickets and price drops there
     },
     "payments": {
         "khqr_enabled": True,
@@ -64,6 +66,7 @@ def get_setting(db: Session, key: str) -> dict:
         base["support_username"] = base["support_username"] or settings.TELEGRAM_SUPPORT_USERNAME.lstrip("@")
         base["delivery_username"] = base["delivery_username"] or base["support_username"]
         base["mini_app_url"] = base["mini_app_url"] or settings.TELEGRAM_MINI_APP_URL
+        base["channel_id"] = base["channel_id"] or settings.TELEGRAM_CHANNEL_ID
     return base
 
 

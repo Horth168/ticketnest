@@ -201,6 +201,8 @@ def approve(db: Session, r: ConcertRequest, actor: User | None, *, label: str = 
         for i, name in enumerate(cats or DEFAULT_CATEGORIES):
             concert.categories.append(TicketCategory(name=name, sort_order=i))
         db.flush()
+        from app.services import channel
+        channel.post_concert(db, concert)
     elif not concert.is_published and not concert.is_demo:
         concert.is_published = True
     r.status = ConcertRequestStatus.approved

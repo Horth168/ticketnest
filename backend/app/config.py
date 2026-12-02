@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     TELEGRAM_ADMIN_ID: str = ""           # comma separated Telegram user IDs allowed to run admin actions
     TELEGRAM_SUPPORT_USERNAME: str = ""   # default only; the live value is edited in admin settings
     TELEGRAM_MINI_APP_URL: str = ""       # e.g. https://t.me/TicketNestBot/app (for "Open app" buttons)
+    TELEGRAM_CHANNEL_ID: str = ""         # default public channel for new tickets, e.g. @ticketnestchannel
 
     # --- ABA PayWay payment confirmation (same approach as IceQ Sole) ---
     TELEGRAM_PAYMENT_GROUP_ID: str = ""   # group where @PayWayByABA_bot posts payments
