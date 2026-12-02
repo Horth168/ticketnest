@@ -624,6 +624,9 @@ def put_settings(key: str, body: dict, db: Session = Depends(get_db), user: User
             body["channel_id"] = clean_channel(body["channel_id"])
         except ValueError as e:
             raise HTTPException(422, str(e)) from e
+    if key == "telegram" and (body.get("channel_image") or "") and not str(body["channel_image"]).startswith("https://"):
+        if settings.is_production:
+            raise HTTPException(422, "Upload the intro picture with the Change button")
     if key == "telegram" and "channel_posts" in body:
         body["channel_posts"] = bool(body["channel_posts"])
     if key == "telegram":
@@ -690,8 +693,10 @@ def channel_welcome(_: User = Depends(require_admin), db: Session = Depends(get_
     chat = get_setting(db, "telegram").get("channel_id")
     if not tg.enabled() or not chat:
         raise HTTPException(400, "Save the channel (e.g. @ticketnestchannel) first")
-    text, buttons = channel.welcome(db)
-    res = tg.send_now(chat, text, buttons) or {}
+    text, buttons, photo = channel.welcome(db)
+    res = tg.send_photo_now(chat, photo, text, buttons) if photo else {}
+    if not (res or {}).get("ok"):
+        res = tg.send_now(chat, text, buttons) or {}
     if not res.get("ok"):
         raise HTTPException(400, "Telegram refused the post: " + str(res.get("description") or "no answer")
                             + ". Make sure the bot is an admin of the channel with 'Post messages' allowed.")

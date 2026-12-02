@@ -41,11 +41,12 @@ def test_new_ticket_and_price_drop_are_posted_once(client, setup, monkeypatch):
     assert client.post(f"/api/admin/listings/{l['id']}/approve", headers=setup["admin"]).status_code == 200
     post = _posts("channel_listing")[0]
     assert post["chat"] == "@ticketnestchannel"
-    assert "NEW TICKET ON SALE" in post["text"] and "Sec 401" in post["text"] and "2 tickets available" in post["text"]
+    assert "NEW TICKET ON SALE" in post["text"] and "Sec 401" in post["text"] and "2 tickets left" in post["text"] and "<blockquote>" in post["text"]
     assert "Sok" not in post["text"] and "000111222" not in post["text"]        # nothing private
     slug = setup["concert"]["slug"]
     assert post["buttons"][0][0]["url"] == f"https://ticketnest.example/concerts/{slug}"
     assert post["buttons"][0][1]["url"] == f"https://ticketnest.example/sell?concert={slug}"
+    assert post["buttons"][0][0]["style"] == "success" and post["buttons"][0][1]["style"] == "primary"
     # a price drop is posted; a price rise is not
     TG_SENT.clear()
     edit = {"price": "80", "quantity": 2, "seat_info": "Sec 401", "notes": ""}

@@ -194,6 +194,32 @@ function Concerts() {
 
 const zoneList = (x) => (x.map_zones || '').split(',').filter(Boolean)
 
+function ChannelImage({ value, onChange }) {
+  const { toast } = useApp()
+  const [busy, setBusy] = useState(false)
+  const pick = async (file) => {
+    if (!file) return
+    setBusy(true)
+    try {
+      const fd = new FormData(); fd.append('file', file)
+      const r = await api('/api/admin/uploads/image?folder=brand', { method: 'POST', form: fd })
+      onChange(r.url); toast('Picture uploaded. Press Save to keep it.')
+    } catch (e) { toast(e.message, 'error') } finally { setBusy(false) }
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <img src={value || '/og-image.png'} alt="" className="h-16 w-32 rounded-xl object-cover" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold">Intro picture</p>
+        <p className="text-[12px] text-muted">{value ? 'Your own picture' : 'The TicketNest banner'} is shown on the intro post. Concert and ticket posts use the concert poster.</p>
+      </div>
+      <label className={cls('btn-ghost cursor-pointer py-2', busy && 'opacity-60')}><Upload className="h-4 w-4" />{busy ? 'Uploading…' : 'Change'}
+        <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => pick(e.target.files?.[0])} /></label>
+      {value && <button type="button" className="btn-ghost py-2" onClick={() => onChange('')}>Use banner</button>}
+    </div>
+  )
+}
+
 function ChannelPostButton({ id }) {
   const { toast } = useApp()
   const [busy, setBusy] = useState(false)
@@ -526,6 +552,7 @@ function SettingsPage() {
             <p className="flex items-center gap-2 font-semibold"><Megaphone className="h-4 w-4 text-accent" />Public Telegram channel</p>
             <p className="text-[13px] leading-relaxed text-muted">New concerts, new tickets and price drops are posted here automatically, with the poster and <b>Buy</b> / <b>Sell</b> buttons under each post. Add the bot to the channel as an admin with <b>Post messages</b> allowed.</p>
             <Field label="Channel" hint="e.g. @ticketnestchannel or https://t.me/ticketnestchannel"><input className="input" {...bind('telegram', 'channel_id')} placeholder="@ticketnestchannel" /></Field>
+            <ChannelImage value={s.telegram.channel_image || ''} onChange={(v) => setS({ ...s, telegram: { ...s.telegram, channel_image: v } })} />
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.telegram.channel_posts ?? true} onChange={(e) => setS({ ...s, telegram: { ...s.telegram, channel_posts: e.target.checked } })} />Post new concerts, tickets and price drops automatically</label>
             <button className="btn-ghost" onClick={async () => {
               try { await put('telegram', s.telegram); await api('/api/admin/settings/channel-welcome', { method: 'POST' }); toast('Intro posted. Open the channel and pin it.') } catch (e) { toast(e.message, 'error') }

@@ -46,23 +46,32 @@ def _site() -> str:
 
 
 def buttons(db: Session, concert: Concert | None = None) -> list[list[dict]] | None:
+    """Coloured buttons under each post: Buy (green), Sell (blue), and the Mini App.
+    Telegram allows three colours: "success" green, "primary" blue, "danger" red."""
     site, rows = _site(), []
     if site:
-        if concert is not None:
-            rows.append([{"text": "🎫 Buy tickets", "url": f"{site}/concerts/{concert.slug}"},
-                         {"text": "💸 Sell tickets", "url": f"{site}/sell?concert={concert.slug}"}])
-        else:
-            rows.append([{"text": "🎫 Buy tickets", "url": f"{site}/concerts"},
-                         {"text": "💸 Sell tickets", "url": f"{site}/sell"}])
+        buy = f"{site}/concerts/{concert.slug}" if concert is not None else f"{site}/concerts"
+        sell = f"{site}/sell?concert={concert.slug}" if concert is not None else f"{site}/sell"
+        rows.append([{"text": "🎫 Buy tickets", "url": buy, "style": "success"},
+                     {"text": "💸 Sell tickets", "url": sell, "style": "primary"}])
     app = get_setting(db, "telegram").get("mini_app_url") or ""
     if app.startswith("https://"):
         rows.append([{"text": "📱 Open TicketNest in Telegram", "url": app}])
     return rows or None
 
 
-def _poster(concert: Concert) -> str | None:
+def banner(db: Session) -> str | None:
+    """The picture for general posts: the admin's own upload, else the TicketNest banner."""
+    own = get_setting(db, "telegram").get("channel_image") or ""
+    if own.startswith("https://"):
+        return own
+    site = _site()
+    return f"{site}/og-image.png" if site else None
+
+
+def _poster(db: Session, concert: Concert) -> str | None:
     url = concert.poster_url or ""
-    return url if url.startswith("https://") else None
+    return url if url.startswith("https://") else banner(db)
 
 
 def _when(concert: Concert, at) -> str:
@@ -75,9 +84,23 @@ def _when(concert: Concert, at) -> str:
     return text
 
 
-def _concert_head(concert: Concert) -> str:
-    return (f"🎤 <b>{e(concert.artist.name)}</b> · {e(concert.title)}\n"
-            f"📍 {e(concert.venue)}, {e(concert.city)}, {e(concert.country)}\n")
+def _tags(concert: Concert) -> str:
+    """#BTS #KualaLumpur: fans can tap a tag to see every post for that artist or city."""
+    out = []
+    for v in (concert.artist.name, concert.city):
+        tag = re.sub(r"[^\w]", "", v or "", flags=re.UNICODE)
+        if tag and f"#{tag}" not in out:
+            out.append(f"#{tag}")
+    return " ".join(out)
+
+
+def _concert_box(concert: Concert, when: str) -> str:
+    return (f"<blockquote>🎤 <b>{e(concert.artist.name)}</b> · {e(concert.title)}\n"
+            f"{when}"
+            f"📍 {e(concert.venue)}, {e(concert.city)}</blockquote>\n")
+
+
+TRUST = "✅ Checked by TicketNest  ·  💳 KHQR  ·  📲 Sent on Telegram"
 
 
 def post_listing(db: Session, listing: TicketListing, *, price_drop_from: int | None = None) -> bool:
@@ -92,19 +115,20 @@ def post_listing(db: Session, listing: TicketListing, *, price_drop_from: int | 
     price = buyer_unit_price(db, listing.price_cents)
     if price_drop_from is not None:
         old = buyer_unit_price(db, price_drop_from)
-        head = "💸 <b>PRICE DROP</b>"
-        price_line = f"💰 <s>{fmt_usd2(old)}</s> → <b>{fmt_usd2(price)}</b> per ticket"
+        head = "🔥 <b>PRICE DROP</b> 🔥"
+        price_line = f"💰 <s>{fmt_usd2(old)}</s>  ➜  <b>{fmt_usd2(price)}</b> per ticket"
     else:
         head = "🎫 <b>NEW TICKET ON SALE</b>"
         price_line = f"💰 <b>{fmt_usd2(price)}</b> per ticket"
     seat = f" · {e(listing.seat_info)}" if listing.seat_info else ""
-    text = (f"{head}\n\n{_concert_head(c)}"
-            f"📅 {e(_when(c, listing.event_at))}\n"
-            f"💺 <b>{e(listing.category.name)}</b>{seat}\n"
-            f"🎟 {listing.available} ticket{'s' if listing.available != 1 else ''} available\n"
-            f"{price_line}\n\n"
-            "✅ Checked by TicketNest · 💳 Pay with KHQR · 📲 Ticket sent on Telegram")
-    tg.queue(db, chat, text, kind="channel_listing", buttons=buttons(db, c), photo=_poster(c))
+    left = listing.available
+    text = (f"{head}\n\n"
+            + _concert_box(c, f"📅 {e(_when(c, listing.event_at))}\n")
+            + f"<blockquote>💺 <b>{e(listing.category.name)}</b>{seat}\n"
+              f"🎟 {left} ticket{'s' if left != 1 else ''} left\n"
+              f"{price_line}</blockquote>\n"
+            + f"{TRUST}\n{_tags(c)}")
+    tg.queue(db, chat, text, kind="channel_listing", buttons=buttons(db, c), photo=_poster(db, c))
     listing.channel_posted_at = listing.channel_posted_at or utcnow()
     return True
 
@@ -116,22 +140,24 @@ def post_concert(db: Session, concert: Concert, *, force: bool = False) -> bool:
         return False
     if concert.channel_posted_at is not None and not force:
         return False
-    days = "\n".join(f"📅 {e(_when(concert, d))}" for d in concert.days)
-    text = (f"🆕 <b>NEW CONCERT ON TICKETNEST</b>\n\n{_concert_head(concert)}{days}\n\n"
-            "Have a ticket you can't use? Sell it safely on TicketNest.\n"
-            "Looking for one? Tap Buy to see the tickets on sale.")
-    tg.queue(db, chat, text, kind="channel_concert", buttons=buttons(db, concert), photo=_poster(concert))
+    days = "".join(f"📅 {e(_when(concert, d))}\n" for d in concert.days)
+    text = ("🆕 <b>NEW CONCERT ON TICKETNEST</b>\n\n"
+            + _concert_box(concert, days)
+            + "🙋 Have a ticket you can't use? Tap <b>Sell</b> and list it in minutes.\n"
+              "👀 Looking for one? Tap <b>Buy</b> to see every ticket on sale.\n\n"
+            + f"{TRUST}\n{_tags(concert)}")
+    tg.queue(db, chat, text, kind="channel_concert", buttons=buttons(db, concert), photo=_poster(db, concert))
     concert.channel_posted_at = concert.channel_posted_at or utcnow()
     return True
 
 
-def welcome(db: Session) -> tuple[str, list[list[dict]] | None]:
-    """A general post with Buy / Sell buttons, to pin at the top of the channel."""
-    text = ("🎫 <b>TicketNest — K-pop concert tickets in Cambodia</b>\n\n"
-            "Buy and sell concert tickets safely:\n"
-            "✅ Every ticket is checked by our team before it goes on sale\n"
-            "💳 Pay with KHQR (ABA, ACLEDA, Wing and every Bakong bank)\n"
+def welcome(db: Session) -> tuple[str, list[list[dict]] | None, str | None]:
+    """A general post with a picture and Buy / Sell buttons, to pin at the top of the channel."""
+    text = ("🎫 <b>TicketNest — K-pop concert tickets in Cambodia</b>\n"
+            "<i>From fans, to fans.</i>\n\n"
+            "<blockquote>✅ Every ticket is checked by our team before it goes on sale\n"
+            "💳 Pay with KHQR: ABA, ACLEDA, Wing and every Bakong bank\n"
             "📲 Your ticket is sent to you on Telegram\n"
-            "🛡 Sellers are paid only after the concert, so your money is protected\n\n"
-            "New tickets and price drops are posted here. Turn on notifications 🔔")
-    return text, buttons(db)
+            "🛡 Sellers are paid only after the concert, so your money is protected</blockquote>\n"
+            "🔔 New tickets and price drops are posted here first. Turn on notifications!")
+    return text, buttons(db), banner(db)

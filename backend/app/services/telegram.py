@@ -188,10 +188,33 @@ def queue_admin(db: Session, text: str, *, kind: str, buttons: list[list[dict]] 
         queue(db, target, text, kind=kind, buttons=buttons)
 
 
+def _plain(buttons):
+    """The same buttons without colours, for a Telegram that does not accept button styles."""
+    return [[{k: v for k, v in b.items() if k != "style"} for b in row] for row in buttons] if buttons else buttons
+
+
+def _styled(buttons) -> bool:
+    return bool(buttons) and any("style" in b for row in buttons for b in row)
+
+
 def send_now(chat_id, text: str, buttons: list[list[dict]] | None = None) -> dict | None:
     markup = {"reply_markup": {"inline_keyboard": buttons}} if buttons else {}
-    return call("sendMessage", chat_id=chat_id, text=text[:4096], parse_mode="HTML",
-                disable_web_page_preview=True, **markup)
+    res = call("sendMessage", chat_id=chat_id, text=text[:4096], parse_mode="HTML",
+               disable_web_page_preview=True, **markup)
+    if not (res and res.get("ok")) and _styled(buttons):
+        return send_now(chat_id, text, _plain(buttons))
+    return res
+
+
+def send_photo_now(chat_id, photo: str, caption: str, buttons: list[list[dict]] | None = None) -> dict | None:
+    """A picture (by https URL) with the text as its caption and buttons underneath."""
+    if len(caption) > 1024:
+        return None
+    markup = {"reply_markup": {"inline_keyboard": buttons}} if buttons else {}
+    res = call("sendPhoto", chat_id=chat_id, photo=photo, caption=caption, parse_mode="HTML", **markup)
+    if not (res and res.get("ok")) and _styled(buttons):
+        return send_photo_now(chat_id, photo, caption, _plain(buttons))
+    return res
 
 
 def _deliver(items: list[dict]) -> None:
@@ -202,10 +225,8 @@ def _deliver(items: list[dict]) -> None:
         status, error = "skipped", "bot not configured"
         if enabled():
             res = None
-            if item.get("photo") and len(item["text"]) <= 1024:   # a poster with the text as its caption
-                markup = {"reply_markup": {"inline_keyboard": item["buttons"]}} if item["buttons"] else {}
-                res = call("sendPhoto", chat_id=item["chat"], photo=item["photo"], caption=item["text"],
-                           parse_mode="HTML", **markup)
+            if item.get("photo"):   # a poster with the text as its caption
+                res = send_photo_now(item["chat"], item["photo"], item["text"], item["buttons"])
             if not (res and res.get("ok")):
                 res = send_now(item["chat"], item["text"], item["buttons"])
             status = "sent" if res and res.get("ok") else "failed"

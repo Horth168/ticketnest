@@ -33,6 +33,7 @@ DEFAULTS: dict[str, dict] = {
         "daily_report_hour": 21,         # local hour (Phnom Penh) it is sent at
         "channel_id": "",                # public channel, e.g. @ticketnestchannel (the bot must be its admin)
         "channel_posts": True,           # post new concerts, new tickets and price drops there
+        "channel_image": "",             # picture for the pinned intro post (empty: the TicketNest banner)
     },
     "payments": {
         "khqr_enabled": True,
