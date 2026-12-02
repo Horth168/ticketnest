@@ -1,8 +1,8 @@
-import { CalendarDays, MapPin } from 'lucide-react'
+import { CalendarDays, Clock, Flame, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useLink } from '../context/App'
 import { useT } from '../i18n'
-import { cls, dayRange, time, usd } from '../lib/format'
+import { cls, dayRange, daysUntil, time, usd, whenLabel } from '../lib/format'
 import { Poster } from './ui'
 
 function tilt(e) {
@@ -19,6 +19,9 @@ export function ConcertCard({ c, className = '' }) {
   const { t } = useT()
   const d = dayRange(c)
   const soldOut = !c.tickets_available
+  const n = daysUntil(c)
+  const when = c.status === 'scheduled' || c.status === 'postponed' ? whenLabel(c.status === 'postponed' ? null : n, t) : null
+  const few = c.tickets_available > 0 && c.tickets_available <= 5
   return (
     <Link to={link(`/concerts/${c.slug}`)} onPointerMove={tilt} onPointerLeave={untilt}
       className={cls('tilt group block overflow-hidden rounded-2xl border border-line bg-surface transition-shadow duration-300 hover:shadow-lift', className)}>
@@ -29,7 +32,10 @@ export function ConcertCard({ c, className = '' }) {
           <p className="text-[10px] font-bold tracking-wider text-accent">{d.mon}</p>
           <p className={cls('font-display font-bold leading-none', d.multi ? 'text-[17px]' : 'text-xl')}>{d.day}</p>
         </div>
-        {c.status === 'postponed' && <span className="absolute right-3 top-3 rounded-full bg-warn px-2.5 py-1 text-[11px] font-bold text-white">{t('POSTPONED')}</span>}
+        {c.status === 'postponed' ? <span className="absolute right-3 top-3 rounded-full bg-warn px-2.5 py-1 text-[11px] font-bold text-white">{t('POSTPONED')}</span>
+          : few && <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[#FF5A3C] px-2.5 py-1 text-[11px] font-bold text-white shadow-card"><Flame className="h-3.5 w-3.5" />{t('Only {n} left', { n: c.tickets_available })}</span>}
+        {when && <span className={cls('absolute bottom-3 left-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-card backdrop-blur',
+          n <= 7 ? 'holo-bg text-white' : 'bg-black/60 text-white')}><Clock className="h-3.5 w-3.5" />{when}</span>}
       </div>
       <div className="p-4">
         <p className="eyebrow">{c.artist?.name}</p>

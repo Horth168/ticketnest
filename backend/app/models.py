@@ -144,6 +144,7 @@ class Concert(TS, Base):
     status: Mapped[ConcertStatus] = mapped_column(_enum(ConcertStatus), default=ConcertStatus.scheduled, nullable=False)
     is_featured: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     channel_posted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))   # announced in the Telegram channel
+    fans_notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))    # artist followers told about it
     is_published: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     # seat map drawn on the concert page: "" (none), "stadium" or "arena"; zones are set per category
     seat_layout: Mapped[str] = mapped_column(String(20), default="", server_default="", nullable=False)
@@ -629,6 +630,19 @@ class ConcertAlert(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     user: Mapped[User] = relationship()
     concert: Mapped[Concert] = relationship()
+
+
+class ArtistFollow(Base):
+    """'Follow' an artist: the fan hears about new concerts and new tickets for that artist."""
+    __tablename__ = "artist_follows"
+    __table_args__ = (UniqueConstraint("user_id", "artist_id", name="uq_follow_user_artist"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    artist_id: Mapped[int] = mapped_column(ForeignKey("artists.id", ondelete="CASCADE"), index=True, nullable=False)
+    last_notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    user: Mapped[User] = relationship()
+    artist: Mapped[Artist] = relationship()
 
 
 class ReviewStatus(str, enum.Enum):

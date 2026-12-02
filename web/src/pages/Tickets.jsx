@@ -3,7 +3,7 @@
 import { ArrowRight, CalendarDays, ChevronRight, MapPin, Tag, Ticket } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ErrorNote, Loading, OrderBadge, ShowDate } from '../components/ui'
+import { ErrorNote, Loading, OrderBadge, ShowDate, SkeletonList } from '../components/ui'
 import { useLink } from '../context/App'
 import { useT } from '../i18n'
 import { api } from '../lib/api'
@@ -57,7 +57,7 @@ export function MyTickets({ title }) {
 
       <ErrorNote error={error} />
       <div className="mt-5 space-y-4">
-        {!rows ? <Loading /> : list.length ? list.map((o, i) => <TicketStub key={o.id} o={o} i={i} />) : <NoTickets past={tab === 'past'} />}
+        {!rows ? <SkeletonList n={2} /> : list.length ? list.map((o, i) => <TicketStub key={o.id} o={o} i={i} />) : <NoTickets past={tab === 'past'} />}
       </div>
 
       <Link to={link('/account/listings')} className="card mt-8 flex items-center gap-3 p-4 transition hover:bg-raised">

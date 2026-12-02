@@ -15,7 +15,7 @@ from __future__ import annotations
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from app.models import (AuditLog, Concert, ConcertAlert, Counter, EmailLog, InventoryReservation, Invoice, Order,
+from app.models import (ArtistFollow, AuditLog, Concert, ConcertAlert, Counter, EmailLog, InventoryReservation, Invoice, Order,
                         OrderEvent, OrderItem, PasswordResetToken, Payment, PaymentNotification, RefreshToken, Review,
                         Role, SellerWallet, TelegramNotification, TelegramUser, TicketCategory, TicketDelivery,
                         TicketImage, TicketListing, User, UserAuthProvider, WalletTransaction, WithdrawalRequest)
@@ -44,6 +44,7 @@ def _plan(keep_concert_id: int):
         ("Listings", TicketListing, None),
         ("Reviews", Review, None),
         ("Concert alerts", ConcertAlert, None),
+        ("Artist follows", ArtistFollow, None),
         ("Telegram send log", TelegramNotification, None),
         ("Ticket categories (other concerts)", TicketCategory, TicketCategory.concert_id != keep_concert_id),
         ("Concerts", Concert, Concert.id != keep_concert_id),

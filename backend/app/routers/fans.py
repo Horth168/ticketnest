@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import get_db
 from app.limiter import limiter
-from app.models import (Concert, ConcertAlert, Order, OrderItem, OrderStatus, Review, ReviewStatus, Role,
+from app.models import (Artist, ArtistFollow, Concert, ConcertAlert, Order, OrderItem, OrderStatus, Review, ReviewStatus, Role,
                         TicketListing, User)
 from app.schemas import Clean
 from app.security import get_current_user, get_optional_user, require_admin, require_staff
@@ -61,6 +61,40 @@ def alert_off(slug: str, db: Session = Depends(get_db), user: User = Depends(get
         db.query(ConcertAlert).filter_by(user_id=user.id, concert_id=c.id).delete()
         db.commit()
     return {"subscribed": False}
+
+
+# ---------------------------------------------------------------- follow an artist
+def _artist(db: Session, slug: str) -> Artist:
+    a = db.query(Artist).filter_by(slug=slug).first()
+    if not a:
+        raise HTTPException(404, "Artist not found")
+    return a
+
+
+@router.get("/api/artists/{slug}/follow")
+def follow_status(slug: str, db: Session = Depends(get_db), user: Optional[User] = Depends(get_optional_user)):
+    a = _artist(db, slug)
+    on = bool(user and db.query(ArtistFollow.id).filter_by(user_id=user.id, artist_id=a.id).first())
+    return {"following": on, "followers": db.query(func.count(ArtistFollow.id)).filter_by(artist_id=a.id).scalar()}
+
+
+@router.post("/api/artists/{slug}/follow")
+@limiter.limit("30/minute")
+def follow_on(request: Request, slug: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    a = _artist(db, slug)
+    if not db.query(ArtistFollow.id).filter_by(user_id=user.id, artist_id=a.id).first():
+        db.add(ArtistFollow(user_id=user.id, artist_id=a.id))
+        db.commit()
+    return {"following": True, "telegram": bool(user.telegram_id), "email": bool(user.email)}
+
+
+@router.delete("/api/artists/{slug}/follow")
+def follow_off(slug: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    a = db.query(Artist).filter_by(slug=slug).first()
+    if a:
+        db.query(ArtistFollow).filter_by(user_id=user.id, artist_id=a.id).delete()
+        db.commit()
+    return {"following": False}
 
 
 # ---------------------------------------------------------------- reviews

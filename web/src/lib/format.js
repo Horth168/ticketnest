@@ -28,6 +28,16 @@ export const dayParts = (iso) => {
 /** Show days of a (possibly multi-day) concert: c.days from the API, or just its start. */
 export const concertDays = (c) => (c?.days?.length ? c.days : c?.starts_at ? [c.starts_at] : [])
 /** "16–17 JAN" style badge parts for a concert card. */
+// Days from today (Cambodia time) to the next show day still to come: 0 today, 1 tomorrow; null when all have passed.
+export const daysUntil = (c) => {
+  const key = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ })
+  const now = Date.now()
+  const next = concertDays(c).find((d) => new Date(d).getTime() + 3 * 3600e3 > now)   // still "on" for 3h after it starts
+  if (!next) return null
+  return Math.round((new Date(key(new Date(next).getTime())) - new Date(key(now))) / 864e5)
+}
+export const whenLabel = (n, t) => n == null || n > 30 ? null : n <= 0 ? t('Today') : n === 1 ? t('Tomorrow') : t('In {n} days', { n })
+
 export const dayRange = (c) => {
   const days = concertDays(c)
   const a = dayParts(days[0]), b = dayParts(days[days.length - 1])

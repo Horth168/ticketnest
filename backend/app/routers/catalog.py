@@ -210,13 +210,19 @@ def _concert_detail(slug: str, db: Session, user: User | None):
              "from_price_cents": buyer_unit_price(db, per_cat[cat.id]["from"]) if per_cat.get(cat.id, {}).get("from") else None}
             for cat in c.categories if cat.is_active]
     total = sum(x["available"] for x in cats)
+    from datetime import timedelta
+    sold_week = (db.query(func.coalesce(func.sum(OrderItem.quantity), 0)).join(Order, Order.id == OrderItem.order_id)
+                 .join(L, L.id == OrderItem.listing_id)
+                 .filter(L.concert_id == c.id, Order.paid_at >= now - timedelta(days=7),
+                         Order.status.notin_((OrderStatus.cancelled, OrderStatus.refunded, OrderStatus.awaiting_payment)))
+                 .scalar()) if on_sale else 0
     st = stats_for(db, [c.id])
     sales = seller_sales(db, [l.seller_id for l in listings])
     return {**concert_card(c, st.get(c.id)), "description": c.description, "doors_open": c.doors_open,
             "delivery_info": c.delivery_info,
             "artist": artist_out(c.artist), "categories": cats, "on_sale": on_sale,
             "ended": c.status == ConcertStatus.completed or (c.status != ConcertStatus.cancelled and c.last_at < now),
-            "cancelled": c.status == ConcertStatus.cancelled,
+            "cancelled": c.status == ConcertStatus.cancelled, "sold_week": int(sold_week or 0),
             "sold_out": on_sale and total == 0, "seat_layout": c.seat_layout, "is_demo": c.is_demo,
             "preview": not c.is_published or c.is_demo,
             "listings": [{**listing_public(db, l), "seller_sales": sales.get(l.seller_id, 0)}

@@ -314,7 +314,7 @@ def send_ticket_sold(order) -> None:
                    kind="ticket_sold", order_id=order.id)
 
 
-def send_concert_alert(to: str, name: str, listing, price_text: str) -> None:
+def send_concert_alert(to: str, name: str, listing, price_text: str, follow: str | None = None) -> None:
     """'Notify me': a new ticket for a concert the fan follows is on sale."""
     from app.utils import fmt_local
     c = listing.concert
@@ -327,8 +327,23 @@ def send_concert_alert(to: str, name: str, listing, price_text: str) -> None:
     text = f"New tickets for {c.title}: {listing.category.name}, {price_text} each.\n{url}"
     send_later(to, f"🎫 Tickets on sale: {c.title}", text,
                layout("New tickets on sale", intro, rows, ("See tickets", url),
-                      footer="You get this because you tapped “Notify me” for this concert. Turn it off on the concert page."),
+                      footer=(f"You get this because you follow {escape(follow)}. Unfollow on the artist page." if follow else
+                              "You get this because you tapped “Notify me” for this concert. Turn it off on the concert page.")),
                kind="concert_alert")
+
+
+def send_artist_concert(to: str, name: str, c) -> None:
+    """A new concert for an artist the fan follows."""
+    from app.utils import fmt_local
+    url = f"{settings.SITE_URL.rstrip('/')}/concerts/{c.slug}"
+    rows = _rows([("Concert", c.title), ("Date", fmt_local(c.starts_at, "%a %d %b %Y, %H:%M")),
+                  ("Venue", f"{c.venue}, {c.city}")])
+    intro = (f"Hi {escape(name)}, <b>{escape(c.artist.name)}</b> has a new concert on TicketNest. "
+             "Tickets from fans appear as soon as our team checks them. Tap “Notify me” on the concert page to hear first.")
+    send_later(to, f"🆕 New {c.artist.name} concert: {c.title}", f"New {c.artist.name} concert: {c.title}\n{url}",
+               layout("New concert", intro, rows, ("See the concert", url),
+                      footer=f"You get this because you follow {escape(c.artist.name)}. Unfollow on the artist page."),
+               kind="artist_concert")
 
 
 def send_concert_request_result(req, concert, *, approved: bool) -> None:

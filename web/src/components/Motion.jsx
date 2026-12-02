@@ -8,13 +8,14 @@ export function Reveal({ as: Tag = 'div', delay = 0, className = '', children, .
     const el = ref.current
     if (!el) return
     if (!('IntersectionObserver' in window)) { el.classList.add('in'); return }
+    // start a little before the section reaches the screen, so fast scrolling never shows an empty page
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { el.classList.add('in'); io.disconnect() }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 })
+      if (e.isIntersecting || e.boundingClientRect.top < 0) { el.classList.add('in'); io.disconnect() }
+    }, { rootMargin: '0px 0px 30% 0px', threshold: 0 })
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  return <Tag ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }} {...rest}>{children}</Tag>
+  return <Tag ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${Math.min(delay, 180)}ms` }} {...rest}>{children}</Tag>
 }
 
 export function PageTransition({ children }) {

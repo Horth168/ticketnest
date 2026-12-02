@@ -220,6 +220,7 @@ def concert_alerts(db: Session, listing: TicketListing) -> int:
     price = fmt_usd2(buyer_unit_price(db, listing.price_cents))
     url = f"{settings.SITE_URL.rstrip('/')}/concerts/{c.slug}"
     n = 0
+    told: set[int] = set()
     for a in db.query(ConcertAlert).filter_by(concert_id=c.id).all():
         if a.last_notified_at and as_aware(a.last_notified_at) > now - timedelta(hours=ALERT_GAP_HOURS):
             continue
@@ -234,6 +235,47 @@ def concert_alerts(db: Session, listing: TicketListing) -> int:
         if u.email:
             mail.send_concert_alert(u.email, u.full_name, listing, price)
         a.last_notified_at = now
+        told.add(a.user_id)
+        n += 1
+    # fans who follow the artist (and did not get the message above)
+    from app.models import ArtistFollow
+    for f in db.query(ArtistFollow).filter_by(artist_id=c.artist_id).all():
+        if f.user_id in told or (listing.seller_id and f.user_id == listing.seller_id):
+            continue
+        if f.last_notified_at and as_aware(f.last_notified_at) > now - timedelta(hours=ALERT_GAP_HOURS):
+            continue
+        u = f.user
+        if not u or not u.is_active:
+            continue
+        btn = [[{"text": "🎫 See tickets", "url": url}]] if url.startswith("https://") else None
+        to_user(db, u, f"🔔 <b>New {e(c.artist.name)} tickets</b>\n{e(c.title)}\n{e(listing.category.name)} · {price} each · "
+                       f"{listing.available} left", kind="artist_alert", buttons=btn)
+        if u.email:
+            mail.send_concert_alert(u.email, u.full_name, listing, price, follow=c.artist.name)
+        f.last_notified_at = now
+        n += 1
+    return n
+
+
+def followers_new_concert(db: Session, c) -> int:
+    """A concert was published for the first time: tell everyone who follows the artist (once per concert)."""
+    from app.models import ArtistFollow
+    from app.services import email as mail
+    if not c.is_published or c.is_demo or c.fans_notified_at is not None or c.last_at < utcnow():
+        return 0
+    c.fans_notified_at = utcnow()
+    url = f"{settings.SITE_URL.rstrip('/')}/concerts/{c.slug}"
+    btn = [[{"text": "🎫 See the concert", "url": url}]] if url.startswith("https://") else None
+    n = 0
+    for f in db.query(ArtistFollow).filter_by(artist_id=c.artist_id).all():
+        u = f.user
+        if not u or not u.is_active:
+            continue
+        to_user(db, u, f"🆕 <b>New {e(c.artist.name)} concert</b>\n{e(c.title)}\n📅 {e(fmt_local(c.starts_at, '%a %d %b %Y'))}"
+                       f" · {e(c.city)}\n\nTickets from fans appear on TicketNest as soon as they are checked.",
+                kind="artist_concert", buttons=btn)
+        if u.email:
+            mail.send_artist_concert(u.email, u.full_name, c)
         n += 1
     return n
 

@@ -192,8 +192,9 @@ def create_concert(body: ConcertIn, db: Session = Depends(get_db), user: User = 
     _apply_categories(db, c, body.categories)
     db.flush()
     audit.log(db, "concert.create", "concert", c.id, actor=user, data={"title": c.title})
-    from app.services import channel
+    from app.services import channel, notify
     channel.post_concert(db, c)
+    notify.followers_new_concert(db, c)
     db.commit()
     return concert_admin(db, c)
 
@@ -215,8 +216,9 @@ def update_concert(concert_id: int, body: ConcertIn, db: Session = Depends(get_d
     _apply_categories(db, c, body.categories)
     audit.log(db, "concert.update", "concert", c.id, actor=user)
     db.flush()
-    from app.services import channel
+    from app.services import channel, notify
     channel.post_concert(db, c)          # first time it is published (never posted twice)
+    notify.followers_new_concert(db, c)  # artist followers, once per concert
     db.commit()
     db.refresh(c)
     return concert_admin(db, c)

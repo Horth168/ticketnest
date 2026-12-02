@@ -203,6 +203,7 @@ def approve(db: Session, r: ConcertRequest, actor: User | None, *, label: str = 
         db.flush()
         from app.services import channel
         channel.post_concert(db, concert)
+        notify.followers_new_concert(db, concert)
     elif not concert.is_published and not concert.is_demo:
         concert.is_published = True
     r.status = ConcertRequestStatus.approved

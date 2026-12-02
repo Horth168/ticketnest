@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { GoogleButton, TelegramButton } from '../../components/SocialSignIn'
 import AccountMenu from '../../components/AccountMenu'
-import { Avatar, Empty, ErrorNote, Field, ListingBadge, Loading, Modal, OrderBadge, PasswordInput, Spinner, Stat } from '../../components/ui'
+import { Avatar, Empty, ErrorNote, Field, ListingBadge, Loading, Modal, OrderBadge, PasswordInput, SkeletonList, Spinner, Stat } from '../../components/ui'
 import { useApp, useLink } from '../../context/App'
 import { LANGS, useT } from '../../i18n'
 import { api } from '../../lib/api'
@@ -220,7 +220,7 @@ export function MyOrders() {
   const link = useLink()
   const [rows, setRows] = useState(null)
   useEffect(() => { api('/api/orders').then(setRows).catch(() => setRows([])) }, [])
-  if (!rows) return <Loading />
+  if (!rows) return <SkeletonList />
   if (!rows.length) return <Empty icon={Ticket} title={t('No orders yet')} action={<Link to={link('/concerts')} className="btn-primary">{t('Find tickets')}</Link>}>{t('Tickets you buy will show up here with their delivery status.')}</Empty>
   return (
     <div className="card rise divide-y divide-line overflow-hidden">
@@ -254,7 +254,7 @@ export function MyListings() {
     if (!(await confirmDialog({ title: t('Cancel this listing?'), message: t('It will be removed from sale.'), confirmText: t('Cancel listing'), cancelText: t('Keep listing'), danger: true }))) return
     try { await api(`/api/sell/listings/${l.id}/cancel`, { method: 'POST' }); toast(t('Listing cancelled')); load() } catch (e) { toast(e.message, 'error') }
   }
-  if (!rows) return <Loading />
+  if (!rows) return <SkeletonList />
   return (
     <div className="space-y-6">
       {dash && (
@@ -269,7 +269,7 @@ export function MyListings() {
         <p className="flex gap-2 text-[13px] text-muted"><Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{t(PAYOUT_NOTE)}</p>
         <Link to={link('/sell')} className="btn-accent shrink-0">{t('List tickets')}</Link>
       </div>
-      {!rows.length ? <Empty icon={Ticket} title={t('No listings yet')}>{t("Can't make a show? List your tickets and we'll handle the sale.")}</Empty> : (
+      {!rows.length ? <Empty icon={Ticket} title={t('No listings yet')} action={<Link to={link('/sell')} className="btn-primary">{t('List tickets')}</Link>}>{t("Can't make a show? List your tickets and we'll handle the sale.")}</Empty> : (
         <div className="space-y-3">
           {rows.map((l) => (
             <div key={l.id} className="card card-hover p-4">

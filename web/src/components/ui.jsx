@@ -53,13 +53,36 @@ export function Loading({ label }) {
   return <div className="flex items-center justify-center gap-2 py-20 text-sm text-muted"><Spinner /> {label || t('Loading…')}</div>
 }
 
+export const Skeleton = ({ className = '' }) => <div className={cls('skeleton', className)} />
+
+// Placeholder rows while a list loads (orders, listings, tickets).
+export function SkeletonList({ n = 3 }) {
+  return (
+    <div className="space-y-3" aria-busy="true">
+      {Array.from({ length: n }, (_, i) => (
+        <div key={i} className="card flex items-center gap-4 p-4">
+          <Skeleton className="h-14 w-14 shrink-0" />
+          <div className="flex-1 space-y-2"><Skeleton className="h-4 w-3/5" /><Skeleton className="h-3 w-2/5" /></div>
+          <Skeleton className="h-6 w-16 !rounded-full" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function Empty({ icon: Icon, title, children, action }) {
   return (
-    <div className="card flex flex-col items-center px-6 py-14 text-center">
-      {Icon && <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-raised text-muted"><Icon className="h-6 w-6" /></div>}
-      <p className="font-display text-lg font-semibold">{title}</p>
-      {children && <p className="mt-1.5 max-w-sm text-sm text-muted">{children}</p>}
-      {action && <div className="mt-5">{action}</div>}
+    <div className="card relative flex flex-col items-center overflow-hidden px-6 py-14 text-center">
+      <div className="pointer-events-none absolute left-1/2 top-6 h-32 w-32 -translate-x-1/2 rounded-full bg-accent/15 blur-3xl" />
+      {Icon && (
+        <div className="relative mb-5">
+          <span className="absolute -inset-3 rounded-full border border-dashed border-accent/30" />
+          <div className="holo-bg grid h-16 w-16 place-items-center rounded-full text-white shadow-[0_14px_30px_-10px_rgba(214,90,200,.7)]"><Icon className="h-7 w-7" /></div>
+        </div>
+      )}
+      <p className="relative font-display text-xl font-bold">{title}</p>
+      {children && <p className="relative mt-2 max-w-sm text-sm leading-relaxed text-muted">{children}</p>}
+      {action && <div className="relative mt-6">{action}</div>}
     </div>
   )
 }

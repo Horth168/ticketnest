@@ -77,18 +77,6 @@ export default function Home() {
             : <Empty icon={Ticket} title={t('No concerts yet')}>{t('New concerts appear here as soon as our team adds them.')}</Empty>}
         </Section>
 
-        {data?.artists?.length > 0 && (
-          <Section title={t('Popular artists')} to="/artists">
-            <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-2">{data.artists.map((a) => <ArtistTile key={a.id} a={a} />)}</div>
-          </Section>
-        )}
-
-        {data?.upcoming?.length > 3 && (
-          <Section title={t('Upcoming events')} to="/concerts">
-            <Grid four>{data.upcoming.slice(0, 8).map((c, i) => <Reveal key={c.id} delay={(i % 4) * 70}><ConcertCard c={c} /></Reveal>)}</Grid>
-          </Section>
-        )}
-
         {data?.recent_listings?.length > 0 && (
           <Section title={t('Recently listed tickets')} to="/concerts?available=1">
             <Reveal className="card divide-y divide-line overflow-hidden">
@@ -110,6 +98,18 @@ export default function Home() {
           </Section>
         )}
 
+        {data?.artists?.length > 0 && (
+          <Section title={t('Popular artists')} to="/artists">
+            <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-2">{data.artists.map((a) => <ArtistTile key={a.id} a={a} />)}</div>
+          </Section>
+        )}
+
+        {data?.upcoming?.length > 3 && (
+          <Section title={t('Upcoming events')} to="/concerts">
+            <Grid four>{data.upcoming.slice(0, 8).map((c, i) => <Reveal key={c.id} delay={(i % 4) * 70}><ConcertCard c={c} /></Reveal>)}</Grid>
+          </Section>
+        )}
+
         {data?.categories?.length > 0 && (
           <Section title={t('Ticket categories on sale')}>
             <div className="flex flex-wrap gap-2">
@@ -119,21 +119,8 @@ export default function Home() {
         )}
 
         <HowItWorksStrip markup={markup} />
+        <TrustLinks />
         {!inTelegram() && <TelegramPromo />}
-
-        <Reveal as="section" className="relative mt-20 overflow-hidden rounded-3xl bg-ink p-8 text-bg sm:p-12">
-          <div className="glow absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent/40 blur-3xl" />
-          <div className="relative grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
-            <div>
-              <p className="eyebrow !text-bg/60">{t("Can't make the show?")}</p>
-              <h2 className="mt-3 text-3xl font-bold sm:text-4xl">{t('Sell your tickets to real fans.')}</h2>
-              <p className="mt-3 max-w-lg text-bg/70">{t('List in a few minutes. Our team reviews your ticket, handles payment and delivery, and pays you after the buyer receives the ticket.')}</p>
-            </div>
-            <div className="md:text-right"><Link to={link('/sell')} className="btn bg-bg px-6 py-3.5 text-ink hover:-translate-y-0.5 hover:shadow-lift">{t('Start selling')} <ArrowRight className="h-4 w-4" /></Link></div>
-          </div>
-        </Reveal>
-
-        <TrustBlock />
       </div>
       <ReviewsSection />
     </>
@@ -231,23 +218,17 @@ function TelegramPromo() {
   )
 }
 
-function TrustBlock() {
+// Short links to the rules buyers ask about most (the longer explanation is in "How TicketNest works" above).
+function TrustLinks() {
   const link = useLink()
   const { t } = useT()
   return (
-    <section className="mt-16 grid gap-4 md:grid-cols-3">
-      {[[ShieldCheck, t('Reviewed listings'), t('Each ticket proof and purchase receipt is checked by a person before the listing is public.'), '/policies/authenticity'],
-        [BadgeCheck, t('Verified payments only'), t('Orders are confirmed from the bank payment record, never from a screenshot.'), '/how-it-works'],
-        [CreditCard, t('Clear refund rules'), t('If a concert is cancelled or a ticket is not delivered, our refund policy applies.'), '/policies/refunds']]
-        .map(([Icon, title, d, to], i) => (
-          <Reveal key={title} delay={i * 90}>
-            <Link to={link(to)} className="card card-hover flex h-full gap-4 p-5">
-              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-good" />
-              <div><p className="font-semibold">{title}</p><p className="mt-1 text-sm text-muted">{d}</p></div>
-            </Link>
-          </Reveal>
-        ))}
-    </section>
+    <div className="mt-4 flex flex-wrap gap-2">
+      {[[ShieldCheck, t('Reviewed listings'), '/policies/authenticity'], [BadgeCheck, t('Verified payments only'), '/how-it-works'],
+        [CreditCard, t('Clear refund rules'), '/policies/refunds']].map(([Icon, title, to]) => (
+        <Link key={to} to={link(to)} className="chip hover:border-good/40"><Icon className="h-4 w-4 text-good" />{title}<ArrowRight className="h-3.5 w-3.5 text-muted" /></Link>
+      ))}
+    </div>
   )
 }
 

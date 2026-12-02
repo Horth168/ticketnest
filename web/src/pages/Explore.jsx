@@ -101,7 +101,7 @@ export default function Explore({ compact = false }) {
           {res && <p className="mb-4 text-sm text-muted">{t('{n} concerts', { n: res.total })}</p>}
           {!res ? <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"><SkeletonCards n={6} /></div>
             : res.items.length ? <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{res.items.map((c, i) => <Reveal key={c.id} delay={(i % 3) * 70}><ConcertCard c={c} /></Reveal>)}</div>
-            : <Empty icon={Ticket} title={t('No concerts match')}>{t('Try removing a filter, or check back soon — new concerts are added regularly.')}</Empty>}
+            : <Empty icon={Ticket} title={t('No concerts match')} action={active.length ? <button onClick={reset} className="btn-primary">{t('Clear all')}</button> : null}>{t('Try removing a filter, or check back soon — new concerts are added regularly.')}</Empty>}
         </div>
       </div>
       {open && createPortal(<FilterSheet onClose={() => setOpen(false)} onReset={reset} count={active.length} total={res?.total}>{panel}</FilterSheet>, document.body)}
