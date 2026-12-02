@@ -44,6 +44,10 @@ export function installErrorReporting() {
   window.addEventListener('unhandledrejection', (e) => {
     const msg = e?.reason?.message || String(e?.reason || '')
     if (e?.reason?.status) return   // API errors (4xx/5xx) are already handled on the server side
+    // Only failures that happened inside TicketNest's own files. Browser extensions and injected
+    // scripts (e.g. "reading 'M_ID'") reject promises too; their stack never points at our files.
+    const stack = String(e?.reason?.stack || '')
+    if (!stack.includes(location.origin)) return
     if (!staleChunk(msg)) report(msg, 'promise')
   })
   setTimeout(() => { try { sessionStorage.removeItem('tn-reloaded') } catch { /* ignore */ } }, 15000)
