@@ -9,7 +9,6 @@ import { cls, dateTime, fromLocalInput, pct, toLocalInput, usd2 } from '../../li
 import { H, Tabs } from './AdminApp'
 import { PayoutQr } from './Listings'
 import ConcertRequests from './ConcertRequests'
-import SeatMap, { CAT_COLORS, LAYOUTS } from '../../components/SeatMap'
 import { DateTimePicker, Select } from '../../components/Picker'
 
 export default function Ops() {
@@ -181,7 +180,7 @@ function Concerts() {
             <button key={c.id} onClick={() => setEdit({ ...c, starts_at: toLocalInput(c.starts_at), extra: (c.days || []).slice(1).map(toLocalInput) })} className="card overflow-hidden text-left transition hover:border-accent">
               <div className="aspect-[16/9]"><Poster src={c.poster_url} title={c.title} artist={c.artist.name} /></div>
               <div className="p-4"><p className="eyebrow">{c.artist.name}</p><p className="font-semibold">{c.title}</p><p className="text-[13px] text-muted">{c.city} · {dateTime(c.starts_at)}</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">{c.is_demo && <Badge tone="warn">Demo</Badge>}{!c.is_published && <Badge>Unpublished</Badge>}{c.seat_layout && <Badge tone="accent">Seat map</Badge>}{c.is_featured && <Badge tone="accent">Featured</Badge>}{c.status !== 'scheduled' && <Badge tone="warn">{c.status}</Badge>}
+                <div className="mt-2 flex flex-wrap gap-1.5">{c.is_demo && <Badge tone="warn">Demo</Badge>}{!c.is_published && <Badge>Unpublished</Badge>}{c.is_featured && <Badge tone="accent">Featured</Badge>}{c.status !== 'scheduled' && <Badge tone="warn">{c.status}</Badge>}
                   {Object.entries(c.listing_counts).map(([k, v]) => <Badge key={k}>{v} {k}</Badge>)}</div></div>
             </button>
           ))}
@@ -235,7 +234,6 @@ function ChannelPostButton({ id }) {
 
 function ConcertForm({ c, artists, onClose, onSaved }) {
   const [f, setF] = useState(c)
-  const [mapCat, setMapCat] = useState(0)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
   useEffect(() => setF(c), [c])
@@ -245,7 +243,7 @@ function ConcertForm({ c, artists, onClose, onSaved }) {
   const save = async () => {
     setBusy(true); setError(null)
     const { extra = [], ...rest } = f
-    const body = { ...rest, artist_id: Number(f.artist_id), starts_at: fromLocalInput(f.starts_at),
+    const body = { ...rest, seat_layout: '', artist_id: Number(f.artist_id), starts_at: fromLocalInput(f.starts_at),
       extra_dates: extra.filter(Boolean).map(fromLocalInput),
       categories: f.categories.filter((x) => x.name?.trim()).map((x, i) => ({ id: x.id, name: x.name.trim(), description: x.description || '', face_value: x.face_value_cents != null ? x.face_value_cents / 100 : x.face_value || null, sort_order: i, is_active: x.is_active ?? true, map_zones: x.map_zones || '' })) }
     try { await api(c.id ? `/api/admin/concerts/${c.id}` : '/api/admin/concerts', { method: c.id ? 'PUT' : 'POST', body }); onSaved() } catch (e) { setError(e) } finally { setBusy(false) }
@@ -261,7 +259,6 @@ function ConcertForm({ c, artists, onClose, onSaved }) {
         <Field label="Country"><input className="input" value={f.country} onChange={set('country')} /></Field>
         <Field label="Doors open"><input className="input" value={f.doors_open} onChange={set('doors_open')} placeholder="e.g. 17:30" /></Field>
         <Field label="Status"><Select title="Status" value={f.status} onChange={(v) => setF({ ...f, status: v })} options={[['scheduled', 'Scheduled', 'On sale as normal'], ['postponed', 'Postponed', 'New date coming; stays on sale'], ['cancelled', 'Cancelled', 'Stops sales'], ['completed', 'Completed', 'The show has happened']]} /></Field>
-        <Field label="Seat map"><Select title="Seat map" value={f.seat_layout || ''} onChange={(v) => setF({ ...f, seat_layout: v })} options={[['', 'No seat map'], ...Object.entries(LAYOUTS)]} /></Field>
       </div>
       <div className="mt-3 rounded-2xl border border-line p-3">
         <p className="text-sm font-semibold">More show days</p>
@@ -290,12 +287,6 @@ function ConcertForm({ c, artists, onClose, onSaved }) {
       <div className="space-y-2">
         {f.categories.map((x, i) => (
           <div key={i} className="flex gap-2">
-            {f.seat_layout && (
-              <button type="button" title="Pick this category's zones on the map" onClick={() => setMapCat(i)}
-                className={cls('grid h-[42px] w-11 shrink-0 place-items-center rounded-xl border transition', mapCat === i ? 'border-ink bg-raised' : 'border-line')}>
-                <span className="h-4 w-4 rounded-full" style={{ background: CAT_COLORS[i % CAT_COLORS.length] }} />
-              </button>
-            )}
             <input className="input" placeholder="Name (VIP, CAT 1, Standing…)" value={x.name} onChange={(e) => setCat(i, 'name', e.target.value)} />
             <input className="input w-32" placeholder="Face value $" value={x.face_value ?? (x.face_value_cents != null ? x.face_value_cents / 100 : '')} onChange={(e) => setF({ ...f, categories: f.categories.map((y, j) => (j === i ? { ...y, face_value: e.target.value, face_value_cents: null } : y)) })} />
             <button className="btn-ghost px-3" aria-label="Remove category" onClick={() => setF({ ...f, categories: f.categories.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /></button>
@@ -303,21 +294,6 @@ function ConcertForm({ c, artists, onClose, onSaved }) {
         ))}
         <button className="btn-ghost py-2" onClick={() => setF({ ...f, categories: [...f.categories, { name: '' }] })}><Plus className="h-4 w-4" />Category</button>
       </div>
-      {f.seat_layout && f.categories.length > 0 && (
-        <div className="mt-4 rounded-2xl border border-line p-3">
-          <p className="text-[13px] font-semibold">Zones for <span style={{ color: CAT_COLORS[mapCat % CAT_COLORS.length] }}>{f.categories[mapCat]?.name || `category ${mapCat + 1}`}</span>
-            <span className="font-normal text-muted"> · pick a category with its colour dot, then tap zones on the map ({zoneList(f.categories[mapCat] || {}).length} chosen)</span></p>
-          <SeatMap layout={f.seat_layout} editColor
-            categories={f.categories.map((x, i) => ({ id: i + 1, name: x.name || `Category ${i + 1}`, zones: zoneList(x), available: 1 }))}
-            selected={null}
-            onZone={(z) => setF({ ...f, categories: f.categories.map((x, i) => {
-              const zs = zoneList(x).filter((y) => y !== z)
-              if (i === mapCat && !zoneList(x).includes(z)) zs.push(z)
-              return { ...x, map_zones: zs.join(',') }
-            }) })}
-            className="mx-auto max-w-[420px]" />
-        </div>
-      )}
       <div className="mt-4 flex flex-wrap gap-5 text-sm">
         {f.is_demo
           ? <span className="rounded-lg bg-warn/10 px-2.5 py-1 text-[13px] font-semibold text-warn">Demo concert: staff-only, can't be published or bought</span>

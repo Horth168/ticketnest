@@ -5,7 +5,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArtistImage, ConcertCard, isLogo } from '../components/cards'
 import { Reveal } from '../components/Motion'
 import { useT } from '../i18n'
-import SeatMap, { CAT_COLORS } from '../components/SeatMap'
 import { GuaranteeNote } from '../components/Protection'
 import { concertJsonLd, usePageMeta } from '../lib/seo'
 import { Badge, Empty, Poster, ShowDate, Skeleton } from '../components/ui'
@@ -37,11 +36,6 @@ export default function Concert() {
   const past = (d) => new Date(d) < Date.now()
   const sameDay = (a, b) => Math.abs(new Date(a) - new Date(b)) < 60000
   const listings = c.listings.filter((l) => (!cat || l.category_id === cat) && (!day || sameDay(l.event_at || c.starts_at, day)))
-  const colorOf = (id) => CAT_COLORS[Math.max(0, c.categories.findIndex((k) => k.id === id)) % CAT_COLORS.length]
-  const pick = (id) => {
-    setCat(id)
-    if (id && window.innerWidth < 1024) setTimeout(() => document.getElementById('tickets-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
-  }
   return (
     <div>
       {c.preview && (
@@ -98,27 +92,6 @@ export default function Concert() {
         <div className="min-w-0">
           {over && <EndedPanel c={c} last={days[days.length - 1]} />}
           {!over && <>
-          {c.seat_layout && c.categories.length > 0 && (
-            <section className="card mb-10 overflow-hidden">
-              <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-                <div><h2 className="text-xl font-bold">{t('Seat map')}</h2><p className="text-[13px] text-muted">{t('Tap a colour to see where the seats are and the tickets for it.')}</p></div>
-                {cat && <button className="chip shrink-0" onClick={() => setCat(null)}>{t('Show all')}</button>}
-              </div>
-              <div className="grid gap-4 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_220px] md:items-center">
-                <SeatMap layout={c.seat_layout} categories={c.categories} selected={cat} onSelect={pick} className="mx-auto w-full max-w-[520px]" />
-                <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
-                  {c.categories.map((k, i) => (
-                    <button key={k.id} onClick={() => pick(cat === k.id ? null : k.id)}
-                      className={cls('flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition', cat === k.id ? 'border-ink bg-raised shadow-card' : 'border-line hover:bg-raised', cat && cat !== k.id && 'opacity-55')}>
-                      <span className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: CAT_COLORS[i % CAT_COLORS.length] }} />
-                      <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold">{k.name}</span>
-                        <span className="block text-[12px] text-muted">{k.available ? `${t('from')} ${usd(k.from_price_cents)}` : t('Sold out')}</span></span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
           <h2 id="tickets-list" className="scroll-mt-24 text-2xl font-bold">{t('Tickets')}</h2>
           {days.length > 1 && (
             <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label={t('Show day')}>
@@ -141,7 +114,7 @@ export default function Concert() {
             </div>
           )}
           <div className="mt-5 space-y-3">
-            {listings.length ? listings.map((l, i) => <Reveal key={l.id} delay={i * 60}><ListingRow l={l} color={c.seat_layout ? colorOf(l.category_id) : null} preview={c.preview} /></Reveal>)
+            {listings.length ? listings.map((l, i) => <Reveal key={l.id} delay={i * 60}><ListingRow l={l} preview={c.preview} /></Reveal>)
               : <Empty icon={Ticket} title={c.on_sale ? t('SOLD OUT') : t('Sales closed')} action={c.on_sale && !(day && past(day)) ? <NotifyButton c={c} /> : null}>
                   {day && past(day) ? t('This show day has already taken place, so its tickets are no longer on sale.')
                     : c.on_sale ? t('No tickets are available in this category right now. New listings appear here as soon as they are approved.') : t('This concert is no longer on sale.')}
