@@ -702,4 +702,6 @@ export default {
   "Buyers pay the seller's price plus a {markup} marketplace fee. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "买家支付卖家价格加上 {markup} 平台手续费。卖家获得其价格减去 {commission} 佣金。例如：$100 的票，买家支付 {buyer}，卖家获得 {seller}。",
   "Launch offer: buyers pay no marketplace fee, just the seller's price. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "上线优惠：买家无需支付平台手续费，只需支付卖家的价格。卖家获得其价格减去 {commission} 佣金。例如：$100 的票，买家支付 {buyer}，卖家获得 {seller}。",
   'QR added': '已添加二维码',
+  'Verified listing': '已验证票源',
+  'Paid with KHQR': '已用 KHQR 付款',
 }

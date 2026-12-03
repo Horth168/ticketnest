@@ -702,4 +702,6 @@ export default {
   "Buyers pay the seller's price plus a {markup} marketplace fee. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "អ្នកទិញបង់តម្លៃរបស់អ្នកលក់ បូកថ្លៃសេវាទីផ្សារ {markup}។ អ្នកលក់ទទួលបានតម្លៃរបស់ខ្លួន ដកកម្រៃជើងសារ {commission}។ ឧទាហរណ៍៖ សំបុត្រតម្លៃ $100 អ្នកទិញបង់ {buyer} ហើយអ្នកលក់ទទួលបាន {seller}។",
   "Launch offer: buyers pay no marketplace fee, just the seller's price. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "ការផ្តល់ជូនពេលបើកដំណើរការ៖ អ្នកទិញមិនបង់ថ្លៃសេវាទីផ្សារទេ គឺបង់តែតម្លៃរបស់អ្នកលក់។ អ្នកលក់ទទួលបានតម្លៃរបស់ខ្លួន ដកកម្រៃជើងសារ {commission}។ ឧទាហរណ៍៖ សំបុត្រតម្លៃ $100 អ្នកទិញបង់ {buyer} ហើយអ្នកលក់ទទួលបាន {seller}។",
   'QR added': 'បានបន្ថែម QR',
+  'Verified listing': 'ការដាក់លក់ដែលបានផ្ទៀងផ្ទាត់',
+  'Paid with KHQR': 'បានបង់ដោយ KHQR',
 }

@@ -225,3 +225,19 @@ input[type='date'].input, input[type='datetime-local'].input, input[type='time']
   -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 46px; text-align: left; }
 input[type='date']::-webkit-date-and-time-value, input[type='datetime-local']::-webkit-date-and-time-value,
 input[type='time']::-webkit-date-and-time-value { text-align: left; margin: 0; }
+
+/* sign-in panel: holographic floating tickets (AuthHolo.jsx) */
+@keyframes ah-in { from { opacity: 0; transform: translate3d(var(--x), calc(var(--y) + 60px), var(--z)) rotate(var(--r)); }
+  to { opacity: 1; transform: translate3d(var(--x), var(--y), var(--z)) rotate(var(--r)); } }
+.ah-in { animation: ah-in 1s cubic-bezier(.16,1,.3,1) both; }
+@keyframes ah-pop { from { opacity: 0; } to { opacity: 1; } }
+.ah-pop { animation: ah-pop .7s ease-out both; }
+@keyframes ah-shift { from { background-position: 0% 50%; } to { background-position: 220% 50%; } }
+.ah-sheen { background: linear-gradient(115deg, transparent 18%, rgba(255,64,200,.28) 32%, rgba(64,224,255,.3) 44%,
+  rgba(255,236,110,.22) 56%, rgba(120,140,255,.28) 68%, transparent 82%); background-size: 220% 100%;
+  mix-blend-mode: color-dodge; animation: ah-shift 6s linear infinite; }
+@keyframes ah-sweep { from { transform: translateY(-120%); } to { transform: translateY(320%); } }
+.ah-sweep { background: linear-gradient(180deg, transparent, rgba(140,200,255,.5), transparent); animation: ah-sweep 3.8s ease-in-out infinite; }
+@keyframes ah-orbit { from { transform: rotateX(72deg) rotateZ(0deg); } to { transform: rotateX(72deg) rotateZ(360deg); } }
+.ah-orbit { transform: rotateX(72deg); animation: ah-orbit 18s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ah-in, .ah-pop, .ah-sheen, .ah-sweep, .ah-orbit { animation: none !important; } .ah-in { transform: translate3d(var(--x), var(--y), var(--z)) rotate(var(--r)); } }

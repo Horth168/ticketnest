@@ -2,6 +2,7 @@ import HumanCheck, { useHuman } from '../components/HumanCheck'
 import { ShieldCheck, Ticket, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import AuthHolo from '../components/AuthHolo'
 import LiveStage from '../components/LiveStage'
 import { GoogleButton, TelegramButton } from '../components/SocialSignIn'
 import { ErrorNote, Field, Logo, PasswordInput, Spinner } from '../components/ui'
@@ -13,10 +14,12 @@ function Shell({ title, sub, children }) {
   const { t } = useT()
   return (
     <div className="page grid min-h-[calc(100vh-4rem)] items-center gap-10 py-10 lg:grid-cols-[1fr_440px]">
-      <div className="relative hidden h-[620px] overflow-hidden rounded-[32px] text-white lg:block">
+      <div className="relative hidden h-[700px] overflow-hidden rounded-[32px] bg-[#0B0918] text-white lg:block">
         <LiveStage />
-        <div className="relative flex h-full flex-col justify-end p-10">
-          <h2 className="max-w-md text-4xl font-bold leading-tight">{t('Your next concert starts here.')}</h2>
+        <div className="pointer-events-none absolute inset-0 bg-[#0B0918]/55" />
+        <div className="relative flex h-full flex-col p-10 pt-6">
+          <AuthHolo />
+          <h2 className="mt-10 max-w-md text-4xl font-bold leading-tight">{t('Your next concert starts here.')}</h2>
           <ul className="mt-6 space-y-3 text-white/80">
             {[[ShieldCheck, t('Every listing reviewed by our team')], [Zap, t('Pay in seconds with KHQR')], [Ticket, t('Tickets delivered on Telegram')]].map(([Icon, l]) => (
               <li key={l} className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full bg-white/10 backdrop-blur"><Icon className="h-4 w-4" /></span>{l}</li>
