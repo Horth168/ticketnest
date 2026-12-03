@@ -207,7 +207,7 @@ function ChannelImage({ value, onChange }) {
   }
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <img src={value || '/og-image.png'} alt="" className="h-16 w-32 rounded-xl object-cover" />
+      <img src={value || '/og-image-v2.png'} alt="" className="h-16 w-32 rounded-xl object-cover" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">Intro picture</p>
         <p className="text-[12px] text-muted">{value ? 'Your own picture' : 'The TicketNest banner'} is shown on the intro post. Concert and ticket posts use the concert poster.</p>

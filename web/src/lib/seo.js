@@ -48,7 +48,7 @@ export function usePageMeta({ title, description, image, data } = {}) {
 export function concertJsonLd(c) {
   const offers = (c.listings || []).filter((l) => l.available > 0)
   const prices = offers.map((l) => l.buyer_price_cents / 100)
-  const abs = (u) => (u ? (u.startsWith('http') ? u : `${location.origin}${u}`) : `${location.origin}/og-image.png`)
+  const abs = (u) => (u ? (u.startsWith('http') ? u : `${location.origin}${u}`) : `${location.origin}/og-image-v2.png`)
   return {
     '@context': 'https://schema.org',
     '@type': 'MusicEvent',
