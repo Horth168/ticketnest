@@ -689,7 +689,6 @@ export default {
   'You follow {name}. We\'ll email you about new concerts and tickets. Connect Telegram in your profile to get messages there too.': '你已关注 {name}。有新演唱会和新门票时我们会发邮件通知你。在个人资料中绑定 Telegram 也可在那里收到消息。',
   'You unfollowed {name}': '你已取消关注 {name}',
   'Follow {name} and we\'ll tell you as soon as a new concert is added.': '关注 {name}，一有新演唱会我们就会通知你。',
-  'Your seat at the {artist} show,': '你在 {artist} 演唱会的座位，',
   'Payment confirmed!': '付款已确认！',
   'You\'re going to the show 🎉': '你要去看演唱会啦 🎉',
   'Our team will send your ticket on Telegram, usually within 24 hours.': '我们的团队会通过 Telegram 发送你的门票，通常在 24 小时内。',

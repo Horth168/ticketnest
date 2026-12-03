@@ -1,6 +1,6 @@
 import { ArrowRight, BadgeCheck, CreditCard, MessageCircle, ShieldCheck, ShoppingBag, Sparkles, Tag, Ticket, Upload, Zap } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArtistTile, ConcertCard, isLogo, SkeletonCards } from '../components/cards'
 import { SearchBox, TelegramIcon, useMiniAppUrl } from '../components/Layout'
@@ -38,7 +38,9 @@ export default function Home() {
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7CF29C] opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#7CF29C]" /></span>
             {t('K-pop concert ticket resale · Cambodia')}
           </p>
-          <HeroTitle concerts={data ? [...(data.featured || []), ...(data.upcoming || [])] : []} />
+          <h1 className="rise mt-5 max-w-3xl text-[40px] font-bold leading-[1.04] sm:text-[66px]" style={{ animationDelay: '80ms' }}>
+            {t('Your seat at the show,')} <span className="holo-text">{t("from fans who can't go.")}</span>
+          </h1>
           <p className="rise mt-5 max-w-xl text-[17px] leading-relaxed text-white/75" style={{ animationDelay: '160ms' }}>
             {t('Every listing is checked by our team before it goes live. Pay securely with KHQR and get your ticket through Telegram.')}
           </p>
@@ -122,41 +124,6 @@ export default function Home() {
       </div>
       <ReviewsSection />
     </>
-  )
-}
-
-// "Your seat at the BLACKPINK show, from fans who can't go." The words rise in one by one, then the artist
-// name changes every few seconds. Only artists with a concert on TicketNest are used.
-function HeroTitle({ concerts }) {
-  const { t } = useT()
-  const names = useMemo(() => [...new Set(concerts.map((c) => c.artist?.name).filter(Boolean))].slice(0, 6), [concerts])
-  const [i, setI] = useState(0)
-  const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  useEffect(() => {
-    if (names.length < 2 || still) return
-    const id = setInterval(() => setI((x) => (x + 1) % names.length), 2600)
-    return () => clearInterval(id)
-  }, [names.length, still])
-  const line2 = t("from fans who can't go.")
-  const tpl = names.length ? t('Your seat at the {artist} show,') : t('Your seat at the show,')
-  const [before, after = ''] = tpl.split('{artist}')
-  let n = 0
-  const words = (s, cls = '') => s.split(/(\s+)/).map((w, k) => (/^\s+$/.test(w) || !w ? w
-    : <span key={`${cls}${k}`} className={`word-in ${cls}`} style={{ animationDelay: `${80 + n++ * 70}ms` }}>{w}</span>))
-  const name = names[i % (names.length || 1)]
-  return (
-    <h1 aria-label={`${t('Your seat at the show,')} ${line2}`} className="mt-5 max-w-3xl text-[40px] font-bold leading-[1.08] sm:text-[66px]">
-      <span aria-hidden="true">
-        {words(before)}
-        {names.length > 0 && (
-          <span className="word-in" style={{ animationDelay: `${80 + n++ * 70}ms` }}>
-            <span key={name} className="name-in text-[#FFC2E6] [text-shadow:0_0_28px_rgba(255,120,200,.55)]">{name}</span>
-          </span>
-        )}
-        {words(after)}{' '}
-        {words(line2, 'holo-text')}
-      </span>
-    </h1>
   )
 }
 

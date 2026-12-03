@@ -689,7 +689,6 @@ export default {
   'You follow {name}. We\'ll email you about new concerts and tickets. Connect Telegram in your profile to get messages there too.': 'អ្នកកំពុងតាមដាន {name}។ យើងនឹងផ្ញើអ៊ីមែលប្រាប់អ្នកពីការប្រគុំតន្ត្រី និងសំបុត្រថ្មីៗ។ ភ្ជាប់ Telegram ក្នុងប្រវត្តិរូបរបស់អ្នក ដើម្បីទទួលសារនៅទីនោះផងដែរ។',
   'You unfollowed {name}': 'អ្នកបានឈប់តាមដាន {name}',
   'Follow {name} and we\'ll tell you as soon as a new concert is added.': 'តាមដាន {name} ហើយយើងនឹងប្រាប់អ្នកភ្លាមៗនៅពេលមានការប្រគុំតន្ត្រីថ្មី។',
-  'Your seat at the {artist} show,': 'កៅអីរបស់អ្នកនៅកម្មវិធី {artist}',
   'Payment confirmed!': 'ការបង់ប្រាក់បានបញ្ជាក់!',
   'You\'re going to the show 🎉': 'អ្នកនឹងបានទៅមើលកម្មវិធី 🎉',
   'Our team will send your ticket on Telegram, usually within 24 hours.': 'ក្រុមយើងនឹងផ្ញើសំបុត្ររបស់អ្នកតាម Telegram ជាធម្មតាក្នុងរយៈពេល 24 ម៉ោង។',
