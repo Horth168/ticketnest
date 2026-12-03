@@ -40,7 +40,7 @@ export default function Home() {
           </p>
           {markup === 0 && (
             <p className="rise mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FF5FA2] to-[#8B5CF6] px-3 py-1.5 text-[12px] font-bold text-white shadow-[0_6px_20px_-6px_rgba(255,95,162,.6)]" style={{ animationDelay: '40ms' }}>
-              <span aria-hidden>🎉</span>{t('Launch offer · 0% buyer fee')}
+              {t('Launch offer · 0% buyer fee')}
             </p>
           )}
           <h1 className="rise mt-5 max-w-3xl text-[40px] font-bold leading-[1.04] sm:text-[66px]" style={{ animationDelay: '80ms' }}>

@@ -690,7 +690,7 @@ export default {
   'You unfollowed {name}': '你已取消关注 {name}',
   'Follow {name} and we\'ll tell you as soon as a new concert is added.': '关注 {name}，一有新演唱会我们就会通知你。',
   'Payment confirmed!': '付款已确认！',
-  'You\'re going to the show 🎉': '你要去看演唱会啦 🎉',
+  'You\'re going to the show': '你要去看演唱会啦',
   'Our team will send your ticket on Telegram, usually within 24 hours.': '我们的团队会通过 Telegram 发送你的门票，通常在 24 小时内。',
   'Awesome!': '太棒了！',
   "No buyer fee": "买家免手续费",
@@ -701,4 +701,5 @@ export default {
   "Sellers receive their listing price minus a {pct} commission. Example: a $100 listing pays the seller {seller} and costs the buyer {buyer}.": "卖家获得挂牌价格减去 {pct} 佣金。例如：$100 的票，卖家获得 {seller}，买家支付 {buyer}。",
   "Buyers pay the seller's price plus a {markup} marketplace fee. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "买家支付卖家价格加上 {markup} 平台手续费。卖家获得其价格减去 {commission} 佣金。例如：$100 的票，买家支付 {buyer}，卖家获得 {seller}。",
   "Launch offer: buyers pay no marketplace fee, just the seller's price. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "上线优惠：买家无需支付平台手续费，只需支付卖家的价格。卖家获得其价格减去 {commission} 佣金。例如：$100 的票，买家支付 {buyer}，卖家获得 {seller}。",
+  'QR added': '已添加二维码',
 }

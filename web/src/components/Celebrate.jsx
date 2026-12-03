@@ -81,7 +81,7 @@ export default function Celebrate({ o, onClose }) {
           </svg>
         </div>
         <h2 className="celebrate-rise mt-5 font-display text-[28px] font-bold text-white" style={{ animationDelay: '.45s' }}>{t('Payment confirmed!')}</h2>
-        <p className="celebrate-rise mt-1 text-[14px] text-white/75" style={{ animationDelay: '.55s' }}>{t("You're going to the show 🎉")}</p>
+        <p className="celebrate-rise mt-1 text-[14px] text-white/75" style={{ animationDelay: '.55s' }}>{t("You're going to the show")}</p>
 
         {/* ticket printing out of a slot */}
         <div className="relative mx-auto mt-6 w-full">

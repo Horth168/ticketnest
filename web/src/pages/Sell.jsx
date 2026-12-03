@@ -276,7 +276,7 @@ export default function Sell() {
                 <Row k={t('Ticket type')} v={t(TICKET_TYPES[f.ticket_type])} /><Row k={t('Original price')} v={`$${f.original_price}`} />
                 <Row k={t('Listing price')} v={`$${f.price} ${t('each')}`} />
                 <Row k={t('Ticket proof')} v={`${f.files.length} ${t('file(s)')}`} /><Row k={t('Purchase receipt')} v={`${f.receipts.length} ${t('file(s)')}`} />
-                <Row k={t('Payout')} v={`${f.payout_method} · ${f.payout_account_number}${f.payout_qr || user?.payout?.has_qr ? ' · QR ✓' : ''}`} />
+                <Row k={t('Payout')} v={`${f.payout_method} · ${f.payout_account_number}${f.payout_qr || user?.payout?.has_qr ? ` · ${t('QR added')}` : ''}`} />
                 {preview && <Row k={t('You receive if all sell')} v={usd2(preview.you_receive_cents * f.quantity)} strong />}
               </div>
               <p className="mt-4 flex gap-2 rounded-xl bg-accent/5 p-3 text-[13px] leading-relaxed text-muted"><Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{t(PAYOUT_NOTE)}</p>

@@ -1,6 +1,6 @@
 import HumanCheck, { useHuman } from '../components/HumanCheck'
 import Celebrate from '../components/Celebrate'
-import { ArrowLeft, Banknote, BellRing, Check, Clock, Copy, Download, ExternalLink, FileText, ImageDown, MessageCircle, QrCode, ScanLine, ShieldCheck, Smartphone, X } from 'lucide-react'
+import { ArrowLeft, Banknote, BellRing, Check, Clock, Copy, Download, ExternalLink, FileText, ImageDown, MessageCircle, QrCode, ScanLine, ShieldCheck, Smartphone, Ticket, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import KhqrCard from '../components/KhqrCard'
@@ -192,7 +192,7 @@ export function OrderPage() {
           )}
           {['delivered', 'completed'].includes(o.status) && (
             <div className="card p-6">
-              <p className="text-lg font-semibold">🎫 {t('Ticket delivered')}</p>
+              <p className="flex items-center gap-2 text-lg font-semibold"><Ticket className="h-5 w-5 text-[#2BB673]" />{t('Ticket delivered')}</p>
               <p className="mt-2 text-muted">{t('Delivered {date} via {method}. Check your Telegram messages. Enjoy the show!', { date: dateTime(o.delivery?.delivered_at), method: o.delivery?.method })}</p>
               {o.delivery?.has_file && <button className="btn-ghost mt-4" onClick={() => openFile(`/api/orders/${o.order_number}/delivery-file`, 'ticket', true)}><Download className="h-4 w-4" />{t('Download attached file')}</button>}
             </div>

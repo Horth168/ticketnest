@@ -690,7 +690,7 @@ export default {
   'You unfollowed {name}': 'អ្នកបានឈប់តាមដាន {name}',
   'Follow {name} and we\'ll tell you as soon as a new concert is added.': 'តាមដាន {name} ហើយយើងនឹងប្រាប់អ្នកភ្លាមៗនៅពេលមានការប្រគុំតន្ត្រីថ្មី។',
   'Payment confirmed!': 'ការបង់ប្រាក់បានបញ្ជាក់!',
-  'You\'re going to the show 🎉': 'អ្នកនឹងបានទៅមើលកម្មវិធី 🎉',
+  'You\'re going to the show': 'អ្នកនឹងបានទៅមើលកម្មវិធី',
   'Our team will send your ticket on Telegram, usually within 24 hours.': 'ក្រុមយើងនឹងផ្ញើសំបុត្ររបស់អ្នកតាម Telegram ជាធម្មតាក្នុងរយៈពេល 24 ម៉ោង។',
   'Awesome!': 'អស្ចារ្យ!',
   "No buyer fee": "គ្មានថ្លៃសេវាអ្នកទិញ",
@@ -701,4 +701,5 @@ export default {
   "Sellers receive their listing price minus a {pct} commission. Example: a $100 listing pays the seller {seller} and costs the buyer {buyer}.": "អ្នកលក់ទទួលបានតម្លៃដែលបានដាក់លក់ ដកកម្រៃជើងសារ {pct}។ ឧទាហរណ៍៖ សំបុត្រតម្លៃ $100 អ្នកលក់ទទួលបាន {seller} ហើយអ្នកទិញបង់ {buyer}។",
   "Buyers pay the seller's price plus a {markup} marketplace fee. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "អ្នកទិញបង់តម្លៃរបស់អ្នកលក់ បូកថ្លៃសេវាទីផ្សារ {markup}។ អ្នកលក់ទទួលបានតម្លៃរបស់ខ្លួន ដកកម្រៃជើងសារ {commission}។ ឧទាហរណ៍៖ សំបុត្រតម្លៃ $100 អ្នកទិញបង់ {buyer} ហើយអ្នកលក់ទទួលបាន {seller}។",
   "Launch offer: buyers pay no marketplace fee, just the seller's price. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "ការផ្តល់ជូនពេលបើកដំណើរការ៖ អ្នកទិញមិនបង់ថ្លៃសេវាទីផ្សារទេ គឺបង់តែតម្លៃរបស់អ្នកលក់។ អ្នកលក់ទទួលបានតម្លៃរបស់ខ្លួន ដកកម្រៃជើងសារ {commission}។ ឧទាហរណ៍៖ សំបុត្រតម្លៃ $100 អ្នកទិញបង់ {buyer} ហើយអ្នកលក់ទទួលបាន {seller}។",
+  'QR added': 'បានបន្ថែម QR',
 }
