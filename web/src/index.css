@@ -121,8 +121,16 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 }
 
 /* concert poster grows from the card into the concert page (View Transitions API, where supported) */
-::view-transition-group(concert-poster) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+/* iOS-like easing: quick start, long gentle settle. The page behind only fades (no sliding), and the
+   top bar and bottom menu stay perfectly still. */
+::view-transition-group(concert-poster) { animation-duration: .55s; animation-timing-function: cubic-bezier(.32,.72,0,1); }
+::view-transition-old(concert-poster), ::view-transition-new(concert-poster) { height: 100%; object-fit: cover; animation-duration: .55s; }
+::view-transition-old(root) { animation: vt-out .2s ease-out both; }
+::view-transition-new(root) { animation: vt-in .35s .1s ease-out both; }
+::view-transition-group(topbar), ::view-transition-group(tabbar), ::view-transition-old(topbar), ::view-transition-old(tabbar), ::view-transition-new(topbar), ::view-transition-new(tabbar) { animation: none; }
+::view-transition-old(topbar), ::view-transition-old(tabbar) { display: none; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
 html.vt .page-in { animation: none; }
 
 /* bottom menu: the tab you open bounces; the Buy · Sell button breathes a soft glow */

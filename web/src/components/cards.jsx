@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useLink } from '../context/App'
 import { useT } from '../i18n'
 import { cls, dayRange, daysUntil, time, usd, whenLabel } from '../lib/format'
+import { prefetchConcert } from '../lib/prefetch'
 import { Poster } from './ui'
 
 function tilt(e) {
@@ -18,36 +19,47 @@ function untilt(e) { e.currentTarget.style.setProperty('--ry', '0deg'); e.curren
 
 // Open a concert with the View Transitions API: the poster of the tapped card grows into the concert page's
 // poster. Browsers without it (or "reduce motion") just follow the link as usual.
-function useMorphLink(to, state) {
+function useMorphLink(to, state, slug) {
   const nav = useNavigate()
   const ref = useRef(null)
-  const onClick = (e) => {
+  const busy = useRef(false)
+  const prefetch = () => { prefetchConcert(slug).catch(() => {}) }
+  const onClick = async (e) => {
     if (!document.startViewTransition || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
       || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !ref.current) return
     e.preventDefault()
+    if (busy.current) return
+    busy.current = true
+    // wait (briefly) for the concert so the animation lands on the real page, not a loading placeholder
+    await Promise.race([prefetchConcert(slug).catch(() => {}), new Promise((r) => setTimeout(r, 450))])
     const el = ref.current
+    const done = () => { if (el) el.style.viewTransitionName = ''; document.documentElement.classList.remove('vt'); busy.current = false }
+    if (!el) { busy.current = false; nav(to, { state }); return }
     el.style.viewTransitionName = 'concert-poster'
     document.documentElement.classList.add('vt')
     try {
-      const vt = document.startViewTransition(() => flushSync(() => nav(to, { state })))
-      vt.finished.finally(() => { el.style.viewTransitionName = ''; document.documentElement.classList.remove('vt') })
-    } catch { el.style.viewTransitionName = ''; document.documentElement.classList.remove('vt'); nav(to, { state }) }
+      const vt = document.startViewTransition(() => {
+        flushSync(() => nav(to, { state }))
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' })   // the new page must start at the top, or the poster flies off-screen
+      })
+      vt.finished.finally(done)
+    } catch { done(); nav(to, { state }) }
   }
-  return [ref, onClick]
+  return [ref, onClick, prefetch]
 }
 
 export function ConcertCard({ c, className = '' }) {
   const link = useLink()
   const { t } = useT()
   const to = link(`/concerts/${c.slug}`)
-  const [posterRef, morph] = useMorphLink(to, { card: { slug: c.slug, title: c.title, poster_url: c.poster_url, artist: c.artist } })
+  const [posterRef, morph, prefetch] = useMorphLink(to, { card: { slug: c.slug, title: c.title, poster_url: c.poster_url, artist: c.artist } }, c.slug)
   const d = dayRange(c)
   const soldOut = !c.tickets_available
   const n = daysUntil(c)
   const when = c.status === 'scheduled' || c.status === 'postponed' ? whenLabel(c.status === 'postponed' ? null : n, t) : null
   const few = c.tickets_available > 0 && c.tickets_available <= 5
   return (
-    <Link to={to} onClick={morph} onPointerMove={tilt} onPointerLeave={untilt}
+    <Link to={to} onClick={morph} onPointerDown={prefetch} onMouseEnter={prefetch} onPointerMove={tilt} onPointerLeave={untilt}
       className={cls('tilt group block overflow-hidden rounded-2xl border border-line bg-surface transition-shadow duration-300 hover:shadow-lift', className)}>
       <div ref={posterRef} className="relative aspect-[4/3] overflow-hidden bg-raised">
         <Poster src={c.poster_url} title={c.title} artist={c.artist?.name}

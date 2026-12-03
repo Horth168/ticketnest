@@ -11,11 +11,12 @@ import { Badge, Empty, Poster, ShowDate, Skeleton } from '../components/ui'
 import { FollowButton, ShareButton } from '../components/Share'
 import { useApp, useLink } from '../context/App'
 import { api, apiUrl } from '../lib/api'
+import { cachedConcert } from '../lib/prefetch'
 import { cls, concertDays, dateLong, daysUntil, pct, time, TICKET_TYPES, usd, whenLabel } from '../lib/format'
 
 export default function Concert() {
   const { slug } = useParams()
-  const [c, setC] = useState(null)
+  const [c, setC] = useState(() => cachedConcert(slug))
   const [error, setError] = useState(null)
   const [cat, setCat] = useState(null)
   const [zoom, setZoom] = useState(false)
@@ -23,7 +24,11 @@ export default function Concert() {
   const link = useLink()
   const { t } = useT()
   const card = useLocation().state?.card      // the card that was tapped: shows its poster while the page loads
-  useEffect(() => { setC(null); api(`/api/concerts/${slug}`).then(setC).catch(setError) }, [slug])
+  useEffect(() => {
+    const ready = cachedConcert(slug)      // already loaded when the card was touched
+    if (ready) { setC(ready); return }
+    setC(null); api(`/api/concerts/${slug}`).then(setC).catch(setError)
+  }, [slug])
   usePageMeta(c && !c.preview ? {
     title: `${c.title} tickets · ${c.city}`,
     description: `${c.artist.name} live at ${c.venue}, ${c.city} on ${dateLong(c.starts_at)}. ${c.tickets_available ? `${c.tickets_available} verified resale tickets` : 'Get notified when tickets appear'} on TicketNest, paid with KHQR.`,

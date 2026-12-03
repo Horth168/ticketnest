@@ -145,7 +145,7 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const loc = useLocation()
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [loc.pathname])
+  useEffect(() => { setOpen(false); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }) }, [loc.pathname])
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 8)
     window.addEventListener('scroll', f, { passive: true })
@@ -153,7 +153,7 @@ export default function Layout() {
   }, [])
   return (
     <div className="flex min-h-screen flex-col pb-[calc(64px+var(--tab-safe))] lg:pb-0">
-      <header className={cls('safe-header sticky top-0 z-50 border-b pt-[var(--safe-top)] transition-all duration-300', scrolled ? 'border-line bg-bg/85 shadow-card backdrop-blur-xl' : 'border-transparent bg-bg/60 backdrop-blur-md')}>
+      <header style={{ viewTransitionName: 'topbar' }} className={cls('safe-header sticky top-0 z-50 border-b pt-[var(--safe-top)] transition-all duration-300', scrolled ? 'border-line bg-bg/85 shadow-card backdrop-blur-xl' : 'border-transparent bg-bg/60 backdrop-blur-md')}>
         <div className="page flex h-16 items-center gap-3">
           <Link to="/" aria-label="TicketNest" className="transition hover:opacity-80"><Logo /></Link>
           <nav className="ml-3 hidden items-center gap-1 lg:flex">
@@ -237,7 +237,7 @@ export function TabBar({ tg = false }) {
   ]
   return (
     <>
-      <nav aria-label="Main" className={cls('fixed inset-x-0 bottom-0 z-[80] border-t border-line/80 bg-surface/85 pb-[var(--tab-safe)] backdrop-blur-xl', !tg && 'lg:hidden')}>
+      <nav aria-label="Main" style={{ viewTransitionName: 'tabbar' }} className={cls('fixed inset-x-0 bottom-0 z-[80] border-t border-line/80 bg-surface/85 pb-[var(--tab-safe)] backdrop-blur-xl', !tg && 'lg:hidden')}>
         <div className="mx-auto grid h-16 max-w-md grid-cols-5 px-2">
           {tabs.map(([to, label, Icon, on]) => !to ? (
             <button key="trade" onClick={() => { haptic('light'); setSheet((o) => !o) }} aria-label={label} aria-expanded={sheet} className="group flex flex-col items-center justify-center">
