@@ -1,7 +1,7 @@
 import { Armchair, ArrowDown, ArrowRight, BadgeCheck, Bell, BellRing, CalendarCheck2, CalendarDays, CalendarX2, Clock, Eye, Flame, Info, MapPin, Maximize2, MessageCircle, Minus, Plus, ShieldCheck, Ticket, TrendingDown, TrendingUp, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArtistImage, ConcertCard, isLogo } from '../components/cards'
 import { Reveal } from '../components/Motion'
 import { useT } from '../i18n'
@@ -22,6 +22,7 @@ export default function Concert() {
   const [day, setDay] = useState(null)
   const link = useLink()
   const { t } = useT()
+  const card = useLocation().state?.card      // the card that was tapped: shows its poster while the page loads
   useEffect(() => { setC(null); api(`/api/concerts/${slug}`).then(setC).catch(setError) }, [slug])
   usePageMeta(c && !c.preview ? {
     title: `${c.title} tickets · ${c.city}`,
@@ -29,7 +30,7 @@ export default function Concert() {
     image: c.poster_url, data: concertJsonLd(c),
   } : {})
   if (error) return <div className="page pt-10"><Empty icon={Ticket} title={t('Concert not found')}>{t('It may have been removed or the link is wrong.')}</Empty></div>
-  if (!c) return <ConcertSkeleton />
+  if (!c) return <ConcertSkeleton card={card?.slug === slug ? card : null} />
   const days = concertDays(c)
   const when = !c.ended && !c.cancelled && c.status === 'scheduled' ? whenLabel(daysUntil(c), t) : null
   const over = c.ended || c.cancelled          // nothing to buy: show a clear "ended" screen instead of ticket lists
@@ -47,6 +48,7 @@ export default function Concert() {
       <div className="relative overflow-hidden border-b border-line bg-surface">
         <div className="page grid gap-8 py-8 md:grid-cols-[minmax(0,420px)_1fr] md:py-12">
           <button type="button" disabled={!c.poster_url} onClick={() => setZoom(true)} aria-label={t('View full poster')}
+            style={{ viewTransitionName: 'concert-poster' }}
             className="group relative block aspect-[4/3] w-full overflow-hidden rounded-3xl border border-line text-left shadow-lift">
             <Poster src={c.poster_url} title={c.title} artist={c.artist.name} />
             {c.poster_url && <span className="absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition group-hover:scale-110"><Maximize2 className="h-4 w-4" /></span>}
@@ -174,12 +176,16 @@ function BuyBar({ c }) {
   )
 }
 
-function ConcertSkeleton() {
+function ConcertSkeleton({ card }) {
   return (
     <div aria-busy="true">
       <div className="border-b border-line bg-surface">
         <div className="page grid gap-8 py-8 md:grid-cols-[minmax(0,420px)_1fr] md:py-12">
-          <Skeleton className="aspect-[4/3] w-full !rounded-3xl" />
+          {card ? (
+            <div style={{ viewTransitionName: 'concert-poster' }} className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-line shadow-lift">
+              <Poster src={card.poster_url} title={card.title} artist={card.artist?.name} />
+            </div>
+          ) : <Skeleton className="aspect-[4/3] w-full !rounded-3xl" />}
           <div className="flex flex-col justify-center gap-3">
             <Skeleton className="h-3 w-24" /><Skeleton className="h-9 w-4/5" /><Skeleton className="h-9 w-3/5" />
             <Skeleton className="mt-3 h-4 w-1/2" /><Skeleton className="h-4 w-2/5" />

@@ -241,8 +241,12 @@ export function TabBar({ tg = false }) {
         <div className="mx-auto grid h-16 max-w-md grid-cols-5 px-2">
           {tabs.map(([to, label, Icon, on]) => !to ? (
             <button key="trade" onClick={() => { haptic('light'); setSheet((o) => !o) }} aria-label={label} aria-expanded={sheet} className="group flex flex-col items-center justify-center">
-              <span className="holo-bg -mt-6 grid h-[52px] w-[52px] place-items-center rounded-full text-white shadow-[0_10px_24px_-6px_rgba(214,90,200,.7)] ring-4 ring-bg transition group-active:scale-90">
+              <span className="relative -mt-6 grid h-[52px] w-[52px] place-items-center">
+              <span aria-hidden="true" className="holo-bg ring-pulse absolute inset-0 rounded-full" />
+              <span aria-hidden="true" className="holo-bg ring-pulse absolute inset-0 rounded-full" style={{ animationDelay: '1.3s' }} />
+              <span className="holo-bg relative grid h-[52px] w-[52px] place-items-center rounded-full text-white shadow-[0_10px_24px_-6px_rgba(214,90,200,.7)] ring-4 ring-bg transition group-active:scale-90">
                 <Icon className={cls('h-6 w-6 transition-transform duration-300', sheet && 'rotate-180')} strokeWidth={2.3} />
+              </span>
               </span>
               <span className={cls('mt-0.5 whitespace-nowrap text-[10.5px] font-semibold', on || sheet ? 'text-ink' : 'text-muted')}>{label}</span>
             </button>
@@ -250,7 +254,7 @@ export function TabBar({ tg = false }) {
             <Link key={label} to={link(to)} aria-current={on ? 'page' : undefined} onClick={() => haptic('light')}
               className={cls('relative flex min-w-0 flex-col items-center justify-center gap-1 transition active:scale-90', on ? 'text-accent' : 'text-muted')}>
               {on && <span className="absolute top-1.5 h-1 w-1 rounded-full bg-accent shadow-[0_0_8px_2px_rgb(var(--accent)/.6)]" />}
-              <Icon className="h-[22px] w-[22px]" strokeWidth={on ? 2.3 : 1.8} />
+              <Icon key={on ? 'on' : 'off'} className={cls('h-[22px] w-[22px]', on && 'tab-bounce')} strokeWidth={on ? 2.3 : 1.8} />
               <span className="max-w-full truncate px-1 text-[10.5px] font-semibold">{label}</span>
             </Link>
           ))}

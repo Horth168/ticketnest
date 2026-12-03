@@ -1,5 +1,7 @@
 import { CalendarDays, Clock, Flame, MapPin } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useRef } from 'react'
+import { flushSync } from 'react-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useLink } from '../context/App'
 import { useT } from '../i18n'
 import { cls, dayRange, daysUntil, time, usd, whenLabel } from '../lib/format'
@@ -14,18 +16,40 @@ function tilt(e) {
 }
 function untilt(e) { e.currentTarget.style.setProperty('--ry', '0deg'); e.currentTarget.style.setProperty('--rx', '0deg') }
 
+// Open a concert with the View Transitions API: the poster of the tapped card grows into the concert page's
+// poster. Browsers without it (or "reduce motion") just follow the link as usual.
+function useMorphLink(to, state) {
+  const nav = useNavigate()
+  const ref = useRef(null)
+  const onClick = (e) => {
+    if (!document.startViewTransition || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
+      || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !ref.current) return
+    e.preventDefault()
+    const el = ref.current
+    el.style.viewTransitionName = 'concert-poster'
+    document.documentElement.classList.add('vt')
+    try {
+      const vt = document.startViewTransition(() => flushSync(() => nav(to, { state })))
+      vt.finished.finally(() => { el.style.viewTransitionName = ''; document.documentElement.classList.remove('vt') })
+    } catch { el.style.viewTransitionName = ''; document.documentElement.classList.remove('vt'); nav(to, { state }) }
+  }
+  return [ref, onClick]
+}
+
 export function ConcertCard({ c, className = '' }) {
   const link = useLink()
   const { t } = useT()
+  const to = link(`/concerts/${c.slug}`)
+  const [posterRef, morph] = useMorphLink(to, { card: { slug: c.slug, title: c.title, poster_url: c.poster_url, artist: c.artist } })
   const d = dayRange(c)
   const soldOut = !c.tickets_available
   const n = daysUntil(c)
   const when = c.status === 'scheduled' || c.status === 'postponed' ? whenLabel(c.status === 'postponed' ? null : n, t) : null
   const few = c.tickets_available > 0 && c.tickets_available <= 5
   return (
-    <Link to={link(`/concerts/${c.slug}`)} onPointerMove={tilt} onPointerLeave={untilt}
+    <Link to={to} onClick={morph} onPointerMove={tilt} onPointerLeave={untilt}
       className={cls('tilt group block overflow-hidden rounded-2xl border border-line bg-surface transition-shadow duration-300 hover:shadow-lift', className)}>
-      <div className="relative aspect-[4/3] overflow-hidden bg-raised">
+      <div ref={posterRef} className="relative aspect-[4/3] overflow-hidden bg-raised">
         <Poster src={c.poster_url} title={c.title} artist={c.artist?.name}
           className="transition duration-500 group-hover:scale-[1.03]" />
         <div className="absolute left-3 top-3 rounded-xl bg-surface/95 px-2.5 py-1.5 text-center shadow-card backdrop-blur">

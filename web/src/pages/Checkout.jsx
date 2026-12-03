@@ -1,4 +1,5 @@
 import HumanCheck, { useHuman } from '../components/HumanCheck'
+import Celebrate from '../components/Celebrate'
 import { ArrowLeft, Banknote, BellRing, Check, Clock, Copy, Download, ExternalLink, FileText, ImageDown, MessageCircle, QrCode, ScanLine, ShieldCheck, Smartphone, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -135,6 +136,22 @@ export function OrderPage() {
   const [error, setError] = useState(null)
   const load = useCallback(() => api(`/api/orders/${number}`).then(setO).catch(setError), [number])
   useEffect(() => { load() }, [load])
+  const [party, setParty] = useState(false)
+  const justPaid = useRef(false)
+  // celebrate once per order: when the bank payment is matched while this page is open,
+  // or the first time the buyer opens the order within 2 hours of paying
+  useEffect(() => {
+    if (!o || !['paid', 'preparing', 'awaiting_delivery', 'delivered', 'completed'].includes(o.status)) return
+    const key = `tn-celebrated-${o.order_number}`
+    let seen = false
+    try { seen = !!localStorage.getItem(key) } catch { /* private mode */ }
+    const recent = o.paid_at && Date.now() - new Date(o.paid_at).getTime() < 2 * 3600e3
+    if (!seen && (justPaid.current || recent)) {
+      setParty(true)
+      try { localStorage.setItem(key, '1') } catch { /* ignore */ }
+    }
+    justPaid.current = false
+  }, [o])
 
   // poll while waiting for the bank
   useEffect(() => {
@@ -142,7 +159,7 @@ export function OrderPage() {
     const t = setInterval(async () => {
       try {
         const s = await api(`/api/orders/${number}/status`)
-        if (s.status !== 'awaiting_payment') { haptic('success'); load() }
+        if (s.status !== 'awaiting_payment') { haptic('success'); justPaid.current = true; load() }
       } catch { /* keep polling */ }
     }, 4000)
     return () => clearInterval(t)
@@ -153,6 +170,7 @@ export function OrderPage() {
   const tgUser = o.delivery_contact || settings?.telegram?.delivery_username
   return (
     <div className="page max-w-5xl pt-8">
+      {party && <Celebrate o={o} onClose={() => setParty(false)} />}
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-bold">{t('Order')} {o.order_number}</h1>
         <OrderBadge status={o.status} />

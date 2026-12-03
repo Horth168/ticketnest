@@ -10,9 +10,33 @@ import { api } from '../lib/api'
 import { cls, dateShort, usd2 } from '../lib/format'
 
 const CLOSED = ['cancelled', 'refunded']
+
+// Moves the foil shine on tickets with the phone's tilt (or the mouse on a computer).
+function useHoloLight() {
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const root = document.documentElement
+    let raf = 0, x = 0.5, y = 0.5
+    const apply = () => { raf = 0; root.style.setProperty('--hx', x.toFixed(3)); root.style.setProperty('--hy', y.toFixed(3)) }
+    const set = (nx, ny) => {
+      x = Math.min(1, Math.max(0, nx)); y = Math.min(1, Math.max(0, ny))
+      root.dataset.holo = 'live'
+      if (!raf) raf = requestAnimationFrame(apply)
+    }
+    const tilt = (e) => { if (e.gamma == null) return; set(0.5 + e.gamma / 60, 0.5 + (e.beta - 40) / 80) }
+    const mouse = (e) => { if (e.pointerType === 'mouse') set(e.clientX / window.innerWidth, e.clientY / window.innerHeight) }
+    window.addEventListener('deviceorientation', tilt)
+    window.addEventListener('pointermove', mouse, { passive: true })
+    return () => {
+      window.removeEventListener('deviceorientation', tilt); window.removeEventListener('pointermove', mouse)
+      cancelAnimationFrame(raf); delete root.dataset.holo; root.style.removeProperty('--hx'); root.style.removeProperty('--hy')
+    }
+  }, [])
+}
 const isPast = (o) => CLOSED.includes(o.status) || (o.item.concert_starts_at && new Date(o.item.concert_starts_at) < new Date())
 
 export default function TicketsPage() {
+  useHoloLight()
   const { t } = useT()
   return (
     <div className="page max-w-3xl pt-6 sm:pt-10">
@@ -82,6 +106,7 @@ function TicketStub({ o, i }) {
   return (
     <Link to={link(`/orders/${o.order_number}`)} style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }}
       className={cls('rise group relative flex overflow-hidden rounded-3xl border border-line bg-surface shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift', dim && 'opacity-60')}>
+      {!dim && !pay && <span className="holo-foil" aria-hidden="true" />}
       {/* date stub */}
       <div className={cls('relative flex w-[78px] shrink-0 flex-col items-center justify-center text-white sm:w-24', dim ? 'bg-muted' : 'holo-bg')}>
         {d ? (<>
