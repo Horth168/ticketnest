@@ -704,4 +704,7 @@ export default {
   'QR added': '已添加二维码',
   'Verified listing': '已验证票源',
   'Paid with KHQR': '已用 KHQR 付款',
+  'Admit one': '限一人入场',
+  'Seated': '座位',
+  'Standing': '站票',
 }

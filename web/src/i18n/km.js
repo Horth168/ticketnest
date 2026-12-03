@@ -704,4 +704,7 @@ export default {
   'QR added': 'បានបន្ថែម QR',
   'Verified listing': 'ការដាក់លក់ដែលបានផ្ទៀងផ្ទាត់',
   'Paid with KHQR': 'បានបង់ដោយ KHQR',
+  'Admit one': 'ចូលបានម្នាក់',
+  'Seated': 'កៅអីអង្គុយ',
+  'Standing': 'ឈរ',
 }
