@@ -693,4 +693,12 @@ export default {
   'You\'re going to the show 🎉': '你要去看演唱会啦 🎉',
   'Our team will send your ticket on Telegram, usually within 24 hours.': '我们的团队会通过 Telegram 发送你的门票，通常在 24 小时内。',
   'Awesome!': '太棒了！',
+  "No buyer fee": "买家免手续费",
+  "Free · launch offer": "免费 · 上线优惠",
+  "Launch offer · 0% buyer fee": "上线优惠 · 买家0%手续费",
+  "Scan with ABA or any Bakong banking app. No buyer fee during our launch offer: you pay just the seller's price.": "使用 ABA 或任何 Bakong 银行应用扫码。上线优惠期间买家免手续费：您只需支付卖家的价格。",
+  "Launch offer: buyers pay no marketplace fee, just the seller's price. The full price is shown before you pay.": "上线优惠：买家无需支付平台手续费，只需支付卖家的价格。付款前会显示完整价格。",
+  "Sellers receive their listing price minus a {pct} commission. Example: a $100 listing pays the seller {seller} and costs the buyer {buyer}.": "卖家获得挂牌价格减去 {pct} 佣金。例如：$100 的票，卖家获得 {seller}，买家支付 {buyer}。",
+  "Buyers pay the seller's price plus a {markup} marketplace fee. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "买家支付卖家价格加上 {markup} 平台手续费。卖家获得其价格减去 {commission} 佣金。例如：$100 的票，买家支付 {buyer}，卖家获得 {seller}。",
+  "Launch offer: buyers pay no marketplace fee, just the seller's price. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "上线优惠：买家无需支付平台手续费，只需支付卖家的价格。卖家获得其价格减去 {commission} 佣金。例如：$100 的票，买家支付 {buyer}，卖家获得 {seller}。",
 }

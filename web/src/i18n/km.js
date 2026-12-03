@@ -693,4 +693,12 @@ export default {
   'You\'re going to the show 🎉': 'អ្នកនឹងបានទៅមើលកម្មវិធី 🎉',
   'Our team will send your ticket on Telegram, usually within 24 hours.': 'ក្រុមយើងនឹងផ្ញើសំបុត្ររបស់អ្នកតាម Telegram ជាធម្មតាក្នុងរយៈពេល 24 ម៉ោង។',
   'Awesome!': 'អស្ចារ្យ!',
+  "No buyer fee": "គ្មានថ្លៃសេវាអ្នកទិញ",
+  "Free · launch offer": "ឥតគិតថ្លៃ · ការផ្តល់ជូនពេលបើកដំណើរការ",
+  "Launch offer · 0% buyer fee": "ការផ្តល់ជូនពេលបើកដំណើរការ · ថ្លៃសេវាអ្នកទិញ 0%",
+  "Scan with ABA or any Bakong banking app. No buyer fee during our launch offer: you pay just the seller's price.": "ស្កេនដោយ ABA ឬកម្មវិធីធនាគារ Bakong ណាមួយ។ គ្មានថ្លៃសេវាអ្នកទិញក្នុងអំឡុងការផ្តល់ជូនពេលបើកដំណើរការ៖ អ្នកបង់តែតម្លៃរបស់អ្នកលក់ប៉ុណ្ណោះ។",
+  "Launch offer: buyers pay no marketplace fee, just the seller's price. The full price is shown before you pay.": "ការផ្តល់ជូនពេលបើកដំណើរការ៖ អ្នកទិញមិនបង់ថ្លៃសេវាទីផ្សារទេ គឺបង់តែតម្លៃរបស់អ្នកលក់។ តម្លៃពេញត្រូវបានបង្ហាញមុនពេលអ្នកបង់ប្រាក់។",
+  "Sellers receive their listing price minus a {pct} commission. Example: a $100 listing pays the seller {seller} and costs the buyer {buyer}.": "អ្នកលក់ទទួលបានតម្លៃដែលបានដាក់លក់ ដកកម្រៃជើងសារ {pct}។ ឧទាហរណ៍៖ សំបុត្រតម្លៃ $100 អ្នកលក់ទទួលបាន {seller} ហើយអ្នកទិញបង់ {buyer}។",
+  "Buyers pay the seller's price plus a {markup} marketplace fee. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "អ្នកទិញបង់តម្លៃរបស់អ្នកលក់ បូកថ្លៃសេវាទីផ្សារ {markup}។ អ្នកលក់ទទួលបានតម្លៃរបស់ខ្លួន ដកកម្រៃជើងសារ {commission}។ ឧទាហរណ៍៖ សំបុត្រតម្លៃ $100 អ្នកទិញបង់ {buyer} ហើយអ្នកលក់ទទួលបាន {seller}។",
+  "Launch offer: buyers pay no marketplace fee, just the seller's price. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.": "ការផ្តល់ជូនពេលបើកដំណើរការ៖ អ្នកទិញមិនបង់ថ្លៃសេវាទីផ្សារទេ គឺបង់តែតម្លៃរបស់អ្នកលក់។ អ្នកលក់ទទួលបានតម្លៃរបស់ខ្លួន ដកកម្រៃជើងសារ {commission}។ ឧទាហរណ៍៖ សំបុត្រតម្លៃ $100 អ្នកទិញបង់ {buyer} ហើយអ្នកលក់ទទួលបាន {seller}។",
 }

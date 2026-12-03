@@ -38,6 +38,11 @@ export default function Home() {
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7CF29C] opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#7CF29C]" /></span>
             {t('K-pop concert ticket resale · Cambodia')}
           </p>
+          {markup === 0 && (
+            <p className="rise mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FF5FA2] to-[#8B5CF6] px-3 py-1.5 text-[12px] font-bold text-white shadow-[0_6px_20px_-6px_rgba(255,95,162,.6)]" style={{ animationDelay: '40ms' }}>
+              <span aria-hidden>🎉</span>{t('Launch offer · 0% buyer fee')}
+            </p>
+          )}
           <h1 className="rise mt-5 max-w-3xl text-[40px] font-bold leading-[1.04] sm:text-[66px]" style={{ animationDelay: '80ms' }}>
             {t('Your seat at the show,')} <span className="holo-text">{t("from fans who can't go.")}</span>
           </h1>
@@ -176,7 +181,9 @@ export function HowItWorksStrip({ markup }) {
   const { t } = useT()
   const steps = [
     [Upload, t('Sellers list'), t('Fans submit their tickets with proof and the purchase receipt. Nothing goes live until our team approves it.')],
-    [CreditCard, t('You pay by KHQR'), t('Scan with ABA or any Bakong banking app. The price you see includes our {pct} marketplace fee.', { pct: markup != null ? `${markup / 100}%` : '' })],
+    [CreditCard, t('You pay by KHQR'), markup === 0
+      ? t('Scan with ABA or any Bakong banking app. No buyer fee during our launch offer: you pay just the seller\'s price.')
+      : t('Scan with ABA or any Bakong banking app. The price you see includes our {pct} marketplace fee.', { pct: markup != null ? `${markup / 100}%` : '' })],
     [BadgeCheck, t('Payment is verified'), t('Your order is confirmed only after the bank payment is matched. You get an email and invoice.')],
     [MessageCircle, t('Ticket via Telegram'), t('Our team contacts you on Telegram and sends your ticket. Your order shows when it is delivered.')],
   ]

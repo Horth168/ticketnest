@@ -28,7 +28,9 @@ export function PriceBreakdown({ q }) {
   return (
     <div>
       <Row k={`${t('Ticket price')} × ${q.quantity}`} v={usd2(q.subtotal_cents)} />
-      <Row k={`${t('Marketplace fee')} (${pct(q.markup_bps)})`} v={usd2(q.markup_cents)} />
+      {q.markup_bps === 0 && !q.markup_cents
+        ? <Row k={t('Marketplace fee')} v={<span className="font-semibold text-[#2BB673]">{t('Free · launch offer')}</span>} />
+        : <Row k={`${t('Marketplace fee')} (${pct(q.markup_bps)})`} v={usd2(q.markup_cents)} />}
       <Row k={t('Total')} v={usd2(q.total_cents)} strong />
       {q.khr_rate && <p className="text-right text-[12px] text-muted">≈ {khr(q.total_cents, q.khr_rate)}</p>}
     </div>

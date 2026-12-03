@@ -175,8 +175,11 @@ export function HowItWorks() {
       <HowItWorksStrip markup={f.buyer_markup_bps} />
       <h2>{t('Fees')}</h2>
       <ul>
-        <li>{t('Buyers pay the seller\'s price plus a {pct} marketplace fee. The full price is shown before you pay.', { pct: pct(f.buyer_markup_bps) })}</li>
-        <li>{t('Sellers receive their listing price minus a {pct} commission. Example: a $100 listing pays the seller $85 and costs the buyer $115.', { pct: pct(f.seller_commission_bps) })}</li>
+        <li>{f.buyer_markup_bps === 0
+          ? t('Launch offer: buyers pay no marketplace fee, just the seller\'s price. The full price is shown before you pay.')
+          : t('Buyers pay the seller\'s price plus a {pct} marketplace fee. The full price is shown before you pay.', { pct: pct(f.buyer_markup_bps) })}</li>
+        <li>{t('Sellers receive their listing price minus a {pct} commission. Example: a $100 listing pays the seller {seller} and costs the buyer {buyer}.', {
+          pct: pct(f.seller_commission_bps), seller: `$${100 - f.seller_commission_bps / 100}`, buyer: `$${100 + f.buyer_markup_bps / 100}` })}</li>
       </ul>
       <h2>{t('Payment')}</h2>
       <p>{t("You pay with KHQR — scan the code with ABA or any Bakong-member banking app. Your order is confirmed only when the bank payment is matched to your order. We never confirm an order from a screenshot. If a payment can't be matched automatically, our team checks it by hand.")}</p>

@@ -319,7 +319,9 @@ export function ListingRow({ l, color = null, preview = false }) {
         <div className="min-w-0">
           <p className="font-display text-[26px] font-bold leading-none tabular-nums">{usd(l.buyer_price_cents)}</p>
           {reserved ? <p className="mt-1 text-[11.5px] text-muted">{t('On hold — check back soon')}</p>
-            : <p className="mt-1 text-[11.5px] leading-tight text-muted">{t('per ticket')}<br />{t('incl. {pct} fee', { pct: pct(settings?.fees?.buyer_markup_bps ?? 1500) })}</p>}
+            : <p className="mt-1 text-[11.5px] leading-tight text-muted">{t('per ticket')}<br />{settings?.fees?.buyer_markup_bps === 0
+              ? <span className="font-semibold text-[#2BB673]">{t('No buyer fee')}</span>
+              : t('incl. {pct} fee', { pct: pct(settings?.fees?.buyer_markup_bps ?? 1500) })}</p>}
         </div>
         {!reserved && (
           <div className="flex shrink-0 items-center gap-2">

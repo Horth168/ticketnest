@@ -31,7 +31,8 @@ const ANSWERS = {
   pay: 'We accept KHQR: scan it with ABA, ACLEDA, Wing or any Bakong banking app and pay the exact amount. Your order turns Paid automatically once the bank confirms. On a phone, use "Save QR image" and scan it from your gallery.',
   delivery: 'After your payment is verified, our team contacts you on Telegram and sends your ticket — usually within 24 hours. Your order page shows when it has been delivered.',
   sell: 'To sell: tap Sell tickets, choose the concert and category, set your price, and upload your ticket proof and purchase receipt. Our team reviews it before it goes on sale.',
-  fees: 'Buyers pay the seller\'s price plus a {markup} marketplace fee. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer $115 and pays the seller $85.',
+  fees: 'Buyers pay the seller\'s price plus a {markup} marketplace fee. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.',
+  feesFree: 'Launch offer: buyers pay no marketplace fee, just the seller\'s price. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.',
   refund: 'You get a full refund if the concert is cancelled, if we can\'t deliver your ticket, or if a ticket we sold is invalid. Change-of-mind refunds aren\'t possible, but you can resell your ticket here.',
   legit: 'Every listing is checked by our team: sellers upload the ticket proof and the purchase receipt before anything goes on sale. Payment is confirmed from the bank record, never from a screenshot.',
   payout: 'Sellers are paid when a buyer purchases the ticket and receives it — not when the listing is submitted. Your earnings then appear in your wallet and you can request a withdrawal to your bank.',
@@ -66,8 +67,9 @@ export default function Chatbot() {
     if (open && !msgs.length) setMsgs([{ from: 'bot', text: t(ANSWERS.hello) }])
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const answer = (topic) => t(ANSWERS[topic] || ANSWERS.fallback, {
-    markup: `${fees.buyer_markup_bps / 100}%`, commission: `${fees.seller_commission_bps / 100}%` })
+  const answer = (topic) => t(ANSWERS[topic === 'fees' && fees.buyer_markup_bps === 0 ? 'feesFree' : topic] || ANSWERS.fallback, {
+    markup: `${fees.buyer_markup_bps / 100}%`, commission: `${fees.seller_commission_bps / 100}%`,
+    buyer: `$${100 + fees.buyer_markup_bps / 100}`, seller: `$${100 - fees.seller_commission_bps / 100}` })
 
   const ask = async (q, topicHint) => {
     if (!q.trim()) return
