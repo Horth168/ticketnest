@@ -153,8 +153,8 @@ def post_concert(db: Session, concert: Concert, *, force: bool = False) -> bool:
 
 def welcome(db: Session) -> tuple[str, list[list[dict]] | None, str | None]:
     """A general post with a picture and Buy / Sell buttons, to pin at the top of the channel."""
-    text = ("🎫 <b>TicketNest — K-pop concert tickets in Cambodia</b>\n"
-            "<i>From fans, to fans.</i>\n\n"
+    text = ("🎫 <b>TicketNest: buy and sell K-pop concert tickets</b>\n"
+            "<i>From fans, to fans. Based in Cambodia.</i>\n\n"
             "<blockquote>✅ Every ticket is checked by our team before it goes on sale\n"
             "💳 Pay with KHQR: ABA, ACLEDA, Wing and every Bakong bank\n"
             "📲 Your ticket is sent to you on Telegram\n"
