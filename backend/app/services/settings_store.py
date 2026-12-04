@@ -96,12 +96,12 @@ def fees(db: Session) -> tuple[int, int]:
 
 
 def public_settings(db: Session) -> dict:
-    from app.services import social
+    from app.services import social, support
     data = {k: get_setting(db, k) for k in PUBLIC_KEYS}
     tg = get_setting(db, "telegram")
     commission, markup = fees(db)
     pay = get_setting(db, "payments")
-    data["telegram"] = {"support_username": tg["support_username"], "delivery_username": tg["delivery_username"],
+    data["telegram"] = {"support_username": support.contact(db), "delivery_username": support.contact(db),
                         "mini_app_url": tg["mini_app_url"], "login_bot_username": social.telegram_bot_username(),
                         # the bot's numeric id is public (it is the bot's user id), used by the sign-in popup
                         "login_bot_id": (settings.TELEGRAM_BOT_TOKEN.split(":", 1)[0]

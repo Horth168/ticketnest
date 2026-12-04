@@ -307,11 +307,11 @@ def send_ticket_sold(order, reminder: bool = False) -> None:
                   ("Category", f"{it.category_name} × {it.quantity}"),
                   ("Your price", f"{fmt_usd2(it.unit_price_cents)} each"), ("Your earnings", net)], total_last=True)
     todo = ("Please upload the full ticket, with the QR code visible, from My listings on TicketNest. Our team checks it and "
-            "sends it to the buyer." if st.is_e_ticket(order) else "Please ask an admin in our Telegram support group to arrange the transfer.")
+            "sends it to the buyer." if st.is_e_ticket(order) else "Please message support on Telegram to arrange the transfer.")
     start = ("we still need your ticket for" if reminder else "good news: a buyer has paid for your ticket to")
     intro = f"Hi {escape(seller.full_name)}, {start} <b>{escape(it.concert_title)}</b>. {todo}"
-    safe = (f'For help, ask the admins in our official Telegram group <a href="{escape(chat)}" style="color:{ACCENT}">@{escape(name)}</a>. ' if name else "") \
-        + "Upload your ticket only on our website and never post it in a group. We never ask for your password or a login code."
+    safe = (f'For help, write to our official Telegram bot <a href="{escape(chat)}" style="color:{ACCENT}">@{escape(name)}</a>. ' if name else "") \
+        + "Upload your ticket only on our website. We never ask for your password or a login code."
     note = (f'<p style="margin:18px 0 0;padding:12px 14px;background:#F4F1FF;border-radius:10px;font-size:13px;'
             f'line-height:1.6;color:#33333B"><b>Is this really TicketNest?</b> Sign in on our website: this sale is shown in '
             f'My listings. {safe}<br><br><b>When do I get paid?</b> {escape(PAYOUT_NOTE)}</p>')

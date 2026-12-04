@@ -1,0 +1,61 @@
+import pytest
+from conftest import BOT_CALLS, make_user
+
+from app.database import SessionLocal
+from app.models import User
+from app.routers.telegram import handle_update
+from app.services import support
+
+GROUP = -1009990001          # TELEGRAM_ADMIN_GROUP_ID in conftest
+BOT = {"id": 123456, "is_bot": True}
+
+
+@pytest.fixture(autouse=True)
+def clean():
+    support._recent.clear()
+
+
+def send(chat, text=None, **kw):
+    BOT_CALLS.clear()
+    msg = {"message_id": 7, "chat": {"id": chat, "type": "private" if chat > 0 else "supergroup"},
+           "from": {"id": abs(chat), "first_name": "Dara", "username": "dara"}, **({"text": text} if text else {}), **kw}
+    with SessionLocal() as s:
+        handle_update(s, {"message": msg})
+    return list(BOT_CALLS)
+
+
+def test_message_goes_to_admins_and_reply_comes_back(client):
+    uid = make_user("b@example.com", name="Dara Buyer")
+    with SessionLocal() as s:
+        s.get(User, uid).alert_chat_id = 5005
+        s.commit()
+    calls = send(5005, "Where is my ticket? <b> #c999")
+    fwd = calls[0][1]
+    assert fwd["chat_id"] == str(GROUP) and "Dara Buyer" in fwd["text"] and "&lt;b&gt;" in fwd["text"]
+    assert fwd["text"].endswith("#c5005") and calls[1][1]["chat_id"] == 5005
+    assert len(send(5005, "hello again")) == 1            # thanked only once
+
+    back = send(GROUP, "Coming today", reply_to_message={"from": BOT, "text": fwd["text"]})
+    assert back[0] == ("copyMessage", {"chat_id": 5005, "from_chat_id": str(GROUP), "message_id": 7})
+
+
+def test_photo_and_unsupported(client):
+    m, kw = send(5006, photo=[{}], caption="proof")[0]
+    assert m == "copyMessage" and kw["chat_id"] == str(GROUP) and kw["caption"].endswith("#c5006")
+    assert send(5006, sticker={})[0][1]["chat_id"] == 5006
+
+
+def test_only_replies_to_the_bot_in_the_admin_group_are_sent(client):
+    tagged = "SUPPORT\n#c5005"
+    assert send(GROUP, "chatting") == []
+    assert send(GROUP, "hi", reply_to_message={"from": {"id": 42}, "text": tagged}) == []
+    assert send(GROUP, "hi", reply_to_message={"from": BOT, "text": "NEW ORDER"}) == []
+    assert send(-100777, "hi", reply_to_message={"from": BOT, "text": tagged}) == []
+    # a customer replying to a bot message only writes to support
+    assert all(kw["chat_id"] != 5005 for _, kw in send(6006, "hi", reply_to_message={"from": BOT, "text": tagged}))
+
+
+def test_flood_is_limited(client):
+    for _ in range(support.MAX_MESSAGES):
+        send(7007, "spam")
+    assert send(7007, "spam") == []

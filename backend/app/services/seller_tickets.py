@@ -2,19 +2,17 @@
 
 Sellers hide their QR code when they list, so the full ticket is collected once a buyer has paid:
 the seller is told by email and the TicketNest bot, then uploads it on the website (My listings) or
-asks the admins in the TicketNest Support group. That group is shared, so tickets and order numbers must
-never be posted there. Files are private: only that seller and staff can open them.
+writes to support in a private chat (services/support.py). Files are private: only that seller and staff can open them.
 """
 from __future__ import annotations
 
 from datetime import timedelta
-from urllib.parse import quote
 
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import Order, OrderStatus, SellerTicket, TelegramUser, TicketType, User
-from app.services import notify
+from app.models import Order, OrderStatus, SellerTicket, TicketType, User
+from app.services import notify, support, tg_alerts
 from app.services import telegram as tg
 from app.services.settings_store import get_setting
 from app.utils import as_aware, fmt_usd2, percent_of, utcnow
@@ -29,13 +27,12 @@ def upload_url() -> str:
 
 
 def support_name(db: Session) -> str:
-    return get_setting(db, "telegram")["delivery_username"]
+    return support.contact(db)
 
 
 def chat_url(db: Session) -> str:
     name = support_name(db)
-    text = quote("Hi admin, my ticket sold on TicketNest and I need help.")
-    return f"https://t.me/{name}?text={text}" if name else ""
+    return f"https://t.me/{name}" if name else ""
 
 
 def seller_of(order: Order) -> User | None:
@@ -53,7 +50,7 @@ def is_e_ticket(order: Order) -> bool:
 
 
 def ask(db: Session, order: Order, *, reminder: bool = False) -> None:
-    """Telegram message to the seller (only arrives if they linked Telegram and started the bot)."""
+    """Telegram message to the seller (only arrives if they turned on Telegram alerts)."""
     seller = seller_of(order)
     if not seller:
         return
@@ -62,10 +59,9 @@ def ask(db: Session, order: Order, *, reminder: bool = False) -> None:
         order.seller_asked_at, order.seller_reminders = utcnow(), 0
     url, chat = upload_url(), chat_url(db)
     buttons = ([[{"text": "📤 Upload my ticket", "url": url}]] if url.startswith("https://") and is_e_ticket(order) else []) \
-        + ([[{"text": "💬 Ask an admin", "url": chat}]] if chat else [])
-    what = ("Please upload the full ticket with the QR code visible on our website, so we can send it to the buyer. "
-            "Never post your ticket in a Telegram group." if is_e_ticket(order)
-            else "Please ask an admin in our support group to arrange the transfer.")
+        + ([[{"text": "💬 Message support", "url": chat}]] if chat else [])
+    what = ("Please upload the full ticket with the QR code visible on our website, so we can send it to the buyer." if is_e_ticket(order)
+            else "Please message support to arrange the transfer.")
     head = "⏰ <b>We still need your ticket</b>" if reminder else "🎉 <b>Your ticket is sold and the buyer has paid</b>"
     notify.to_user(db, seller, f"{head}\nOrder: <b>{e(order.order_number)}</b>\n{e(it.concert_title)}\n"
                                f"{e(it.category_name)} × {it.quantity}\nYou earn: <b>{fmt_usd2(net_cents(order))}</b>, "
@@ -75,8 +71,7 @@ def ask(db: Session, order: Order, *, reminder: bool = False) -> None:
 def reach(db: Session, seller: User) -> list[str]:
     """How an alert can get to this seller."""
     out = ["email"] if seller.email else []
-    row = db.query(TelegramUser).filter_by(telegram_id=seller.telegram_id).first() if seller.telegram_id else None
-    if row and row.can_message and get_setting(db, "telegram").get("customer_updates", True):
+    if tg_alerts.chat_of(db, seller) and get_setting(db, "telegram").get("customer_updates", True):
         out.append("telegram")
     return out
 

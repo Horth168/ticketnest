@@ -11,7 +11,7 @@ from app.models import Order, User, UserAuthProvider, WalletTransaction, Withdra
 from app.schemas import GoogleIn, PasswordIn, ProfileIn, TelegramAppIn, TelegramWidgetIn, WithdrawalIn
 from app.security import get_current_user, hash_password, verify_password
 from app.serializers import order_out, user_out, withdrawal_out
-from app.services import audit, notify, social, storage, wallet
+from app.services import audit, notify, social, storage, tg_alerts, wallet
 from app.utils import clean_text, iso
 
 router = APIRouter(prefix="/api/account", tags=["Account"])
@@ -153,10 +153,18 @@ def unlink(provider: str, user: User = Depends(get_current_user), db: Session = 
     db.delete(row)
     if provider == "telegram":
         user.telegram_id = None
+        user.alert_chat_id = None
     audit.log(db, f"user.unlink_{provider}", "user", user.id, actor=user)
     db.commit()
     db.refresh(user)
     return user_out(user)
+
+
+@router.get("/telegram-alerts")
+def telegram_alerts(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Can the bot message this person? `url` opens the bot; pressing Start there turns alerts on."""
+    bot = social.telegram_bot_username()
+    return {"on": bool(tg_alerts.chat_of(db, user)), "url": f"https://t.me/{bot}?start={tg_alerts.code_for(user)}" if bot else ""}
 
 
 @router.get("/invoices")

@@ -45,6 +45,7 @@ class User(TS, Base):
     token_version: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     telegram_id: Mapped[int | None] = mapped_column(BigInteger, unique=True, index=True)
     telegram_username: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    alert_chat_id: Mapped[int | None] = mapped_column(BigInteger)   # bot alerts only, never used for sign-in (tg_alerts.py)
     avatar_url: Mapped[str] = mapped_column(String(500), default="", server_default="", nullable=False)
     locale: Mapped[str] = mapped_column(String(5), default="en", server_default="en", nullable=False)
     # saved payout details, so sellers don't retype them (QR = their bank KHQR image, private)

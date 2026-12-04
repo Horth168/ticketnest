@@ -528,8 +528,8 @@ function SettingsPage() {
         </>}
         {tab === 'telegram' && <>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Support Telegram username" hint="Shown on Support / Contact buttons"><input className="input" {...bind('telegram', 'support_username')} placeholder="ticketnest_support" /></Field>
-            <Field label="Delivery Telegram username" hint="The account that sends tickets to buyers"><input className="input" {...bind('telegram', 'delivery_username')} placeholder="ticketnest" /></Field>
+            <Field label="Support Telegram username" hint="Backup only. Support buttons open a private chat with your bot"><input className="input" {...bind('telegram', 'support_username')} placeholder="ticketnest_support" /></Field>
+            <Field label="Delivery Telegram username" hint="Backup only, used if the bot is not available"><input className="input" {...bind('telegram', 'delivery_username')} placeholder="ticketnest" /></Field>
           </div>
           <Field label="Mini App link" hint="From BotFather, e.g. https://t.me/YourBot/app"><input className="input" {...bind('telegram', 'mini_app_url')} /></Field>
           <div className="space-y-3 rounded-2xl border border-line p-4">

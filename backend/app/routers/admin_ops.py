@@ -326,7 +326,7 @@ def ask_seller(order_id: int, db: Session = Depends(get_db), user: User = Depend
         raise HTTPException(400, "This order has no ticket to collect from a seller")
     sent = seller_tickets.reach(db, seller)
     if not sent:
-        raise HTTPException(400, "This seller has no email and has not started the TicketNest bot. Message them on Telegram.")
+        raise HTTPException(400, "This seller has no email and has not turned on Telegram alerts. Message them on Telegram.")
     seller_tickets.ask(db, o)
     audit.log(db, "order.ask_seller", "order", o.id, actor=user, data={"via": sent})
     db.commit()

@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { GoogleButton, TelegramButton } from '../../components/SocialSignIn'
 import AccountMenu from '../../components/AccountMenu'
+import TelegramAlerts from '../../components/TelegramAlerts'
 import { Avatar, Empty, ErrorNote, Field, ListingBadge, Loading, Modal, OrderBadge, PasswordInput, SkeletonList, Spinner, Stat } from '../../components/ui'
 import { useApp, useLink } from '../../context/App'
 import { LANGS, useT } from '../../i18n'
 import { api } from '../../lib/api'
 import { prepareFiles } from '../../lib/files'
 import { cls, dateLong, dateShort, dateTime, usd2 } from '../../lib/format'
-import { inTelegram } from '../../lib/telegram'
+import { inTelegram, openExternal } from '../../lib/telegram'
 import { openFile } from '../../lib/api'
 import { Select } from '../../components/Picker'
 
@@ -267,16 +268,16 @@ function SoldTicket({ s, onChange }) {
       </div>
       <p className="mt-4 text-sm">{sent ? t('Our team checks it and sends it to the buyer. You are paid after the concert.')
         : s.e_ticket ? t('Upload the full ticket with the QR code visible. Only you and the TicketNest team can open it.')
-          : t('Ask an admin in our support group to arrange the ticket transfer.')}</p>
+          : t('Message support to arrange the ticket transfer.')}</p>
       {sent && <div className="mt-3 flex flex-wrap gap-2">{s.files.map((f) => (
         <button key={f.id} className="btn-ghost max-w-full py-1.5 text-[13px]" onClick={() => openFile(`/api/sell/sales/${s.order_number}/tickets/${f.id}`, f.name)}><FileText className="h-4 w-4 shrink-0" /><span className="truncate">{f.name}</span></button>
       ))}</div>}
       <input ref={input} type="file" multiple className="sr-only" tabIndex={-1} aria-hidden="true" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => { send([...e.target.files]); e.target.value = '' }} />
       <div className="mt-4 flex flex-wrap gap-2">
         {(s.e_ticket || sent) && <button className={sent ? 'btn-ghost' : 'btn-accent'} disabled={busy} onClick={() => input.current?.click()}>{busy ? <Spinner /> : <Upload className="h-4 w-4" />}{sent ? t('Add another file') : t('Upload my ticket')}</button>}
-        {s.chat_url && <a className="btn-ghost" href={s.chat_url} target="_blank" rel="noreferrer">{t('Ask an admin')}</a>}
+        {s.chat_url && <button className="btn-ghost" onClick={() => openExternal(s.chat_url)}>{t('Message support')}</button>}
       </div>
-      {s.support && <p className="mt-3 text-[12px] text-muted">{t('Our official Telegram group is @{name}. Never post your ticket or QR code in a group.', { name: s.support })}</p>}
+      {s.support && <p className="mt-3 text-[12px] text-muted">{t('Our official Telegram is @{name}. Only our team sees your messages there.', { name: s.support })}</p>}
     </section>
   )
 }
@@ -305,6 +306,7 @@ export function MyListings() {
       {sales.filter((s) => s.can_upload).map((s) => (
         <SoldTicket key={s.order_number} s={s} onChange={(n) => setSales((all) => all.map((x) => (x.order_number === n.order_number ? n : x)))} />
       ))}
+      {rows.length > 0 && <TelegramAlerts />}
       {dash && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label={t('Total listings')} value={dash.total_listings} hint={t('{n} pending', { n: dash.pending_listings })} />

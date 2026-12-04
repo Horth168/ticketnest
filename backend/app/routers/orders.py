@@ -17,7 +17,7 @@ from pydantic import Field
 from app.schemas import CheckoutIn, Clean
 from app.security import get_current_user
 from app.serializers import order_out
-from app.services import email as mail, invoice_pdf, orders as svc, payway, storage
+from app.services import email as mail, invoice_pdf, orders as svc, payway, storage, support
 from app.services.settings_store import get_setting
 from app.utils import clean_text, iso, utcnow
 
@@ -60,8 +60,7 @@ def my_orders(user: User = Depends(get_current_user), db: Session = Depends(get_
 def order_detail(number: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     order = _mine(db, user, number)
     out = _with_protection(db, order)
-    tg = get_setting(db, "telegram")
-    out["delivery_contact"] = tg["delivery_username"]
+    out["delivery_contact"] = support.contact(db)
     return out
 
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import Order, TelegramUser, TicketListing, User, WithdrawalRequest
+from app.models import Order, TicketListing, User, WithdrawalRequest
 from app.services import telegram as tg
 from app.services.settings_store import get_setting
 from app.utils import fmt_local, fmt_usd2, utcnow
@@ -171,16 +171,18 @@ def sold_out(db: Session, listing: TicketListing) -> None:
 
 # ---------------------------------------------------------------- customer messages
 def to_user(db: Session, user: User | None, text: str, *, kind: str, buttons=None) -> None:
-    """DM a customer through the bot, only if they linked Telegram and pressed Start."""
-    if not user or not user.telegram_id or not get_setting(db, "telegram").get("customer_updates", True):
+    """DM a customer through the bot, only if they turned on alerts or linked Telegram, and pressed Start."""
+    from app.services import tg_alerts
+    if not user or not get_setting(db, "telegram").get("customer_updates", True):
         return
-    row = db.query(TelegramUser).filter_by(telegram_id=user.telegram_id).first()
-    if row and row.can_message:
-        tg.queue(db, user.telegram_id, text, kind=f"customer_{kind}", buttons=buttons)
+    chat = tg_alerts.chat_of(db, user)
+    if chat:
+        tg.queue(db, chat, text, kind=f"customer_{kind}", buttons=buttons)
 
 
 def _support_button(db: Session) -> list[list[dict]] | None:
-    name = get_setting(db, "telegram")["delivery_username"]
+    from app.services import support
+    name = support.contact(db)
     return [[{"text": "💬 TicketNest Support", "url": f"https://t.me/{name}"}]] if name else None
 
 

@@ -23,7 +23,7 @@ from app.database import get_db
 from app.models import (Concert, ListingStatus, Order, OrderStatus, Payment, TelegramUser, TicketListing, User,
                         WithdrawalRequest, WithdrawalStatus)
 from app.services import listings as lst, orders as svc, payway, wallet
-from app.services import notify, telegram as tg
+from app.services import notify, support, telegram as tg, tg_alerts
 from app.services.settings_store import get_setting
 from app.utils import fmt_local, fmt_usd2, utcnow
 
@@ -59,6 +59,8 @@ def handle_update(db: Session, update: dict) -> None:
                 payway.handle(db, msg)            # PayWay channel posts (a channel's posts DO reach bots)
             if (msg.get("text") or "").startswith("/"):
                 _command(db, msg)
+            elif "message" in update and not support.from_admin(msg) and chat.get("type") == "private":
+                support.from_customer(db, msg)
         elif "my_chat_member" in update:
             m = update["my_chat_member"]
             if (m.get("chat") or {}).get("type") == "private":
@@ -120,12 +122,29 @@ def _command(db: Session, msg: dict) -> None:
         return
     if cmd == "/start" and private:
         _remember(db, frm, can_message=True)
+        arg = (text.split(maxsplit=1) + [""])[1].strip()
+        if arg.startswith("alerts"):
+            user = tg_alerts.user_from(db, arg)
+            if user:
+                user.alert_chat_id = int(frm["id"])
+            db.commit()
+            url = f"{settings.SITE_URL.rstrip('/')}/account/listings"
+            _reply(cid, f"✅ <b>Telegram alerts are on</b> for {e(user.full_name)}.\n\nI'll message you here when your ticket "
+                        "sells, and about your orders and payouts. Send /stop to turn alerts off."
+                   if user else "This link has expired. Go back to TicketNest and tap <b>Turn on Telegram alerts</b> again.",
+                   [[{"text": "Back to TicketNest", "url": url}]] if url.startswith("https://") else None)
+            return
         db.commit()
         site = get_setting(db, "site")["name"]
         extra = "\n\n🛠 You are a TicketNest admin. Try /dashboard or /help." if tg.is_admin(frm.get("id")) else ""
         _reply(cid, f"👋 Welcome to <b>{e(site)}</b> — buy and sell K-pop concert tickets safely.\n\n"
                     "Tap the button to open the marketplace. I'll message you here about your orders "
-                    "and listings." + extra, _app_button())
+                    "and listings.\n\n💬 <b>Need help?</b> Just write your message here. Only our team can see it." + extra, _app_button())
+        return
+    if cmd == "/stop" and private:
+        _remember(db, frm, can_message=False)
+        db.commit()
+        _reply(cid, "🔕 Telegram alerts are off. Send /start to turn them on again.")
         return
     if cmd == "/help":
         base = "Commands: /start opens TicketNest · /myid shows your Telegram ID."
