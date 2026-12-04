@@ -1,27 +1,79 @@
 // Home hero background: you are standing in the crowd when the lights come up. Coloured beams sweep from
-// the rig while a sea of lightsticks sways in time and changes colour in waves, like synced fan lights at a
-// real K-pop show. The sticks near the pointer light up and lift. One canvas at ~30 fps, paused off-screen,
-// in background tabs, and drawn once (still) for "reduce motion".
+// the rig while fans sway with their lightsticks, which change colour in waves like synced fan lights at a
+// real K-pop show. People are backlit silhouettes with different hair, height and timing.
+// Lights near the pointer glow brighter. One canvas, paused off-screen and in background tabs, and
+// drawn once (still) for "reduce motion".
 import { useEffect, useRef } from 'react'
 
-const COLORS = [[150, 105, 255], [255, 92, 190], [104, 226, 255], [255, 196, 120]]
+const COLORS = [[150, 105, 255], [255, 92, 190], [104, 226, 255], [255, 178, 120]]
 const FOIL = ['#8FE9FF', '#C9B8FF', '#FF9AD5', '#FFE3A3']
-const SW = 48, SH = 96
+const TAU = Math.PI * 2
 
-// one glowing lightstick: soft halo, coloured tube, white-hot core
-function stick([r, g, b]) {
+// a glowing lightstick globe: wide soft halo, coloured ball, bright centre
+function globe([r, g, b]) {
   const c = document.createElement('canvas')
-  c.width = SW; c.height = SH
+  c.width = c.height = 128
   const x = c.getContext('2d')
-  x.save(); x.scale(1, 1.7)
-  const halo = x.createRadialGradient(SW / 2, 24, 0, SW / 2, 24, SW / 2)
-  halo.addColorStop(0, `rgba(${r},${g},${b},.75)`); halo.addColorStop(0.4, `rgba(${r},${g},${b},.22)`); halo.addColorStop(1, `rgba(${r},${g},${b},0)`)
-  x.fillStyle = halo; x.fillRect(0, 0, SW, SH); x.restore()
-  x.lineCap = 'round'
-  x.strokeStyle = `rgba(${r},${g},${b},1)`; x.lineWidth = 11; x.beginPath(); x.moveTo(SW / 2, 26); x.lineTo(SW / 2, 56); x.stroke()
-  x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 4.5; x.beginPath(); x.moveTo(SW / 2, 27); x.lineTo(SW / 2, 54); x.stroke()
+  const halo = x.createRadialGradient(64, 64, 0, 64, 64, 64)
+  halo.addColorStop(0, `rgba(${r},${g},${b},.85)`); halo.addColorStop(0.22, `rgba(${r},${g},${b},.42)`)
+  halo.addColorStop(0.5, `rgba(${r},${g},${b},.13)`); halo.addColorStop(1, `rgba(${r},${g},${b},0)`)
+  x.fillStyle = halo; x.fillRect(0, 0, 128, 128)
+  const ball = x.createRadialGradient(64, 62, 0, 64, 64, 17)
+  ball.addColorStop(0, `rgba(${(r + 510) / 3},${(g + 510) / 3},${(b + 510) / 3},1)`); ball.addColorStop(0.45, `rgba(${(r + 128) / 1.5},${(g + 128) / 1.5},${(b + 128) / 1.5},1)`)
+  ball.addColorStop(0.82, `rgba(${r},${g},${b},.95)`); ball.addColorStop(1, `rgba(${r},${g},${b},0)`)
+  x.fillStyle = ball; x.fillRect(40, 40, 48, 48)
   return c
 }
+
+// One person from behind, drawn in a 120 x 230 box: head, neck, sloping shoulders, then their hair.
+function shape(x, kind) {
+  x.beginPath()
+  x.moveTo(52, 44)
+  x.bezierCurveTo(52, 58, 49, 62, 38, 66); x.bezierCurveTo(24, 70, 18, 76, 15, 92); x.bezierCurveTo(11, 120, 12, 170, 12, 230)
+  x.lineTo(108, 230); x.bezierCurveTo(108, 170, 109, 120, 105, 92); x.bezierCurveTo(102, 76, 96, 70, 82, 66); x.bezierCurveTo(71, 62, 68, 58, 68, 44)
+  x.closePath(); x.fill()
+  x.beginPath(); x.ellipse(60, 33, 14, 18, 0, 0, TAU); x.fill()
+  x.beginPath()
+  if (kind === 0) {                                  // short, slightly messy hair
+    x.moveTo(45, 38); x.bezierCurveTo(41, 20, 49, 11, 58, 12); x.bezierCurveTo(62, 9, 66, 11, 68, 13); x.bezierCurveTo(78, 16, 79, 28, 75, 39)
+    x.bezierCurveTo(72, 47, 66, 49, 60, 49); x.bezierCurveTo(53, 49, 48, 47, 45, 38)
+  } else if (kind === 1) {                           // long straight hair over the back
+    x.moveTo(60, 12); x.bezierCurveTo(43, 11, 41, 28, 42, 44); x.bezierCurveTo(42, 62, 37, 82, 39, 100); x.bezierCurveTo(50, 107, 70, 107, 80, 101)
+    x.bezierCurveTo(83, 82, 78, 62, 78, 44); x.bezierCurveTo(79, 28, 77, 11, 60, 12)
+  } else if (kind === 2) {                           // bun
+    x.ellipse(60, 31, 16, 18, 0, 0, TAU); x.moveTo(72, 10); x.ellipse(62, 10, 10, 8, 0.2, 0, TAU)
+  } else if (kind === 3) {                           // ponytail falling to one side
+    x.ellipse(60, 31, 16, 18, 0, 0, TAU); x.moveTo(58, 22); x.bezierCurveTo(74, 20, 77, 40, 74, 56); x.bezierCurveTo(73, 70, 68, 80, 62, 86)
+    x.bezierCurveTo(63, 70, 58, 58, 58, 46); x.closePath()
+  } else if (kind === 4) {                           // bob
+    x.moveTo(60, 13); x.bezierCurveTo(42, 12, 41, 28, 40, 42); x.bezierCurveTo(39, 52, 39, 56, 43, 57); x.bezierCurveTo(54, 60, 67, 60, 77, 57)
+    x.bezierCurveTo(81, 55, 81, 51, 80, 42); x.bezierCurveTo(79, 28, 78, 12, 60, 13)
+  } else if (kind === 5) {                           // cap worn backwards
+    x.moveTo(44, 34); x.bezierCurveTo(43, 16, 51, 11, 60, 11); x.bezierCurveTo(69, 11, 77, 16, 76, 34); x.bezierCurveTo(76, 39, 70, 41, 60, 41); x.bezierCurveTo(50, 41, 44, 39, 44, 34)
+  } else {                                           // wavy, loose long hair
+    x.moveTo(61, 11); x.bezierCurveTo(42, 10, 38, 26, 40, 38); x.bezierCurveTo(41, 48, 34, 56, 36, 66); x.bezierCurveTo(38, 76, 34, 80, 40, 88)
+    x.bezierCurveTo(50, 94, 70, 95, 80, 88); x.bezierCurveTo(86, 80, 81, 74, 84, 65); x.bezierCurveTo(86, 55, 79, 48, 80, 38); x.bezierCurveTo(82, 24, 78, 11, 61, 11)
+  }
+  x.fill()
+}
+const KINDS = 7
+
+// silhouette with a thin edge of stage light on top; `res` below 1 leaves it slightly out of focus
+function person(kind, body, rim, res) {
+  const c = document.createElement('canvas')
+  c.width = Math.ceil(120 * res); c.height = Math.ceil(230 * res)
+  const x = c.getContext('2d')
+  x.scale(res, res)
+  x.fillStyle = rim; shape(x, kind)
+  x.globalCompositeOperation = 'source-atop'
+  x.translate(0, 2.2); x.fillStyle = body; shape(x, kind)
+  return c
+}
+
+// rows of people, far to near: size, height of their heads in the hero, body colour, edge light
+const PEOPLE = [
+  [0.17, 0.765, '#2B1A5C', '#6C48C4'], [0.25, 0.795, '#21134A', '#6540BA'], [0.37, 0.832, '#170C36', '#6A44B8'], [0.56, 0.878, '#0E0724', '#5A38A0'], [0.86, 0.915, '#070312', '#3A2270'],
+]
 
 function Crowd() {
   const ref = useRef(null)
@@ -29,79 +81,112 @@ function Crowd() {
     const canvas = ref.current
     const ctx = canvas.getContext('2d')
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const sprites = COLORS.map(stick)
+    const lights = COLORS.map(globe)
     const mouse = { x: -999, y: -999 }
-    let w = 0, h = 0, dpr = 1, rows = [], foil = [], raf = 0, last = 0, start = 0, visible = true
+    let w = 0, h = 0, dpr = 1, rows = [], far = [], foil = [], raf = 0, last = 0, clock = 0, visible = true
 
     const build = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       w = canvas.clientWidth; h = canvas.clientHeight
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr)
-      let seed = 23
+      let seed = 41
       const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
-      const N = 9, top = h * 0.7
-      rows = Array.from({ length: N }, (_, k) => {
-        const d = k / (N - 1)                       // 0 = far back, 1 = right in front of you
-        const gap = 13 + d * d * 62
-        return {
-          d, y: top + (h - top) * Math.pow(d, 1.5) * 1.02, size: 11 + d * d * 36,
-          sticks: Array.from({ length: Math.ceil(w / gap) + 2 }, (_, i) => ({
-            x: (i - 0.5 + (rnd() - 0.5) * 0.7) * gap, up: rnd() * (6 + d * 26), ph: rnd() * 0.9, a: 0.6 + rnd() * 0.4, on: rnd() > 0.12,
-          })),
+      const zoom = w < 640 ? 0.8 : 1
+      rows = PEOPLE.map(([size, top, body, rim], k) => {
+        const sc = size * zoom, fans = []
+        // the closest row is a little out of focus, like a camera focused on the stage
+        const sprites = Array.from({ length: KINDS }, (_, i) => person(i, body, rim, k === 4 ? 0.5 : Math.max(0.5, sc * dpr * 1.2)))
+        let x = -40 * sc, prev = -1
+        while (x < w + 60 * sc) {
+          let kind = Math.floor(rnd() * KINDS)
+          if (kind === prev) kind = (kind + 1) % KINDS
+          prev = kind
+          fans.push({
+            x, kind, sc: sc * (0.88 + rnd() * 0.24), y: (rnd() - 0.5) * 34 * sc, flip: rnd() > 0.5 ? 1 : -1, lean: (rnd() - 0.5) * 0.1,
+            hold: rnd() < 0.7, side: rnd() > 0.5 ? 1 : -1,
+            ph: rnd() * 1.1, amp: 0.13 + rnd() * 0.2, wander: rnd() * TAU, reach: 0.72 + rnd() * 0.34, bright: 0.75 + rnd() * 0.25,
+          })
+          x += sc * (70 + rnd() * 52)
         }
+        return { sc, y: h * top, d: k / 4, sprites, fans, body }
       })
-      foil = Array.from({ length: w < 640 ? 14 : 30 }, (_, i) => ({
-        x: rnd() * w, y: rnd() * h, v: 16 + rnd() * 30, s: 3 + rnd() * 5, ph: rnd() * 7, sp: 1 + rnd() * 2.2, c: FOIL[i % FOIL.length],
+      // the far stands: hundreds of tiny lights
+      far = Array.from({ length: Math.round(w / 4.6) }, () => {
+        const d = rnd()
+        return { x: rnd() * w, y: h * (0.655 + d * 0.125), r: 5 + d * 8, ph: rnd() * TAU, a: 0.35 + rnd() * 0.5 }
+      })
+      foil = Array.from({ length: w < 640 ? 12 : 26 }, (_, i) => ({
+        x: rnd() * w, y: rnd() * h, v: 16 + rnd() * 30, s: 3 + rnd() * 4, ph: rnd() * 7, sp: 1 + rnd() * 2.2, c: FOIL[i % FOIL.length],
       }))
     }
 
-    const draw = (t) => {
-      const s = t / 1000
+    // the opening: lights switch on from the middle of the arena outwards
+    const on = (x, d, s) => { const k = still ? 1 : Math.min(1, Math.max(0, (s - 0.3 - Math.abs(x / w - 0.5) * 1.6 - (1 - d) * 0.4) * 2.2)); return k * k * (3 - 2 * k) }
+    const glow = (x, y, size, alpha, d, ph, s) => {
+      let c = (x / w * 1.7 + d * 0.5 + ph * 0.12 - s * 0.13) % COLORS.length
+      if (c < 0) c += COLORS.length
+      const i = Math.floor(c), m = Math.max(0, (c - i - 0.65) / 0.35), mix = m * m * (3 - 2 * m)
+      ctx.globalAlpha = alpha * (1 - mix); ctx.drawImage(lights[i], x - size / 2, y - size / 2, size, size)
+      if (mix > 0.01) { ctx.globalAlpha = alpha * mix; ctx.drawImage(lights[(i + 1) % COLORS.length], x - size / 2, y - size / 2, size, size) }
+    }
+
+    const draw = (s) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
       for (const f of foil) {                        // holographic confetti drifting down
-        const y = (f.y + f.v * s) % (h * 1.1) - 20
-        const x = f.x + Math.sin(s * 0.7 + f.ph) * 22
-        const a = s * f.sp + f.ph, flip = Math.cos(a)
-        ctx.setTransform(dpr * Math.cos(f.ph), dpr * Math.sin(f.ph), -dpr * Math.sin(f.ph) * flip, dpr * Math.cos(f.ph) * flip, x * dpr, y * dpr)
+        const y = (f.y + f.v * s) % (h * 1.1) - 20, x = f.x + Math.sin(s * 0.7 + f.ph) * 22
+        const flip = Math.cos(s * f.sp + f.ph), cos = Math.cos(f.ph) * dpr, sin = Math.sin(f.ph) * dpr
+        ctx.setTransform(cos, sin, -sin * flip, cos * flip, x * dpr, y * dpr)
         ctx.globalAlpha = 0.25 + 0.55 * Math.abs(flip)
         ctx.fillStyle = f.c
         ctx.fillRect(-f.s / 2, -f.s, f.s, f.s * 2)
       }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.globalCompositeOperation = 'lighter'
+      for (const p of far) glow(p.x + Math.sin(s * 1.7 + p.ph) * 1.6, p.y, p.r, p.a * on(p.x, 0, s), 0, p.ph * 0.2, s)
+      ctx.globalCompositeOperation = 'source-over'
+
       for (const r of rows) {
-        const sw = r.size, sh = r.size * 2
-        // heads and shoulders of the row, so nearer rows stand in front of farther ones
-        if (r.d > 0.3) {
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-          ctx.globalAlpha = 1; ctx.fillStyle = '#080515'
-          ctx.beginPath()
-          for (const p of r.sticks) {
-            const hx = p.x + sw * 0.5, hy = r.y + sh * 0.62 + p.up * 0.25, R = sw * 0.36
-            ctx.moveTo(hx + R, hy); ctx.ellipse(hx, hy, R, R * 1.2, 0, 0, 7)
-            ctx.moveTo(hx + R * 2.5, hy + R * 3); ctx.ellipse(hx, hy + R * 3, R * 2.5, R * 1.8, 0, 0, 7)
+        const lit = []
+        // the crowd closes up below shoulder height
+        const fill = ctx.createLinearGradient(0, r.y + 62 * r.sc, 0, r.y + 118 * r.sc)
+        fill.addColorStop(0, r.body + '00'); fill.addColorStop(1, r.body)
+        ctx.globalAlpha = 1; ctx.fillStyle = fill; ctx.fillRect(0, r.y + 62 * r.sc, w, h)
+        ctx.lineCap = ctx.lineJoin = 'round'
+        for (const p of r.fans) {
+          // everyone follows the same song, but nobody moves exactly alike
+          const beat = s * 1.75 + p.ph + r.d * 0.6
+          const ease = 0.75 + 0.25 * Math.sin(s * 0.31 + p.wander)
+          const sway = Math.sin(beat) * ease
+          const x = p.x + sway * 5 * p.sc, y = r.y + p.y - Math.abs(Math.cos(beat)) * 2.6 * p.sc
+          const tilt = p.lean + sway * 0.035
+          const cos = Math.cos(tilt) * p.sc * dpr, sin = Math.sin(tilt) * p.sc * dpr
+          ctx.globalAlpha = 1
+          if (p.hold) {
+            // shoulder -> elbow -> hand, in the person's own units
+            const near = Math.max(0, 1 - Math.hypot(x - mouse.x, y - 40 * p.sc - mouse.y) / 160)
+            const a = sway * p.amp + Math.sin(s * 0.5 + p.wander) * 0.06
+            const up = p.reach + near * 0.14
+            const sx = 33 * p.side, sy = 82
+            const ex = sx + Math.sin(0.42 * p.side + a * 0.5) * 40, ey = sy - Math.cos(0.42 * p.side + a * 0.5) * 40 * up
+            const fa = a * 1.5 - 0.12 * p.side
+            const hx = ex + Math.sin(fa) * 42, hy = ey - Math.cos(fa) * 42 * up
+            ctx.setTransform(cos, sin, -sin, cos, x * dpr, y * dpr)
+            ctx.strokeStyle = r.body
+            ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke()
+            ctx.lineWidth = 10.5; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke()
+            ctx.fillStyle = r.body; ctx.beginPath(); ctx.ellipse(hx, hy - 2, 7.5, 8.5, fa, 0, TAU); ctx.fill()
+            const tx = hx + Math.sin(fa) * 25, ty = hy - Math.cos(fa) * 25
+            ctx.strokeStyle = 'rgba(214,204,245,.5)'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke()
+            lit.push([x + (tx * cos - ty * sin) / dpr, y + (tx * sin + ty * cos) / dpr, p, near])
           }
-          ctx.fill()
-          ctx.fillRect(0, r.y + sh * 0.62 + sw * 1.3, w, h)
+          ctx.globalAlpha = 1
+          ctx.setTransform(cos * p.flip, sin * p.flip, -sin, cos, x * dpr, y * dpr)
+          ctx.drawImage(r.sprites[p.kind], -60, 0, 120, 230)
         }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.globalCompositeOperation = 'lighter'
-        for (const p of r.sticks) {
-          if (!p.on) continue
-          // opening: the lights switch on from the middle of the crowd outwards
-          const lit = still ? 1 : Math.min(1, Math.max(0, (s - 0.25 - Math.abs(p.x / w - 0.5) * 1.5 - (1 - r.d) * 0.35) * 4))
-          if (!lit) continue
-          const near = Math.max(0, 1 - Math.hypot(p.x - mouse.x, r.y - mouse.y) / 170)
-          const ang = Math.sin(s * 2.1 + r.d * 1.2 + p.ph * 0.5) * 0.3
-          const lift = p.up + near * 16 + Math.max(0, Math.sin(p.x * 0.006 - s * 1.5)) * (3 + r.d * 12)
-          let c = (p.x / w * 2.2 + r.d * 0.35 + p.ph * 0.06 - s * 0.16) % COLORS.length
-          if (c < 0) c += COLORS.length
-          const i = Math.floor(c), mix = Math.max(0, (c - i - 0.8) / 0.2)
-          const alpha = Math.min(1, (p.a * (0.6 + r.d * 0.5) + near * 0.5) * lit)
-          const cos = Math.cos(ang) * dpr, sin = Math.sin(ang) * dpr
-          ctx.setTransform(cos, sin, -sin, cos, p.x * dpr, (r.y - lift + sh * 0.5) * dpr)
-          ctx.globalAlpha = alpha * (1 - mix)
-          ctx.drawImage(sprites[i], -sw / 2, -sh, sw, sh)
-          if (mix > 0) { ctx.globalAlpha = alpha * mix; ctx.drawImage(sprites[(i + 1) % COLORS.length], -sw / 2, -sh, sw, sh) }
-        }
+        for (const [x, y, p, near] of lit) glow(x, y, (150 + near * 45) * p.sc, Math.min(1, p.bright + near * 0.3) * on(x, r.d, s), r.d, p.ph, s)
         ctx.globalCompositeOperation = 'source-over'
       }
       ctx.globalAlpha = 1
@@ -109,17 +194,18 @@ function Crowd() {
 
     const loop = (t) => {
       raf = requestAnimationFrame(loop)
-      if (!start) start = t
-      if (!visible || document.hidden || t - last < 30) return
+      if (!visible || document.hidden) { last = t; return }
+      if (t - last < 15) return                      // up to 60 frames a second
+      clock += Math.min(0.05, (t - last) / 1000)     // never jumps after a pause
       last = t
-      draw(t - start)
+      draw(clock)
     }
     const move = (e) => { const b = canvas.getBoundingClientRect(); mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top }
 
     build()
-    if (still) draw(4000)
+    if (still) draw(6)
     else { raf = requestAnimationFrame(loop); window.addEventListener('pointermove', move, { passive: true }) }
-    const ro = new ResizeObserver(() => { if (canvas.clientWidth === w && canvas.clientHeight === h) return; build(); draw(still ? 4000 : last - start) })
+    const ro = new ResizeObserver(() => { if (canvas.clientWidth === w && canvas.clientHeight === h) return; build(); draw(still ? 6 : clock) })
     ro.observe(canvas)
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
     io.observe(canvas)

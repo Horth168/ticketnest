@@ -55,9 +55,9 @@ export default function Home() {
           <div className="rise mt-8 max-w-xl" style={{ animationDelay: '240ms' }}><SearchBox big /></div>
           {data?.artists?.length > 0 && (
             <div className="rise no-scrollbar -mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:max-w-[600px] xl:max-w-[740px]" style={{ animationDelay: '320ms' }}>
-              <span className="shrink-0 text-[11px] font-bold uppercase tracking-[.16em] text-white/50">{t('Trending')}</span>
+              <span className="shrink-0 text-[11px] font-bold uppercase tracking-[.16em] text-white/80 [text-shadow:0_0_8px_#070312]">{t('Trending')}</span>
               {data.artists.slice(0, 7).map((a) => (
-                <Link key={a.id} to={link(`/artists/${a.slug}`)} className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/[.06] py-1 pl-1 pr-3 text-[13px] font-medium text-white/90 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/15">
+                <Link key={a.id} to={link(`/artists/${a.slug}`)} className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#150C34]/70 py-1 pl-1 pr-3 text-[13px] font-medium text-white/90 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/15">
                   {a.image_url && !isLogo(a.image_url)
                     ? <img src={a.image_url} alt="" className="h-6 w-6 rounded-full object-cover" loading="lazy" />
                     : <span className="holo-bg grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold text-white">{a.name.slice(0, 1)}</span>}
@@ -66,7 +66,7 @@ export default function Home() {
               ))}
             </div>
           )}
-          <div className="rise mt-8 grid grid-cols-1 gap-2.5 text-[13px] text-white/70 sm:mt-10 sm:flex sm:flex-wrap sm:gap-x-8" style={{ animationDelay: '400ms' }}>
+          <div className="rise mt-8 grid grid-cols-1 gap-2.5 text-[13px] font-medium text-white/90 [text-shadow:0_1px_3px_#070312,0_0_12px_#070312] sm:mt-10 sm:flex sm:flex-wrap sm:gap-x-8" style={{ animationDelay: '400ms' }}>
             {[[ShieldCheck, t('Every listing reviewed')], [Zap, t('Instant KHQR payment')], [MessageCircle, t('Delivered via Telegram')]].map(([Icon, l]) => (
               <span key={l} className="flex items-center gap-2"><Icon className="h-4 w-4 text-[#C4B5FF]" />{l}</span>
             ))}
