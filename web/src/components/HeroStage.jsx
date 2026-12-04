@@ -91,7 +91,7 @@ function Crowd({ colors, cheer }) {
     const lights = palette.map(globe)
     const jump = cheer ? 13 : 2.6, tempo = cheer ? 2.6 : 1.75
     const mouse = { x: -999, y: -999 }
-    let w = 0, h = 0, dpr = 1, rows = [], far = [], foil = [], raf = 0, last = 0, clock = 0, visible = true
+    let w = 0, h = 0, dpr = 1, rows = [], far = [], foil = [], raf = 0, last = 0, clock = 0, born = 0, age = 0, cost = 0, visible = true
 
     const build = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 1.5)
@@ -129,7 +129,7 @@ function Crowd({ colors, cheer }) {
     }
 
     // the opening: lights switch on from the middle of the arena outwards
-    const on = (x, d, s) => { const k = still ? 1 : Math.min(1, Math.max(0, (s - 0.3 - Math.abs(x / w - 0.5) * 1.6 - (1 - d) * 0.4) * 2.2)); return k * k * (3 - 2 * k) }
+    const on = (x, d) => { const k = still ? 1 : Math.min(1, Math.max(0, (age - 0.3 - Math.abs(x / w - 0.5) * 1.6 - (1 - d) * 0.4) * 2.2)); return k * k * (3 - 2 * k) }
     const glow = (x, y, size, alpha, d, ph, s) => {
       let c = (x / w * 1.7 + d * 0.5 + ph * 0.12 - s * 0.13) % palette.length
       if (c < 0) c += palette.length
@@ -151,7 +151,7 @@ function Crowd({ colors, cheer }) {
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.globalCompositeOperation = 'lighter'
-      for (const p of far) glow(p.x + Math.sin(s * 1.7 + p.ph) * 1.6, p.y, p.r, p.a * on(p.x, 0, s), 0, p.ph * 0.2, s)
+      for (const p of far) glow(p.x + Math.sin(s * 1.7 + p.ph) * 1.6, p.y, p.r, p.a * on(p.x, 0), 0, p.ph * 0.2, s)
       ctx.globalCompositeOperation = 'source-over'
 
       for (const r of rows) {
@@ -194,7 +194,7 @@ function Crowd({ colors, cheer }) {
         }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.globalCompositeOperation = 'lighter'
-        for (const [x, y, p, near] of lit) glow(x, y, (150 + near * 45) * p.sc, Math.min(1, p.bright + near * 0.3) * on(x, r.d, s), r.d, p.ph, s)
+        for (const [x, y, p, near] of lit) glow(x, y, (150 + near * 45) * p.sc, Math.min(1, p.bright + near * 0.3) * on(x, r.d), r.d, p.ph, s)
         ctx.globalCompositeOperation = 'source-over'
       }
       ctx.globalAlpha = 1
@@ -203,10 +203,14 @@ function Crowd({ colors, cheer }) {
     const loop = (t) => {
       raf = requestAnimationFrame(loop)
       if (!visible || document.hidden) { last = t; return }
-      if (t - last < 15) return                      // up to 60 frames a second
+      if (t - last < (cost > 9 ? 31 : 15)) return    // 60 frames a second, or 30 where drawing is slow
+      born = born || t
+      age = (t - born) / 1000                        // real time, so the lights come on promptly on any device
       clock += Math.min(0.05, (t - last) / 1000)     // never jumps after a pause
       last = t
+      const t0 = performance.now()
       draw(clock)
+      cost += (performance.now() - t0 - cost) * 0.1
     }
     const move = (e) => { const b = canvas.getBoundingClientRect(); mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top }
 
