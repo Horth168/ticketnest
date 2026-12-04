@@ -94,10 +94,11 @@ for r in (auth, account, catalog, selling, orders, admin_catalog, admin_ops, tel
 def _expiry_loop() -> None:
     """Every minute: release tickets held by unpaid orders whose QR (plus grace) expired, send the
     daily Telegram report and take the daily database backup. Failures alert the admin group."""
-    from app.services import alerts, backup, orders as svc, reports
+    from app.services import alerts, backup, orders as svc, reports, seller_tickets
     jobs = (("release expired checkouts", lambda db: svc.expire_due(db)),
             ("daily report", reports.maybe_send_daily),
             ("release seller payouts", svc.release_due),
+            ("remind sellers to send tickets", seller_tickets.remind_due),
             ("daily backup", backup.maybe_run_daily))
     while True:
         time.sleep(60)

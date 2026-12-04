@@ -18,7 +18,7 @@ from app.models import (AuditLog, Concert, EmailLog, ListingStatus, Order, Order
 from app.schemas import ListingEditIn
 from app.security import require_admin, require_staff
 from app.serializers import listing_admin, order_out, user_out, withdrawal_out
-from app.services import audit, email as mail, invoice_pdf, khqr, listings as lst, orders as svc, payway, storage, wallet
+from app.services import audit, email as mail, invoice_pdf, khqr, listings as lst, orders as svc, payway, seller_tickets, storage, wallet
 from app.services import reports, tg_listener
 from app.services.pricing import MAX_BPS
 from app.services.settings_store import all_settings, get_setting, set_setting
@@ -310,9 +310,37 @@ def get_order(order_id: int, db: Session = Depends(get_db), _: User = Depends(re
     o = _order(db, order_id)
     out = order_out(o, admin=True)
     out["buyer_history"] = svc.buyer_history(db, o.buyer_id, exclude_order_id=o.id)
+    out["seller_tickets"] = seller_tickets.files_out(o)
+    out["seller_asked_at"] = iso(o.seller_asked_at)
     out["emails"] = [{"kind": e.kind, "status": e.status, "to": e.to, "at": iso(e.created_at)}
                      for e in db.query(EmailLog).filter_by(order_id=o.id).order_by(EmailLog.id).all()]
     return out
+
+
+@router.post("/orders/{order_id}/ask-seller")
+def ask_seller(order_id: int, db: Session = Depends(get_db), user: User = Depends(require_staff)):
+    """Send the seller the "your ticket sold, please upload it" message again."""
+    o = _order(db, order_id)
+    seller = seller_tickets.seller_of(o)
+    if o.status not in seller_tickets.TO_DELIVER or not seller:
+        raise HTTPException(400, "This order has no ticket to collect from a seller")
+    sent = seller_tickets.reach(db, seller)
+    if not sent:
+        raise HTTPException(400, "This seller has no email and has not started the TicketNest bot. Message them on Telegram.")
+    seller_tickets.ask(db, o)
+    audit.log(db, "order.ask_seller", "order", o.id, actor=user, data={"via": sent})
+    db.commit()
+    mail.send_ticket_sold(o)
+    return {"sent": sent}
+
+
+@router.get("/orders/{order_id}/seller-tickets/{file_id}")
+def seller_ticket_file(order_id: int, file_id: int, db: Session = Depends(get_db), _: User = Depends(require_staff)):
+    f = next((f for f in _order(db, order_id).seller_tickets if f.id == file_id), None)
+    if not f:
+        raise HTTPException(404, "No file")
+    return Response(storage.read_private(f.storage_key), media_type=f.content_type,
+                    headers={"Cache-Control": "private, no-store"})
 
 
 class StatusIn(BaseModel):

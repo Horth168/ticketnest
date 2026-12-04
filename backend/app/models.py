@@ -344,6 +344,9 @@ class Order(TS, Base):
     issue_resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     issue_resolution: Mapped[str] = mapped_column(String(300), default="", server_default="", nullable=False)
     issue_evidence: Mapped[list | None] = mapped_column(JSON)   # private storage keys of the buyer's photos
+    # collecting the full ticket from the seller after the sale (services/seller_tickets.py)
+    seller_asked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    seller_reminders: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)  # 1 seller reminded, 2 admins told
 
     buyer: Mapped[User] = relationship()
     items: Mapped[list[OrderItem]] = relationship(back_populates="order", cascade="all, delete-orphan")
@@ -353,6 +356,7 @@ class Order(TS, Base):
                                                                     cascade="all, delete-orphan")
     invoice: Mapped[Invoice | None] = relationship(back_populates="order", uselist=False)
     delivery: Mapped[TicketDelivery | None] = relationship(back_populates="order", uselist=False)
+    seller_tickets: Mapped[list[SellerTicket]] = relationship(cascade="all, delete-orphan", order_by="SellerTicket.id")
     events: Mapped[list[OrderEvent]] = relationship(back_populates="order", cascade="all, delete-orphan",
                                                     order_by="OrderEvent.id")
 
@@ -472,6 +476,17 @@ class Invoice(Base):
     issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     total_cents: Mapped[int] = mapped_column(Integer, nullable=False)
     order: Mapped[Order] = relationship(back_populates="invoice")
+
+
+class SellerTicket(Base):
+    """The full ticket the seller uploaded after the sale. PRIVATE: only that seller and staff can open it."""
+    __tablename__ = "seller_tickets"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), index=True, nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(300), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(60), nullable=False)
+    original_name: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class TicketDelivery(TS, Base):

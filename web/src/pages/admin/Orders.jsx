@@ -101,6 +101,10 @@ function OrderDetail() {
     setError(null)
     try { await api(`/api/admin/orders/${id}/${path}`, { method: 'POST', body, form }); toast('Saved'); setModal(null); load() } catch (e) { setError(e); toast(e.message, 'error') }
   }
+  const askSeller = async () => {
+    if (!await confirmDialog({ title: 'Ask the seller for the ticket?', message: 'They get an email and a TicketNest bot message with a button to upload the full ticket.', confirmText: 'Send' })) return
+    try { const r = await api(`/api/admin/orders/${id}/ask-seller`, { method: 'POST' }); toast(r.sent.includes('telegram') ? (r.sent.includes('email') ? 'Sent by email and Telegram' : 'Sent by Telegram') : 'Sent by email'); load() } catch (e) { toast(e.message, 'error') }
+  }
   if (!o) return <Loading />
   const admin = user.role === 'admin'
   const paidLike = ['paid', 'preparing', 'awaiting_delivery'].includes(o.status)
@@ -116,8 +120,18 @@ function OrderDetail() {
               <ol className="mt-2 space-y-1 text-sm text-muted">
                 <li>1. Message the buyer on Telegram: <a className="font-semibold text-accent" href={`https://t.me/${o.contact.telegram}`} target="_blank" rel="noreferrer">@{o.contact.telegram}</a></li>
                 <li>2. Get the ticket from the seller (listing #{o.listing_id}) and send it to the buyer.</li>
-                <li>3. Record the delivery here — this releases the seller's earnings.</li>
+                <li>3. Record the delivery here. The seller is paid after the concert.</li>
               </ol>
+              {o.seller && (
+                <div className="mt-4 rounded-xl bg-raised p-4 text-sm">
+                  <p className="font-semibold">{o.seller_tickets?.length ? 'Ticket received from the seller' : 'Waiting for the seller to upload the ticket'}</p>
+                  {!o.seller_tickets?.length && <p className="mt-1 text-[13px] text-muted">{o.seller_asked_at ? `Asked ${dateTime(o.seller_asked_at)}` : 'Not asked yet'}</p>}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {o.seller_tickets?.map((f) => <button key={f.id} className="btn-primary max-w-full py-2" onClick={() => openFile(`/api/admin/orders/${o.id}/seller-tickets/${f.id}`, f.name)}><FileText className="h-4 w-4 shrink-0" /><span className="truncate">{f.name}</span></button>)}
+                    <button className="btn-ghost py-2" onClick={askSeller}>Ask the seller</button>
+                  </div>
+                </div>
+              )}
               <div className="mt-4 flex flex-wrap gap-2">
                 <a className="btn-ghost" href={`https://t.me/${o.contact.telegram}`} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />Message buyer</a>
                 {o.status === 'paid' && <button className="btn-ghost" onClick={() => post('status', { status: 'preparing' })}>Mark preparing</button>}

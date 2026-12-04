@@ -292,26 +292,34 @@ def send_listing_submitted(db, listing) -> None:
                kind="listing_submitted")
 
 
-def send_ticket_sold(order) -> None:
-    """Tell each seller their ticket sold; earnings are pending until the buyer receives it."""
-    from app.utils import fmt_usd2, percent_of
-    for it in order.items:
-        seller = it.listing.seller if it.listing else None
-        if not seller or not seller.email:
-            continue
-        net = (it.unit_price_cents - percent_of(it.unit_price_cents, order.commission_bps)) * it.quantity
-        rows = _rows([("Order", order.order_number), ("Concert", it.concert_title),
-                      ("Category", f"{it.category_name} × {it.quantity}"),
-                      ("Your price", f"{fmt_usd2(it.unit_price_cents)} each"),
-                      ("Your earnings", fmt_usd2(net))], total_last=True)
-        intro = (f"Hi {escape(seller.full_name)}, good news — your ticket for <b>{escape(it.concert_title)}</b> was sold. "
-                 "Please keep the ticket ready: our team will contact you on Telegram to transfer it to the buyer. "
-                 f"Your {fmt_usd2(net)} is pending and becomes available in your wallet once the buyer receives the ticket.")
-        send_later(seller.email, f"Your ticket sold · {order.order_number}",
-                   f"Your ticket for {it.concert_title} sold. Earnings {fmt_usd2(net)} become available after delivery.",
-                   layout("Your ticket sold", intro, rows,
-                          ("Open my wallet", f"{settings.SITE_URL.rstrip('/')}/account/wallet")),
-                   kind="ticket_sold", order_id=order.id)
+def send_ticket_sold(order, reminder: bool = False) -> None:
+    """Tell the seller their ticket sold and how to hand it over: upload it on the website or message the official account."""
+    from sqlalchemy.orm import object_session
+
+    from app.services import seller_tickets as st
+    from app.utils import fmt_usd2
+    seller = st.seller_of(order)
+    if not seller or not seller.email:
+        return
+    db, it, net = object_session(order), order.items[0], fmt_usd2(st.net_cents(order))
+    name, chat = st.support_name(db), st.chat_url(db)
+    rows = _rows([("Order", order.order_number), ("Concert", it.concert_title), ("Show", it.show_text),
+                  ("Category", f"{it.category_name} × {it.quantity}"),
+                  ("Your price", f"{fmt_usd2(it.unit_price_cents)} each"), ("Your earnings", net)], total_last=True)
+    todo = ("Please upload the full ticket, with the QR code visible, from My listings on TicketNest. Our team checks it and "
+            "sends it to the buyer." if st.is_e_ticket(order) else "Please ask an admin in our Telegram support group to arrange the transfer.")
+    start = ("we still need your ticket for" if reminder else "good news: a buyer has paid for your ticket to")
+    intro = f"Hi {escape(seller.full_name)}, {start} <b>{escape(it.concert_title)}</b>. {todo}"
+    safe = (f'For help, ask the admins in our official Telegram group <a href="{escape(chat)}" style="color:{ACCENT}">@{escape(name)}</a>. ' if name else "") \
+        + "Upload your ticket only on our website and never post it in a group. We never ask for your password or a login code."
+    note = (f'<p style="margin:18px 0 0;padding:12px 14px;background:#F4F1FF;border-radius:10px;font-size:13px;'
+            f'line-height:1.6;color:#33333B"><b>Is this really TicketNest?</b> Sign in on our website: this sale is shown in '
+            f'My listings. {safe}<br><br><b>When do I get paid?</b> {escape(PAYOUT_NOTE)}</p>')
+    title = "We still need your ticket" if reminder else "Your ticket sold"
+    send_later(seller.email, f"{title} · {order.order_number}",
+               f"{it.concert_title}, order {order.order_number}. You earn {net}. {todo}\n\n{st.upload_url()}\n\n{PAYOUT_NOTE}",
+               layout(title, intro, rows + note, ("Upload my ticket" if st.is_e_ticket(order) else "View my listings", st.upload_url())),
+               kind="ticket_reminder" if reminder else "ticket_sold", order_id=order.id)
 
 
 def send_concert_alert(to: str, name: str, listing, price_text: str, follow: str | None = None) -> None:

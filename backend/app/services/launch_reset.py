@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.models import (ArtistFollow, AuditLog, Concert, ConcertAlert, Counter, EmailLog, InventoryReservation, Invoice, Order,
                         OrderEvent, OrderItem, PasswordResetToken, Payment, PaymentNotification, RefreshToken, Review,
-                        Role, SellerWallet, TelegramNotification, TelegramUser, TicketCategory, TicketDelivery,
+                        Role, SellerTicket, SellerWallet, TelegramNotification, TelegramUser, TicketCategory, TicketDelivery,
                         TicketImage, TicketListing, User, UserAuthProvider, WalletTransaction, WithdrawalRequest)
 
 CONFIRM_WORD = "DELETE TEST DATA"
@@ -35,6 +35,7 @@ def _plan(keep_concert_id: int):
         ("Payments", Payment, None),
         ("Invoices", Invoice, None),
         ("Ticket deliveries", TicketDelivery, None),
+        ("Tickets sent by sellers", SellerTicket, None),
         ("Reservations", InventoryReservation, None),
         ("Order history events", OrderEvent, None),
         ("Email log", EmailLog, None),

@@ -195,6 +195,8 @@ def mark_paid(db: Session, order: Order, payment: Payment, *, source: str, refer
     db.refresh(order)
     notify.payment_verified(db, order, source)
     notify.customer_order_update(db, order, "paid")
+    from app.services import seller_tickets
+    seller_tickets.ask(db, order)
     db.info.setdefault("after_paid", []).append(order.id)
 
 

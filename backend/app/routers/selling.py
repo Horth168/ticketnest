@@ -7,12 +7,12 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.limiter import limiter
-from app.models import (Concert, ConcertStatus, ListingStatus, Order, OrderItem, OrderStatus, TicketCategory,
+from app.models import (Concert, ConcertStatus, ListingStatus, Order, OrderItem, OrderStatus, SellerTicket, TicketCategory,
                         TicketImage, TicketListing, TicketType, User)
 from app.schemas import ConcertRequestIn, ListingEditIn
 from app.security import get_current_user
 from app.serializers import listing_owner
-from app.services import audit, notify, storage, wallet
+from app.services import audit, notify, seller_tickets, storage, wallet
 from app.services.pricing import quote_for
 from app.utils import as_aware, clean_text, clean_tg_username, to_cents, utcnow
 
@@ -258,6 +258,51 @@ def cancel_listing(listing_id: int, user: User = Depends(get_current_user), db: 
 def my_proof(listing_id: int, file_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     l = _own(db, user, listing_id)
     f = next((f for f in l.files if f.id == file_id), None)
+    if not f:
+        raise HTTPException(404, "File not found")
+    return Response(storage.read_private(f.storage_key), media_type=f.content_type,
+                    headers={"Cache-Control": "private, no-store", "Content-Disposition": "inline"})
+
+
+# ---------------------------------------------------------------- handing over sold tickets
+def _sale(db: Session, user: User, number: str) -> Order:
+    o = db.query(Order).join(OrderItem).filter(Order.order_number == number, OrderItem.seller_id == user.id,
+                                               Order.status.in_(PAID_STATES)).first()
+    if not o:
+        raise HTTPException(404, "Sale not found")
+    return o
+
+
+@router.get("/sales")
+def my_sales(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    rows = (db.query(Order).join(OrderItem).filter(OrderItem.seller_id == user.id, Order.status.in_(PAID_STATES))
+            .order_by(Order.paid_at.desc()).limit(50).all())
+    return [seller_tickets.sale_out(db, o) for o in rows]
+
+
+@router.post("/sales/{number}/tickets", status_code=201)
+@limiter.limit("30/hour")
+async def send_ticket(request: Request, number: str, files: list[UploadFile] = File(...),
+                      user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    o = _sale(db, user, number)
+    if o.status not in seller_tickets.TO_DELIVER:
+        raise HTTPException(400, "This ticket was already delivered to the buyer")
+    if len(o.seller_tickets) + len(files) > seller_tickets.MAX_FILES:
+        raise HTTPException(422, f"You can upload up to {seller_tickets.MAX_FILES} files for one sale")
+    checked = [(*await storage.read_upload(f, allow_pdf=True), (f.filename or "ticket")[:200]) for f in files]
+    for data, kind, name in checked:
+        o.seller_tickets.append(SellerTicket(storage_key=storage.save_private(data, kind, "seller-tickets"),
+                                             content_type=kind, original_name=name))
+    audit.log(db, "order.seller_ticket", "order", o.id, actor=user, data={"files": len(checked)})
+    seller_tickets.received(db, o, len(checked))
+    db.commit()
+    db.refresh(o)
+    return seller_tickets.sale_out(db, o)
+
+
+@router.get("/sales/{number}/tickets/{file_id}")
+def my_sent_ticket(number: str, file_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    f = next((f for f in _sale(db, user, number).seller_tickets if f.id == file_id), None)
     if not f:
         raise HTTPException(404, "File not found")
     return Response(storage.read_private(f.storage_key), media_type=f.content_type,

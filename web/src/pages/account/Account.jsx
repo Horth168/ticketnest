@@ -238,6 +238,49 @@ export function MyOrders() {
   )
 }
 
+// A paid order waiting for the seller's full ticket
+function SoldTicket({ s, onChange }) {
+  const { t } = useT()
+  const { toast } = useApp()
+  const [busy, setBusy] = useState(false)
+  const input = useRef(null)
+  const sent = s.files.length > 0
+  const send = async (list) => {
+    const { files, errors } = await prepareFiles(list, t)
+    errors.forEach((m) => toast(m, 'error'))
+    if (!files.length) return
+    const form = new FormData()
+    files.forEach((f) => form.append('files', f))
+    setBusy(true)
+    try { onChange(await api(`/api/sell/sales/${s.order_number}/tickets`, { method: 'POST', form })); toast(t('Ticket sent. Our team will check it.')) } catch (e) { toast(e.message, 'error') } finally { setBusy(false) }
+  }
+  return (
+    <section className={cls('card rise p-5', sent ? 'border-good/40' : 'border-accent/50')}>
+      <div className="flex items-start gap-3">
+        <span className={cls('grid h-10 w-10 shrink-0 place-items-center rounded-xl', sent ? 'bg-good/10 text-good' : 'bg-accent/10 text-accent')}>{sent ? <Check className="h-5 w-5" /> : <Ticket className="h-5 w-5" />}</span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">{sent ? t('We received your ticket') : t('Your ticket sold and the buyer has paid')}</p>
+          <p className="mt-0.5 text-[13px] text-muted">{s.concert_title} · {s.category} × {s.quantity}{s.seat_info && ` · ${s.seat_info}`}</p>
+          <p className="text-[13px] text-muted">{s.show} · {s.order_number}</p>
+        </div>
+        <div className="shrink-0 text-right"><p className="text-[12px] text-muted">{t('You get')}</p><p className="font-bold tabular-nums">{usd2(s.earnings_cents)}</p></div>
+      </div>
+      <p className="mt-4 text-sm">{sent ? t('Our team checks it and sends it to the buyer. You are paid after the concert.')
+        : s.e_ticket ? t('Upload the full ticket with the QR code visible. Only you and the TicketNest team can open it.')
+          : t('Ask an admin in our support group to arrange the ticket transfer.')}</p>
+      {sent && <div className="mt-3 flex flex-wrap gap-2">{s.files.map((f) => (
+        <button key={f.id} className="btn-ghost max-w-full py-1.5 text-[13px]" onClick={() => openFile(`/api/sell/sales/${s.order_number}/tickets/${f.id}`, f.name)}><FileText className="h-4 w-4 shrink-0" /><span className="truncate">{f.name}</span></button>
+      ))}</div>}
+      <input ref={input} type="file" multiple className="sr-only" tabIndex={-1} aria-hidden="true" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => { send([...e.target.files]); e.target.value = '' }} />
+      <div className="mt-4 flex flex-wrap gap-2">
+        {(s.e_ticket || sent) && <button className={sent ? 'btn-ghost' : 'btn-accent'} disabled={busy} onClick={() => input.current?.click()}>{busy ? <Spinner /> : <Upload className="h-4 w-4" />}{sent ? t('Add another file') : t('Upload my ticket')}</button>}
+        {s.chat_url && <a className="btn-ghost" href={s.chat_url} target="_blank" rel="noreferrer">{t('Ask an admin')}</a>}
+      </div>
+      {s.support && <p className="mt-3 text-[12px] text-muted">{t('Our official Telegram group is @{name}. Never post your ticket or QR code in a group.', { name: s.support })}</p>}
+    </section>
+  )
+}
+
 export function MyListings() {
   const { t } = useT()
   const link = useLink()
@@ -245,7 +288,9 @@ export function MyListings() {
   const [rows, setRows] = useState(null)
   const [dash, setDash] = useState(null)
   const [edit, setEdit] = useState(null)
+  const [sales, setSales] = useState([])
   const load = useCallback(() => {
+    api('/api/sell/sales').then(setSales).catch(() => {})
     api('/api/sell/listings').then(setRows).catch(() => setRows([]))
     api('/api/sell/dashboard').then(setDash).catch(() => {})
   }, [])
@@ -257,6 +302,9 @@ export function MyListings() {
   if (!rows) return <SkeletonList />
   return (
     <div className="space-y-6">
+      {sales.filter((s) => s.can_upload).map((s) => (
+        <SoldTicket key={s.order_number} s={s} onChange={(n) => setSales((all) => all.map((x) => (x.order_number === n.order_number ? n : x)))} />
+      ))}
       {dash && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label={t('Total listings')} value={dash.total_listings} hint={t('{n} pending', { n: dash.pending_listings })} />
