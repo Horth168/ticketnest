@@ -76,7 +76,15 @@ def process(msg: dict) -> str:
         db.close()
 
 
-async def _group_health(client, chat_id: int, messages: list, want: str) -> str:
+async def current_group(client, chat_id: int):
+    """The payment group as it is today. Telegram gives a group a NEW id when it becomes a supergroup and closes
+    the old one, so follow that link; otherwise the listener would watch a dead group and see no payments."""
+    chat = await client.get_entity(chat_id)
+    moved = getattr(chat, "migrated_to", None)
+    return await client.get_entity(moved) if moved else chat
+
+
+async def _group_health(chat, messages: list, want: str) -> str:
     """What the listener can see in the payment group, for the logs. Never includes names, amounts or text."""
     from app.services import payway
     bots: dict[str, int] = {}
@@ -92,7 +100,6 @@ async def _group_health(client, chat_id: int, messages: list, want: str) -> str:
         if name == want:
             newest_aba = newest_aba or m.date
             unreadable += payway.parse(m.message or "") is None
-    chat = await client.get_entity(chat_id)
     flags = [f for f in ("left", "deactivated", "migrated_to") if getattr(chat, f, None)]
     return (f"type={chat.__class__.__name__} flags={flags or 'ok'} messages={len(messages)} newest={newest} "
             f"bots={bots} newest_payway={newest_aba} payway_not_readable={unreadable}")
@@ -126,10 +133,6 @@ async def _run() -> None:
             return  # only PayWay's own messages are passed on (the matcher checks again)
         await asyncio.to_thread(process, msg)
 
-    @client.on(events.NewMessage(chats=chat_id))
-    async def on_new(event):  # noqa: ANN001
-        await handle(event.message)
-
     await client.connect()
     if not await client.is_user_authorized():
         STATUS.update(state="error", error="Session expired or invalid - run scripts/telegram_login.py again")
@@ -140,16 +143,27 @@ async def _run() -> None:
                   since=int(time.time()), error="")
     log.info("Listener connected as %s, watching %s", STATUS["account"], chat_id)
     await client.get_dialogs()  # fills the entity cache so the group id resolves
+    group = await current_group(client, chat_id)
+
+    async def on_new(event):  # noqa: ANN001
+        await handle(event.message)
+
+    client.add_event_handler(on_new, events.NewMessage(chats=group))
 
     async def rescan() -> None:
         last = ""
         while True:
             try:
                 seen = []
-                async for m in client.iter_messages(chat_id, limit=RESCAN_LIMIT):
+                async for m in client.iter_messages(group, limit=RESCAN_LIMIT):
                     seen.append(m)
                     await handle(m)
-                summary = await _group_health(client, chat_id, seen, want)
+                now = await current_group(client, chat_id)
+                if now.id != group.id:   # upgraded while we were running: reconnect to the new group
+                    log.warning("Listener: the payment group moved, reconnecting")
+                    await client.disconnect()
+                    return
+                summary = await _group_health(now, seen, want)
                 if summary != last:
                     log.info("Listener group check: %s", summary)
                     last = summary
