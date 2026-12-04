@@ -93,7 +93,7 @@ function MiniAppButton() {
   useOutside(ref, () => setOpen(false))
   return (
     <div ref={ref} className="relative hidden md:block">
-      <button onClick={() => setOpen((o) => !o)} className="flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-[#229ED9]/10 px-3 text-sm font-semibold text-[#229ED9] transition hover:-translate-y-px hover:bg-[#229ED9]/15">
+      <button onClick={() => setOpen((o) => !o)} className="flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-[#229ED9]/10 px-3 text-sm font-semibold text-[#229ED9] transition [.on-stage_&]:bg-white/10 [.on-stage_&]:text-[#8ADBFF] hover:-translate-y-px hover:bg-[#229ED9]/15">
         <TelegramIcon />{t('Telegram app')}
       </button>
       {open && (
@@ -145,6 +145,8 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const loc = useLocation()
+  // at the top of the home page the bar floats over the dark stage, so it uses the dark colours there
+  const stage = loc.pathname === '/' && !scrolled && !open
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }) }, [loc.pathname])
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 8)
@@ -152,8 +154,8 @@ export default function Layout() {
     return () => window.removeEventListener('scroll', f)
   }, [])
   return (
-    <div className="flex min-h-screen flex-col pb-[calc(64px+var(--tab-safe))] lg:pb-0">
-      <header style={{ viewTransitionName: 'topbar' }} className={cls('safe-header sticky top-0 z-50 border-b pt-[var(--safe-top)] transition-all duration-300', scrolled ? 'border-line bg-bg/85 shadow-card backdrop-blur-xl' : 'border-transparent bg-bg/60 backdrop-blur-md')}>
+    <div className="flex min-h-screen flex-col pb-[calc(64px+var(--tab-safe))] lg:pb-0" style={{ '--bar': 'calc(65px + var(--safe-top))' }}>
+      <header style={{ viewTransitionName: 'topbar' }} className={cls('safe-header sticky top-0 z-50 border-b pt-[var(--safe-top)] text-ink transition-all duration-300', stage ? 'dark on-stage border-transparent' : scrolled ? 'border-line bg-bg/85 shadow-card backdrop-blur-xl' : 'border-transparent bg-bg/60 backdrop-blur-md')}>
         <div className="page flex h-16 items-center gap-3">
           <Link to="/" aria-label="TicketNest" className="transition hover:opacity-80"><Logo /></Link>
           <nav className="ml-3 hidden items-center gap-1 lg:flex">
@@ -166,7 +168,7 @@ export default function Layout() {
             <MiniAppButton />
             <LangSwitch />
             <ThemeToggle />
-            <Link to="/sell" className="btn-ghost hidden md:inline-flex"><Ticket className="h-4 w-4" />{t('Sell tickets')}</Link>
+            <Link to="/sell" className="btn ch-btn hidden !text-[#150C34] md:inline-flex"><span className="ch-shine" aria-hidden /><Ticket className="relative h-4 w-4" /><span className="relative">{t('Sell tickets')}</span></Link>
             <UserMenu />
             <button className="grid h-10 w-10 place-items-center rounded-xl transition hover:bg-raised lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -186,6 +188,7 @@ export default function Layout() {
             </div>
           </div>
         )}
+        <span className="bar-light" aria-hidden />
       </header>
       <main className="flex-1"><PageTransition><Outlet /></PageTransition></main>
       <Footer />

@@ -5,7 +5,8 @@ import { Link } from 'react-router-dom'
 import { ArtistTile, ConcertCard, isLogo, SkeletonCards } from '../components/cards'
 import ChannelCard from '../components/ChannelCard'
 import { SearchBox, TelegramIcon, useMiniAppUrl } from '../components/Layout'
-import LiveStage from '../components/LiveStage'
+import FanPass from '../components/FanPass'
+import HeroStage from '../components/HeroStage'
 import { Reveal } from '../components/Motion'
 import ReviewsSection from '../components/Reviews'
 import { Empty, ErrorNote } from '../components/ui'
@@ -32,27 +33,28 @@ export default function Home() {
   const markup = settings?.fees?.buyer_markup_bps
   return (
     <>
-      <section className="relative overflow-hidden text-white">
-        <LiveStage />
-        <div className="page relative flex min-h-[560px] flex-col justify-center py-16 sm:min-h-[640px] sm:py-24">
-          <p className="rise holo-ring inline-flex w-fit items-center gap-2 rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-semibold tracking-wide text-white/85 backdrop-blur">
+      <section className="relative overflow-hidden text-white" style={{ marginTop: 'calc(-1 * var(--bar, 0px))', paddingTop: 'var(--bar, 0px)' }}>
+        <HeroStage />
+        <div className="page pointer-events-none absolute inset-x-0 top-0 z-10"><div className="relative"><FanPass className="right-1 lg:right-4 xl:right-10" /></div></div>
+        <div className="page relative flex min-h-[560px] flex-col justify-center py-16 sm:min-h-[660px] sm:py-20">
+          <p className="rise holo-ring inline-flex w-fit max-w-[calc(100%-104px)] items-center gap-2 rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-semibold tracking-wide text-white/85 backdrop-blur">
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7CF29C] opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#7CF29C]" /></span>
-            {t('K-pop concert ticket resale · Cambodia')}
+            {t('Buy and sell K-pop tickets')}<span className="hidden sm:inline"> · {t('Based in Cambodia')}</span>
           </p>
           {markup === 0 && (
-            <p className="rise mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FF5FA2] to-[#8B5CF6] px-3 py-1.5 text-[12px] font-bold text-white shadow-[0_6px_20px_-6px_rgba(255,95,162,.6)]" style={{ animationDelay: '40ms' }}>
+            <p className="rise mt-2.5 inline-flex w-fit max-w-[calc(100%-104px)] items-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#FF5FA2] to-[#8B5CF6] px-3 py-1.5 text-[12px] font-bold text-white shadow-[0_6px_20px_-6px_rgba(255,95,162,.6)]" style={{ animationDelay: '40ms' }}>
               {t('Launch offer · 0% buyer fee')}
             </p>
           )}
-          <h1 className="rise mt-5 max-w-3xl text-[40px] font-bold leading-[1.04] sm:text-[66px]" style={{ animationDelay: '80ms' }}>
-            {t('Your seat at the show,')} <span className="holo-text">{t("from fans who can't go.")}</span>
+          <h1 className="rise mt-5 max-w-3xl text-[40px] font-bold leading-[1.04] sm:text-[60px] lg:max-w-[600px] xl:max-w-[820px] xl:text-[64px]" style={{ animationDelay: '80ms' }}>
+            {t('Your seat at the show,')} <span className="holo-text xl:block">{t("from fans who can't go.")}</span>
           </h1>
           <p className="rise mt-5 max-w-xl text-[17px] leading-relaxed text-white/75" style={{ animationDelay: '160ms' }}>
             {t('Every listing is checked by our team before it goes live. Pay securely with KHQR and get your ticket through Telegram.')}
           </p>
           <div className="rise mt-8 max-w-xl" style={{ animationDelay: '240ms' }}><SearchBox big /></div>
           {data?.artists?.length > 0 && (
-            <div className="rise no-scrollbar -mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" style={{ animationDelay: '320ms' }}>
+            <div className="rise no-scrollbar -mx-4 mt-5 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:max-w-[600px] xl:max-w-[740px]" style={{ animationDelay: '320ms' }}>
               <span className="shrink-0 text-[11px] font-bold uppercase tracking-[.16em] text-white/50">{t('Trending')}</span>
               {data.artists.slice(0, 7).map((a) => (
                 <Link key={a.id} to={link(`/artists/${a.slug}`)} className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/[.06] py-1 pl-1 pr-3 text-[13px] font-medium text-white/90 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/15">
