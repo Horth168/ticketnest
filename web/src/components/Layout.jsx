@@ -7,6 +7,7 @@ import { haptic } from '../lib/telegram'
 import { LANGS, useT } from '../i18n'
 import { cls } from '../lib/format'
 import Chatbot from './Chatbot'
+import { useOnStage } from './HeroStage'
 import { PageTransition } from './Motion'
 import { Avatar, Logo } from './ui'
 
@@ -145,8 +146,8 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const loc = useLocation()
-  // at the top of the home page the bar floats over the dark stage, so it uses the dark colours there
-  const stage = loc.pathname === '/' && !scrolled && !open
+  // at the top of a page that starts with a stage, the bar floats over it and uses the dark colours
+  const stage = useOnStage() && !scrolled && !open
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }) }, [loc.pathname])
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 8)

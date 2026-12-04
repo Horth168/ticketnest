@@ -72,13 +72,10 @@ export function SkeletonList({ n = 3 }) {
 
 export function Empty({ icon: Icon, title, children, action }) {
   return (
-    <div className="card relative flex flex-col items-center overflow-hidden px-6 py-14 text-center">
+    <div className={cls('card relative flex flex-col items-center overflow-hidden px-6 text-center', Icon ? 'pb-12' : 'py-14')}>
       <div className="pointer-events-none absolute left-1/2 top-6 h-32 w-32 -translate-x-1/2 rounded-full bg-accent/15 blur-3xl" />
       {Icon && (
-        <div className="relative mb-5">
-          <span className="absolute -inset-3 rounded-full border border-dashed border-accent/30" />
-          <div className="holo-bg grid h-16 w-16 place-items-center rounded-full text-white shadow-[0_14px_30px_-10px_rgba(214,90,200,.7)]"><Icon className="h-7 w-7" /></div>
-        </div>
+        <div className="ep mb-6" aria-hidden><i /><span><Icon className="h-8 w-8" strokeWidth={1.8} /></span></div>
       )}
       <p className="relative font-display text-xl font-bold">{title}</p>
       {children && <p className="relative mt-2 max-w-sm text-sm leading-relaxed text-muted">{children}</p>}

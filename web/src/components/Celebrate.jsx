@@ -1,10 +1,12 @@
-// Payment confirmed: a check draws itself, confetti falls and the ticket slides out like it is being printed.
-// Shown once per order. With "reduce motion" on, the card simply fades in (no confetti, no movement).
+// Payment confirmed: the crowd cheers in the artist's colours, confetti falls and the buyer's own ticket
+// drops in on a lanyard.
+// Shown once per order. With "reduce motion" on, everything stands still.
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '../i18n'
-import { cls } from '../lib/format'
-import { ShowDate } from './ui'
+import { fanColors } from '../lib/fanColors'
+import FanPass, { PassTicket } from './FanPass'
+import HeroStage from './HeroStage'
 
 const COLORS = ['#8B5CF6', '#EC4899', '#F59E0B', '#22D3EE', '#34D399', '#F472B6', '#FFFFFF']
 export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -69,42 +71,24 @@ export default function Celebrate({ o, onClose }) {
     return () => window.removeEventListener('keydown', k)
   }, [onClose])
   return createPortal(
-    <div className="fixed inset-0 z-[140] flex items-center justify-center p-5" role="dialog" aria-modal="true" aria-label={t('Payment confirmed')} onClick={onClose}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" style={{ animation: 'fade-in .25s ease' }} />
+    <div className="fixed inset-0 z-[140] overflow-y-auto overflow-x-hidden bg-[#08060F] text-white" style={{ animation: 'fade-in .35s ease' }} role="dialog" aria-modal="true" aria-label={t('Payment confirmed')}>
+      <div className="fixed inset-0"><HeroStage cheer scrim={false} colors={fanColors(it.artist_name)} /></div>
+      <div className="fixed inset-0 bg-[radial-gradient(70%_60%_at_50%_75%,rgba(8,5,18,.82),rgba(8,5,18,.35)_70%,transparent)]" />
       <Confetti />
-      <div className="relative w-full max-w-sm text-center" onClick={(e) => e.stopPropagation()}>
+      <div className="relative mx-auto flex min-h-full w-full max-w-sm flex-col items-center px-5 pb-[calc(24px+var(--safe-bottom))] text-center">
+        <FanPass className="fp-show"><PassTicket it={it} /></FanPass>
         {/* check that draws itself */}
-        <div className="celebrate-pop mx-auto grid h-24 w-24 place-items-center rounded-full bg-good shadow-[0_18px_50px_-10px_rgb(var(--good)/.9)]">
-          <svg viewBox="0 0 52 52" className="h-14 w-14" aria-hidden="true">
+        <div className="celebrate-pop z-10 -mt-7 grid h-16 w-16 shrink-0 place-items-center rounded-full bg-good shadow-[0_12px_40px_-6px_rgb(var(--good)/.9)] ring-4 ring-[#08060F]/60" style={{ animationDelay: '.9s' }}>
+          <svg viewBox="0 0 52 52" className="h-10 w-10" aria-hidden="true">
             <path d="M14 27 l8 8 l16 -18" fill="none" stroke="white" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"
-              pathLength="1" className="celebrate-check" />
+              pathLength="1" className="celebrate-check" style={{ animationDelay: '1.2s' }} />
           </svg>
         </div>
-        <h2 className="celebrate-rise mt-5 font-display text-[28px] font-bold text-white" style={{ animationDelay: '.45s' }}>{t('Payment confirmed!')}</h2>
-        <p className="celebrate-rise mt-1 text-[14px] text-white/75" style={{ animationDelay: '.55s' }}>{t("You're going to the show")}</p>
-
-        {/* ticket printing out of a slot */}
-        <div className="relative mx-auto mt-6 w-full">
-          <div className="relative z-10 mx-auto h-3 w-[92%] rounded-full bg-black/80 shadow-[inset_0_2px_4px_rgba(0,0,0,.8)] ring-1 ring-white/15" />
-          <div className="-mt-1.5 overflow-hidden px-[6%] pb-2">
-            <div className="celebrate-print relative overflow-hidden rounded-b-2xl bg-surface text-left shadow-lift">
-              <div className="holo-bg h-1.5" />
-              <div className="p-4">
-                <p className="text-[11px] font-bold uppercase tracking-[.14em] text-accent">{it.artist_name}</p>
-                <p className="mt-0.5 line-clamp-2 font-display text-[17px] font-bold leading-snug">{it.concert_title}</p>
-                <ShowDate at={it.concert_starts_at} day={it.show_day} days={it.show_days} className="mt-1.5" />
-                <div className="mt-3 flex items-center justify-between border-t border-dashed border-line pt-3 text-[13px]">
-                  <span className="min-w-0 truncate"><b>{it.category_name}</b> × {it.quantity}{it.seat_info && <span className="text-muted"> · {it.seat_info}</span>}</span>
-                  <span className="shrink-0 font-mono text-[11px] text-muted">{o.order_number}</span>
-                </div>
-              </div>
-              <span className="celebrate-sheen pointer-events-none absolute inset-0" />
-            </div>
-          </div>
-        </div>
-        <p className="celebrate-rise mt-4 text-[13px] leading-relaxed text-white/75" style={{ animationDelay: '1.5s' }}>
-          {t('Our team will send your ticket on Telegram, usually within 24 hours.')}</p>
-        <button onClick={onClose} className={cls('celebrate-rise btn-holo mt-5 h-12 px-8 text-[15px]')} style={{ animationDelay: '1.6s' }}>{t('Awesome!')}</button>
+        <h2 className="celebrate-rise mt-3 font-display text-[30px] font-bold leading-tight" style={{ animationDelay: '1s' }}>{t('Payment confirmed!')}</h2>
+        <p className="celebrate-rise mt-1 text-[15px] font-semibold text-white/90" style={{ animationDelay: '1.1s' }}>{t("You're going to the show")}</p>
+        <p className="celebrate-rise mt-2 text-[13px] leading-relaxed text-white/80" style={{ animationDelay: '1.3s' }}>
+          {t('Our team will send your ticket on Telegram, usually within 24 hours.')} <span className="whitespace-nowrap font-mono text-[12px]">{o.order_number}</span></p>
+        <button onClick={onClose} className="celebrate-rise btn-holo mt-5 h-12 w-full shrink-0 text-[15px]" style={{ animationDelay: '1.4s' }}>{t('Awesome!')}</button>
       </div>
     </div>,
     document.body,

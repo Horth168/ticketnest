@@ -3,11 +3,14 @@
 import { ArrowRight, CalendarDays, ChevronRight, MapPin, Tag, Ticket } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ErrorNote, Loading, OrderBadge, ShowDate, SkeletonList } from '../components/ui'
+import FanPass, { PassTicket } from '../components/FanPass'
+import { StageBanner } from '../components/HeroStage'
+import { Empty, ErrorNote, OrderBadge, ShowDate, SkeletonList } from '../components/ui'
 import { useLink } from '../context/App'
 import { useT } from '../i18n'
 import { api } from '../lib/api'
-import { cls, dateShort, usd2 } from '../lib/format'
+import { fanColors } from '../lib/fanColors'
+import { cls, usd2 } from '../lib/format'
 
 const CLOSED = ['cancelled', 'refunded']
 
@@ -38,15 +41,6 @@ const isPast = (o) => CLOSED.includes(o.status) || (o.item.concert_starts_at && 
 export default function TicketsPage() {
   useHoloLight()
   const { t } = useT()
-  return (
-    <div className="page max-w-3xl pt-6 sm:pt-10">
-      <MyTickets title={t('My tickets')} />
-    </div>
-  )
-}
-
-export function MyTickets({ title }) {
-  const { t } = useT()
   const link = useLink()
   const [rows, setRows] = useState(null)
   const [error, setError] = useState(null)
@@ -60,16 +54,21 @@ export function MyTickets({ title }) {
   }, [rows])
 
   const list = groups[tab]
+  // the next show they have a paid ticket for hangs on the stage, lit in that artist's colours
+  const next = groups.upcoming.find((o) => o.status !== 'awaiting_payment')
   return (
     <>
-      <div className="rise flex items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow">{t('Bought on TicketNest')}</p>
-          <h1 className="mt-1 text-[28px] font-bold leading-tight sm:text-4xl">{title}</h1>
+    <StageBanner key={next?.id || 'none'} colors={next && fanColors(next.item.artist_name)}>
+      {next && <div className="page pointer-events-none absolute inset-x-0 top-0 z-10 max-w-3xl"><div className="relative"><FanPass className="fp-next right-0"><PassTicket it={next.item} /></FanPass></div></div>}
+      <div className={cls('page relative max-w-3xl pb-20 pt-8', next ? 'min-h-[215px] sm:min-h-[290px] sm:pt-14' : 'sm:pt-10')}>
+        <div className={cls('rise', next && 'max-w-[calc(100%-130px)] sm:max-w-[60%]')}>
+          <p className="eyebrow !text-white/75">{t('Bought on TicketNest')}</p>
+          <h1 className="mt-1 text-[32px] font-bold leading-tight sm:text-5xl">{t('My tickets')}</h1>
+          <Link to={link('/concerts')} className="btn ch-btn mt-4 !text-[#150C34]"><Ticket className="h-4 w-4" />{t('Find tickets')}</Link>
         </div>
-        <Link to={link('/concerts')} className="btn-ghost shrink-0 !px-3 sm:!px-4"><Ticket className="h-4 w-4" /><span className="hidden sm:inline">{t('Find tickets')}</span><span className="sm:hidden">{t('Buy')}</span></Link>
       </div>
-
+    </StageBanner>
+    <div className="page max-w-3xl">
       <div className="mt-5 inline-flex rounded-full border border-line bg-surface p-1" role="tablist">
         {[['upcoming', t('Upcoming')], ['past', t('Past')]].map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
@@ -92,6 +91,7 @@ export function MyTickets({ title }) {
         </span>
         <ChevronRight className="h-4 w-4 text-muted" />
       </Link>
+    </div>
     </>
   )
 }
@@ -146,11 +146,8 @@ function NoTickets({ past }) {
   const { t } = useT()
   const link = useLink()
   return (
-    <div className="card rise flex flex-col items-center px-6 py-12 text-center">
-      <span className="holo-bg grid h-14 w-14 place-items-center rounded-2xl text-white shadow-[0_12px_28px_-10px_rgba(214,90,200,.7)]"><Ticket className="h-7 w-7" /></span>
-      <p className="mt-4 font-display text-lg font-bold">{past ? t('No past tickets') : t('No upcoming tickets')}</p>
-      <p className="mt-1 max-w-xs text-sm text-muted">{t('Tickets you buy will show up here with their delivery status.')}</p>
-      {!past && <Link to={link('/concerts')} className="btn-holo mt-5">{t('Find tickets')} <ArrowRight className="h-4 w-4" /></Link>}
-    </div>
+    <Empty icon={Ticket} title={past ? t('No past tickets') : t('No upcoming tickets')}
+      action={!past && <Link to={link('/concerts')} className="btn-holo">{t('Find tickets')} <ArrowRight className="h-4 w-4" /></Link>}>
+      {t('Tickets you buy will show up here with their delivery status.')}</Empty>
   )
 }

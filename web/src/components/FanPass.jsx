@@ -1,9 +1,22 @@
 // A holographic fan pass hanging on its lanyard from the top of the home page. It drops in when the page
 // opens, swings and settles like a real one, turns toward the pointer so the foil catches the light, and can
-// be grabbed and thrown. Brand art only: no real event, seat or price, so it never goes out of date.
+// be grabbed and thrown. By default it is brand art (no real event, so it never
+// goes out of date); with children it shows those instead, e.g. the buyer's own ticket.
 import { useEffect, useRef } from 'react'
+import { dateShort } from '../lib/format'
 
-export default function FanPass({ className = '' }) {
+// the buyer's own ticket, for the pass (it = an order's item)
+export function PassTicket({ it }) {
+  return (
+    <>
+      <div className="fp-top"><b>{it.artist_name}</b></div>
+      <p className="fp-title">{it.concert_title}</p>
+      <div className="fp-foot"><span>{it.category_name} × {it.quantity}{it.concert_starts_at && <><br />{dateShort(it.concert_starts_at)}</>}</span><i /></div>
+    </>
+  )
+}
+
+export default function FanPass({ className = '', children }) {
   const box = useRef(null)
   const arm = useRef(null)
   const card = useRef(null)
@@ -59,15 +72,19 @@ export default function FanPass({ className = '' }) {
   }, [])
 
   return (
-    <div ref={box} aria-hidden className={`fp ${className}`}>
+    <div ref={box} aria-hidden={!children} className={`fp ${className}`}>
       <div ref={arm} className="fp-arm">
-        <div className="fp-strap"><span>TICKETNEST&nbsp;&nbsp;TICKETNEST&nbsp;&nbsp;TICKETNEST&nbsp;&nbsp;TICKETNEST</span></div>
+        <div className="fp-strap" aria-hidden><span>TICKETNEST&nbsp;&nbsp;TICKETNEST&nbsp;&nbsp;TICKETNEST&nbsp;&nbsp;TICKETNEST</span></div>
         <div className="fp-clip" />
         <div ref={card} className="fp-card">
           <i className="fp-slot" />
-          <div className="fp-top"><b>TicketNest</b><span>Fan pass</span></div>
-          <p className="fp-big">See<br />them<br />live</p>
-          <div className="fp-foot"><span>K-pop tickets,<br />fan to fan</span><i /></div>
+          {children || (
+            <>
+              <div className="fp-top"><b>TicketNest</b><span>Fan pass</span></div>
+              <p className="fp-big">See<br />them<br />live</p>
+              <div className="fp-foot"><span>K-pop tickets,<br />fan to fan</span><i /></div>
+            </>
+          )}
           <div className="fp-foil" />
         </div>
       </div>

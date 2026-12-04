@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle, Ticket } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { Reveal } from '../components/Motion'
 import { Empty } from '../components/ui'
@@ -221,5 +221,5 @@ export function Support() {
 
 export function NotFound() {
   const { t } = useT()
-  return <div className="page pt-16"><Empty title={t('Page not found')} action={<Link to="/" className="btn-primary">{t('Go home')}</Link>}>{t("The page you're looking for doesn't exist.")}</Empty></div>
+  return <div className="page pt-16"><Empty icon={Ticket} title={t('Page not found')} action={<Link to="/" className="btn-primary">{t('Go home')}</Link>}>{t("The page you're looking for doesn't exist.")}</Empty></div>
 }

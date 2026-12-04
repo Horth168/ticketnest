@@ -3,7 +3,8 @@
 // real K-pop show. People are backlit silhouettes with different hair, height and timing.
 // Lights near the pointer glow brighter. One canvas, paused off-screen and in background tabs, and
 // drawn once (still) for "reduce motion".
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { cls } from '../lib/format'
 
 const COLORS = [[150, 105, 255], [255, 92, 190], [104, 226, 255], [255, 178, 120]]
 const FOIL = ['#8FE9FF', '#C9B8FF', '#FF9AD5', '#FFE3A3']
@@ -75,13 +76,20 @@ const PEOPLE = [
   [0.17, 0.765, '#2B1A5C', '#6C48C4'], [0.25, 0.795, '#21134A', '#6540BA'], [0.37, 0.832, '#170C36', '#6A44B8'], [0.56, 0.878, '#0E0724', '#5A38A0'], [0.86, 0.915, '#070312', '#3A2270'],
 ]
 
-function Crowd() {
+// with an artist's own colours the silhouettes pick up that colour instead of purple
+const shade = (c, k) => '#' + c.map((v, i) => Math.round(Math.min(255, v * k + [8, 6, 16][i])).toString(16).padStart(2, '0')).join('')
+const peopleIn = (c) => PEOPLE.map(([size, top], k) => [size, top, shade(c, [0.17, 0.12, 0.075, 0.04, 0.015][k]), shade(c, [0.5, 0.48, 0.45, 0.36, 0.24][k])])
+
+// colours and mood are fixed once mounted; give the stage a `key` to change them
+function Crowd({ colors, cheer }) {
   const ref = useRef(null)
   useEffect(() => {
     const canvas = ref.current
     const ctx = canvas.getContext('2d')
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const lights = COLORS.map(globe)
+    const palette = colors || COLORS, people = colors ? peopleIn(colors[0]) : PEOPLE
+    const lights = palette.map(globe)
+    const jump = cheer ? 13 : 2.6, tempo = cheer ? 2.6 : 1.75
     const mouse = { x: -999, y: -999 }
     let w = 0, h = 0, dpr = 1, rows = [], far = [], foil = [], raf = 0, last = 0, clock = 0, visible = true
 
@@ -91,8 +99,8 @@ function Crowd() {
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr)
       let seed = 41
       const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
-      const zoom = w < 640 ? 0.8 : 1
-      rows = PEOPLE.map(([size, top, body, rim], k) => {
+      const zoom = (w < 640 ? 0.8 : 1) * Math.max(0.5, Math.min(1, h / 620))
+      rows = people.map(([size, top, body, rim], k) => {
         const sc = size * zoom, fans = []
         // the closest row is a little out of focus, like a camera focused on the stage
         const sprites = Array.from({ length: KINDS }, (_, i) => person(i, body, rim, k === 4 ? 0.5 : Math.max(0.5, sc * dpr * 1.2)))
@@ -123,11 +131,11 @@ function Crowd() {
     // the opening: lights switch on from the middle of the arena outwards
     const on = (x, d, s) => { const k = still ? 1 : Math.min(1, Math.max(0, (s - 0.3 - Math.abs(x / w - 0.5) * 1.6 - (1 - d) * 0.4) * 2.2)); return k * k * (3 - 2 * k) }
     const glow = (x, y, size, alpha, d, ph, s) => {
-      let c = (x / w * 1.7 + d * 0.5 + ph * 0.12 - s * 0.13) % COLORS.length
-      if (c < 0) c += COLORS.length
+      let c = (x / w * 1.7 + d * 0.5 + ph * 0.12 - s * 0.13) % palette.length
+      if (c < 0) c += palette.length
       const i = Math.floor(c), m = Math.max(0, (c - i - 0.65) / 0.35), mix = m * m * (3 - 2 * m)
       ctx.globalAlpha = alpha * (1 - mix); ctx.drawImage(lights[i], x - size / 2, y - size / 2, size, size)
-      if (mix > 0.01) { ctx.globalAlpha = alpha * mix; ctx.drawImage(lights[(i + 1) % COLORS.length], x - size / 2, y - size / 2, size, size) }
+      if (mix > 0.01) { ctx.globalAlpha = alpha * mix; ctx.drawImage(lights[(i + 1) % palette.length], x - size / 2, y - size / 2, size, size) }
     }
 
     const draw = (s) => {
@@ -155,10 +163,10 @@ function Crowd() {
         ctx.lineCap = ctx.lineJoin = 'round'
         for (const p of r.fans) {
           // everyone follows the same song, but nobody moves exactly alike
-          const beat = s * 1.75 + p.ph + r.d * 0.6
+          const beat = s * tempo + p.ph + r.d * 0.6
           const ease = 0.75 + 0.25 * Math.sin(s * 0.31 + p.wander)
           const sway = Math.sin(beat) * ease
-          const x = p.x + sway * 5 * p.sc, y = r.y + p.y - Math.abs(Math.cos(beat)) * 2.6 * p.sc
+          const x = p.x + sway * 5 * p.sc, y = r.y + p.y - Math.abs(Math.cos(beat)) * jump * p.sc
           const tilt = p.lean + sway * 0.035
           const cos = Math.cos(tilt) * p.sc * dpr, sin = Math.sin(tilt) * p.sc * dpr
           ctx.globalAlpha = 1
@@ -214,26 +222,44 @@ function Crowd() {
   return <canvas ref={ref} className="absolute inset-0 h-full w-full" />
 }
 
-// left position, colour, how far it leans, seconds per sweep
-const BEAMS = [
-  ['4%', '124,92,255', -34, 9], ['20%', '255,92,190', -20, 11], ['38%', '104,226,255', -8, 8],
-  ['60%', '150,105,255', 8, 10], ['78%', '255,92,190', 22, 9], ['95%', '104,226,255', 34, 12],
-]
+// left position, which colour, how far it leans, seconds per sweep
+const BEAMS = [['4%', 0, -34, 9], ['20%', 1, -20, 11], ['38%', 2, -8, 8], ['60%', 0, 8, 10], ['78%', 1, 22, 9], ['95%', 2, 34, 12]]
 
-export default function HeroStage() {
+export default function HeroStage({ colors, crowd = true, cheer = false, scrim = true }) {
+  const c = colors || COLORS, main = c[0].join(',')
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0B0720]" aria-hidden>
-      <div className="absolute inset-0 bg-[radial-gradient(80%_75%_at_72%_0%,#4B2BB8_0%,#25145F_38%,transparent_75%)]" />
-      <div className="hs-aurora" />
-      {BEAMS.map(([left, c, lean, dur], i) => (
-        <div key={left} className="hs-beam" style={{ left, '--lean': `${lean}deg`, animationDuration: `${dur}s`, animationDelay: `${i * -1.7}s` }}>
-          <i style={{ background: `linear-gradient(rgba(${c},.62), rgba(${c},.2) 45%, transparent 88%)`, animationDelay: `${150 + i * 110}ms` }} />
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: colors ? '#08060F' : '#0B0720' }} aria-hidden>
+      <div className="absolute inset-0" style={{ background: colors
+        ? `radial-gradient(80% 85% at 72% 0%, rgba(${main},.42), rgba(${main},.13) 45%, transparent 78%)`
+        : 'radial-gradient(80% 75% at 72% 0%, #4B2BB8 0%, #25145F 38%, transparent 75%)' }} />
+      {!colors && <div className="hs-aurora" />}
+      {BEAMS.map(([left, k, lean, dur], i) => (
+        <div key={left} className="hs-beam" style={{ left, '--lean': `${lean}deg`, animationDuration: `${cheer ? dur / 2 : dur}s`, animationDelay: `${i * -1.7}s` }}>
+          <i style={{ background: `linear-gradient(rgba(${c[k % c.length]},.62), rgba(${c[k % c.length]},.2) 45%, transparent 88%)`, animationDelay: `${150 + i * 110}ms` }} />
         </div>
       ))}
-      <div className="absolute inset-x-0 bottom-0 h-[46%] bg-[radial-gradient(60%_60%_at_55%_62%,rgba(196,91,255,.34),transparent)]" />
-      <Crowd />
-      {/* keeps the headline, search and small print readable over the lights */}
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,5,28,.72),rgba(9,5,28,.5)_45%,transparent_72%)]" />
+      {crowd && <div className="absolute inset-x-0 bottom-0 h-[46%]" style={{ background: `radial-gradient(60% 60% at 55% 62%, rgba(${colors ? main : '196,91,255'},.34), transparent)` }} />}
+      {crowd && <Crowd colors={colors} cheer={cheer} />}
+      {/* keeps headlines, search and small print readable over the lights */}
+      {scrim && <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,5,28,.72),rgba(9,5,28,.5)_45%,transparent_72%)]" />}
     </div>
+  )
+}
+
+// The website's top bar floats over a stage when the page starts with one (see Layout).
+let stages = 0
+const watchers = new Set()
+const change = (n) => { stages += n; watchers.forEach((f) => f()) }
+const watch = (f) => { watchers.add(f); return () => watchers.delete(f) }
+export const useOnStage = () => useSyncExternalStore(watch, () => stages > 0)
+
+// A stage as the first thing on a page: it runs up behind the top bar (--bar is not set in the Telegram app, which has none).
+export function StageBanner({ children, className = '', ...stage }) {
+  useLayoutEffect(() => { change(1); return () => change(-1) }, [])
+  return (
+    <section className={cls('relative overflow-hidden text-white', className)} style={{ marginTop: 'calc(-1 * var(--bar, 0px))', paddingTop: 'var(--bar, 0px)' }}>
+      <HeroStage {...stage} />
+      {children}
+    </section>
   )
 }

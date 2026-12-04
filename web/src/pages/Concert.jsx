@@ -1,3 +1,5 @@
+import { StageBanner } from '../components/HeroStage'
+import { fanColors } from '../lib/fanColors'
 import { Armchair, ArrowDown, ArrowRight, BadgeCheck, Bell, BellRing, CalendarCheck2, CalendarDays, CalendarX2, Clock, Eye, Flame, Info, MapPin, Maximize2, MessageCircle, Minus, Plus, ShieldCheck, Ticket, TrendingDown, TrendingUp, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -365,34 +367,37 @@ export function Artist() {
   useEffect(() => { api(`/api/artists/${slug}`).then(setA).catch(() => setA(false)) }, [slug])
   usePageMeta(a ? { title: `${a.name} concert tickets`, description: `Buy and sell ${a.name} concert tickets safely on TicketNest. Verified listings, KHQR payment, delivery through Telegram.`, image: a.image_url } : {})
   if (a === false) return <div className="page pt-10"><Empty title={t('Artist not found')} /></div>
-  if (!a) return (
-    <div className="page pt-10" aria-busy="true">
-      <div className="flex items-center gap-6"><Skeleton className="h-28 w-28 !rounded-full" /><div className="flex-1 space-y-3"><Skeleton className="h-3 w-24" /><Skeleton className="h-9 w-1/2" /></div></div>
-      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-[4/3] w-full !rounded-2xl" />)}</div>
-    </div>
-  )
   return (
-    <div className="page pt-10">
-      <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-        <div className={cls('pop grid h-28 w-28 place-items-center overflow-hidden rounded-full border border-line shadow-card', isLogo(a.image_url) ? 'bg-white' : 'bg-raised')}>
-          <ArtistImage a={a} />
+    <>
+      <StageBanner key={slug} colors={fanColors(slug)}>
+        <div className="dark page relative flex min-h-[330px] flex-col items-start gap-5 pb-24 pt-8 sm:min-h-[380px] sm:flex-row sm:items-center sm:gap-7 sm:pb-28">
+          {a && (
+            <>
+              <div className={cls('pop grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full shadow-[0_0_0_4px_rgba(255,255,255,.18),0_20px_50px_-10px_rgba(0,0,0,.8)] sm:h-32 sm:w-32', isLogo(a.image_url) ? 'bg-white' : 'bg-raised')}>
+                <ArtistImage a={a} />
+              </div>
+              <div className="rise">
+                <p className="eyebrow !text-white/75">{a.genre}{a.agency && ` · ${a.agency}`}</p>
+                <h1 className="mt-1 text-[44px] font-bold leading-none sm:text-6xl">{a.name}</h1>
+                {a.bio && <p className="mt-3 max-w-2xl text-white/75">{a.bio}</p>}
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <FollowButton artist={a} />
+                  <ShareButton url={`${window.location.origin}/artists/${a.slug}`} title={`${a.name} concert tickets`} />
+                </div>
+              </div>
+            </>
+          )}
         </div>
-        <div>
-          <p className="eyebrow">{a.genre}{a.agency && ` · ${a.agency}`}</p>
-          <h1 className="mt-1 text-4xl font-bold">{a.name}</h1>
-          {a.bio && <p className="mt-2 max-w-2xl text-muted">{a.bio}</p>}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <FollowButton artist={a} />
-            <ShareButton url={`${window.location.origin}/artists/${a.slug}`} title={`${a.name} concert tickets`} />
-          </div>
+      </StageBanner>
+      <div className="page pt-10" aria-busy={!a}>
+        <h2 className="text-2xl font-bold">{t('Upcoming concerts')}</h2>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {!a ? [0, 1, 2].map((i) => <Skeleton key={i} className="aspect-[4/3] w-full !rounded-2xl" />)
+            : a.concerts.length ? a.concerts.map((c) => <ConcertCard key={c.id} c={c} />)
+            : <div className="sm:col-span-2 lg:col-span-3"><Empty icon={Info} title={t('No upcoming dates')} action={<FollowButton artist={a} />}>{t("Follow {name} and we'll tell you as soon as a new concert is added.", { name: a.name })}</Empty></div>}
         </div>
       </div>
-      <h2 className="mt-12 text-2xl font-bold">{t('Upcoming concerts')}</h2>
-      <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {a.concerts.length ? a.concerts.map((c) => <ConcertCard key={c.id} c={c} />)
-          : <div className="sm:col-span-2 lg:col-span-3"><Empty icon={Info} title={t('No upcoming dates')} action={<FollowButton artist={a} />}>{t("Follow {name} and we'll tell you as soon as a new concert is added.", { name: a.name })}</Empty></div>}
-      </div>
-    </div>
+    </>
   )
 }
 

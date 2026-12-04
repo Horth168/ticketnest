@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { ArtistTile, ConcertCard, SkeletonCards } from '../components/cards'
 import ChannelCard from '../components/ChannelCard'
+import { StageBanner } from '../components/HeroStage'
 import { Empty, ErrorNote } from '../components/ui'
 import { api } from '../lib/api'
 import { useT } from '../i18n'
@@ -73,8 +74,9 @@ export default function Explore({ compact = false }) {
   )
 
   return (
-    <div className={cls('page', compact ? 'pt-4' : 'pt-10')}>
-      {!compact && <h1 className="rise text-4xl font-bold">{t('Explore concerts')}</h1>}
+    <>
+    {!compact && <TitleStage>{t('Explore concerts')}</TitleStage>}
+    <div className={cls('page', compact && 'pt-4')}>
       <div className="mt-5 flex items-center gap-2">
         <div className="relative min-w-0 max-w-md flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -108,6 +110,16 @@ export default function Explore({ compact = false }) {
       </div>
       {open && createPortal(<FilterSheet onClose={() => setOpen(false)} onReset={reset} count={active.length} total={res?.total}>{panel}</FilterSheet>, document.body)}
     </div>
+    </>
+  )
+}
+
+// slim strip of moving stage light behind a page title
+function TitleStage({ children }) {
+  return (
+    <StageBanner crowd={false}>
+      <div className="page relative pb-9 pt-8 sm:pb-12 sm:pt-11"><h1 className="rise text-4xl font-bold sm:text-5xl">{children}</h1></div>
+    </StageBanner>
   )
 }
 
@@ -160,12 +172,14 @@ export function Artists() {
   useEffect(() => { api('/api/artists').then(setRows).catch(() => setRows([])) }, [])
   const shown = (rows || []).filter((a) => a.name.toLowerCase().includes(q.toLowerCase()))
   return (
-    <div className="page pt-10">
-      <h1 className="rise text-4xl font-bold">{t('Artists')}</h1>
+    <>
+    <TitleStage>{t('Artists')}</TitleStage>
+    <div className="page">
       <input className="input mt-5 max-w-sm" placeholder={t('Find an artist')} value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="mt-8 grid grid-cols-3 gap-6 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
         {shown.map((a) => <div key={a.id} className="flex flex-col items-center"><ArtistTile a={a} /><span className="mt-1 text-[12px] text-muted">{a.upcoming_concerts ? t('{n} upcoming', { n: a.upcoming_concerts }) : t('No dates yet')}</span></div>)}
       </div>
     </div>
+    </>
   )
 }

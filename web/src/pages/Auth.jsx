@@ -1,22 +1,35 @@
 import HumanCheck, { useHuman } from '../components/HumanCheck'
 import { ShieldCheck, Ticket, Zap } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AuthHolo from '../components/AuthHolo'
-import LiveStage from '../components/LiveStage'
+import HeroStage, { StageBanner } from '../components/HeroStage'
 import { GoogleButton, TelegramButton } from '../components/SocialSignIn'
 import { ErrorNote, Field, Logo, PasswordInput, Spinner } from '../components/ui'
 import { useApp, useLink } from '../context/App'
 import { useT } from '../i18n'
 import { api } from '../lib/api'
 
+const WIDE = window.matchMedia('(min-width: 1024px)')
+const onWide = (f) => { WIDE.addEventListener('change', f); return () => WIDE.removeEventListener('change', f) }
+
 function Shell({ title, sub, children }) {
   const { t } = useT()
+  const wide = useSyncExternalStore(onWide, () => WIDE.matches)
+  // phones: the title stands on the stage and the form sits over its edge
+  if (!wide) return (
+    <>
+      <StageBanner>
+        <div className="page relative pb-36 pt-9 text-center"><h1 className="rise text-[34px] font-bold leading-tight">{title}</h1>{sub && <p className="rise mx-auto mt-2 max-w-sm text-white/85">{sub}</p>}</div>
+      </StageBanner>
+      <div className="page relative -mt-9 pb-10"><div className="card rise mx-auto max-w-[440px] p-6 shadow-lift">{children}</div></div>
+    </>
+  )
   return (
     <div className="page grid min-h-[calc(100vh-4rem)] items-center gap-10 py-10 lg:grid-cols-[1fr_440px]">
       <div className="relative hidden h-[700px] overflow-hidden rounded-[32px] bg-[#0B0918] text-white lg:block">
-        <LiveStage />
-        <div className="pointer-events-none absolute inset-0 bg-[#0B0918]/55" />
+        <HeroStage scrim={false} />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#0B0918]/55 to-[#0B0918]/70" />
         <div className="relative flex h-full flex-col p-10 pt-6">
           <AuthHolo />
           <h2 className="mt-10 max-w-md text-4xl font-bold leading-tight">{t('Your next concert starts here.')}</h2>

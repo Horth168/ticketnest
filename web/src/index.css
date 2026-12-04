@@ -110,14 +110,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 .celebrate-check { stroke-dasharray: 1; stroke-dashoffset: 1; animation: check-draw .4s .35s cubic-bezier(.65,0,.35,1) forwards; }
 @keyframes check-draw { to { stroke-dashoffset: 0; } }
 .celebrate-rise { animation: rise .45s cubic-bezier(.16,1,.3,1) both; }
-@keyframes print-out { 0% { transform: translateY(-104%); } 70% { transform: translateY(2%); } 100% { transform: none; } }
-.celebrate-print { animation: print-out 1s .75s cubic-bezier(.3,.7,.2,1) both; }
-.celebrate-sheen { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-120%);
-  animation: sheen 1s 1.8s ease-out forwards; }
-@keyframes sheen { to { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) {
   .celebrate-check { stroke-dashoffset: 0; }
-  .celebrate-print, .celebrate-pop, .celebrate-rise { transform: none !important; opacity: 1 !important; }
+  .celebrate-pop, .celebrate-rise { transform: none !important; opacity: 1 !important; }
 }
 
 /* concert poster grows from the card into the concert page (View Transitions API, where supported) */
@@ -152,21 +147,8 @@ html:not([data-holo="live"]) .holo-foil { animation: foil-drift 7s ease-in-out i
 .dark .holo-foil { mix-blend-mode: screen; opacity: .42; }
 
 
-/* ---------------- hero: live concert haze ---------------- */
-@keyframes haze-a { 0%,100% { transform: translateX(-50%) rotate(-16deg) } 50% { transform: translateX(-50%) rotate(12deg) } }
-@keyframes haze-b { 0%,100% { transform: translateX(-50%) rotate(14deg) } 50% { transform: translateX(-50%) rotate(-10deg) } }
-@keyframes haze-drift { 0%,100% { transform: translateX(-4%) } 50% { transform: translateX(4%) } }
-@keyframes flare { 0%,100% { opacity: .75 } 50% { opacity: 1 } }
 @keyframes pulse-glow { 0%,100% { opacity: .55; transform: scale(1) } 50% { opacity: .9; transform: scale(1.08) } }
 @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
-.haze-beam { position: absolute; top: -6%; width: 170px; height: 115%; transform-origin: 50% 0; filter: blur(26px);
-  will-change: transform; }
-.haze-beam > i { position: absolute; inset: 0; clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); }
-@media (min-width: 768px) { .haze-beam { width: 300px; } }
-.haze-a { animation: haze-a 18s ease-in-out infinite; }
-.haze-b { animation: haze-b 23s ease-in-out infinite; }
-.haze-drift { animation: haze-drift 26s ease-in-out infinite; }
-.flare { animation: flare 6s ease-in-out infinite; }
 .glow { animation: pulse-glow 5s ease-in-out infinite; }
 .marquee { animation: marquee 45s linear infinite; }
 @keyframes twinkle { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
@@ -311,3 +293,27 @@ input[type='time']::-webkit-date-and-time-value { text-align: left; margin: 0; }
 @keyframes bar-light { 0% { transform: translateX(-100%); } 70%, 100% { transform: translateX(260%); } }
 .safe-header.on-stage { --muted: 216 212 236; }
 .safe-header.on-stage::before { background: transparent !important; }
+
+/* the pass when it shows the buyer's own ticket */
+.fp-title { margin: auto 0; font: 800 calc(38 * var(--u)) / 1.02 'Bricolage Grotesque Variable', 'Kantumruy Pro Variable', sans-serif; letter-spacing: -.035em; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; overflow-wrap: anywhere; }
+.fp-foot { text-align: left; }
+.fp.fp-next { --u: .43px; --strap: 178; }
+@media (min-width: 640px) { .fp.fp-next { --u: .66px; --strap: 112; } }
+/* payment confirmed: big, centred, sized to the screen's height */
+.fp.fp-show { --u: min(.92px, .112vh); --strap: 100; position: relative; top: 0; flex: none; }
+
+/* empty boxes: a small pass swinging on its lanyard */
+.ep { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: ep-in 1.1s cubic-bezier(.3, 1.4, .5, 1) both, ep-swing 4.6s 1.1s ease-in-out infinite; }
+.ep i { width: 13px; height: 52px; background: linear-gradient(90deg, #5B34E0, #8E5BFF 45%, #5B34E0); }
+.ep span { position: relative; display: grid; place-items: center; width: 84px; height: 106px; padding-top: 8px; border-radius: 14px; color: #150C34; background: linear-gradient(125deg, #8FE9FF, #C9B8FF 32%, #FF9AD5 60%, #FFE3A3 88%); box-shadow: 0 18px 36px -14px rgba(150, 70, 220, .65), inset 0 0 0 1px rgba(255, 255, 255, .6); }
+.ep span::before { content: ''; position: absolute; top: 9px; width: 26px; height: 5px; border-radius: 9px; background: #1B1046; }
+@keyframes ep-in { from { transform: translateY(-170px) rotate(14deg); } to { transform: rotate(0deg); } }
+@keyframes ep-swing { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } }
+
+/* how it works: a ticket travels through the steps */
+.hw-ticket { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; transition: transform .95s cubic-bezier(.5, 0, .2, 1); animation: fade-in .4s ease-out; }
+.hw-ticket i { display: grid; place-items: center; width: 46px; height: 30px; border-radius: 8px; color: #150C34; background: linear-gradient(115deg, #8FE9FF, #C9B8FF 38%, #FF9AD5 70%, #FFE3A3); box-shadow: 0 8px 24px -4px rgba(214, 90, 220, .8); animation: hw-hop .95s cubic-bezier(.4, 0, .3, 1); }
+@keyframes hw-hop { 0%, 100% { transform: none; } 45% { transform: translateY(-30px) rotate(-14deg) scale(1.15); } }
+/* a layer of its own: changing the card's class would undo its scroll reveal */
+.hw-glow { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .5s; box-shadow: inset 0 0 0 1.5px rgb(196 91 255 / .6), 0 18px 44px -20px rgb(196 91 255 / .8); }
+.hw-glow.on { opacity: 1; }

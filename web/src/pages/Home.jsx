@@ -1,12 +1,12 @@
 import { ArrowRight, BadgeCheck, CreditCard, MessageCircle, ShieldCheck, ShoppingBag, Sparkles, Tag, Ticket, Upload, Zap } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArtistTile, ConcertCard, isLogo, SkeletonCards } from '../components/cards'
 import ChannelCard from '../components/ChannelCard'
 import { SearchBox, TelegramIcon, useMiniAppUrl } from '../components/Layout'
 import FanPass from '../components/FanPass'
-import HeroStage from '../components/HeroStage'
+import { StageBanner } from '../components/HeroStage'
 import { Reveal } from '../components/Motion'
 import ReviewsSection from '../components/Reviews'
 import { Empty, ErrorNote } from '../components/ui'
@@ -15,7 +15,7 @@ import { inTelegram } from '../lib/telegram'
 import { usePageMeta } from '../lib/seo'
 import { useT } from '../i18n'
 import { api } from '../lib/api'
-import { dateShort, usd } from '../lib/format'
+import { cls, dateShort, usd } from '../lib/format'
 
 export function useHome() {
   const [data, setData] = useState(null)
@@ -33,8 +33,7 @@ export default function Home() {
   const markup = settings?.fees?.buyer_markup_bps
   return (
     <>
-      <section className="relative overflow-hidden text-white" style={{ marginTop: 'calc(-1 * var(--bar, 0px))', paddingTop: 'var(--bar, 0px)' }}>
-        <HeroStage />
+      <StageBanner>
         <div className="page pointer-events-none absolute inset-x-0 top-0 z-10"><div className="relative"><FanPass className="right-1 lg:right-4 xl:right-10" /></div></div>
         <div className="page relative flex min-h-[560px] flex-col justify-center py-16 sm:min-h-[660px] sm:py-20">
           <p className="rise holo-ring inline-flex w-fit max-w-[calc(100%-104px)] items-center gap-2 rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-semibold tracking-wide text-white/85 backdrop-blur">
@@ -72,7 +71,7 @@ export default function Home() {
             ))}
           </div>
         </div>
-      </section>
+      </StageBanner>
 
       {data?.artists?.length > 0 && <ArtistMarquee artists={data.artists} />}
 
@@ -182,6 +181,29 @@ function Section({ title, to, children, className = 'mt-16' }) {
 }
 const Grid = ({ children, four }) => <div className={`grid gap-5 sm:grid-cols-2 ${four ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>{children}</div>
 
+// A ticket that travels from card to card (seller to buyer), whatever the layout: it reads each card's place.
+function useTravel(count) {
+  const ref = useRef(null)
+  const [at, setAt] = useState(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    let n = -1, seen = false
+    const place = () => {
+      if (n < 0) return
+      const card = el.children[n % count]
+      setAt({ i: n % count, round: Math.floor(n / count), x: card.offsetLeft + card.offsetWidth - 64, y: card.offsetTop + 26 })
+    }
+    const next = () => { if (seen && !document.hidden) { n += 1; place() } }
+    const timer = setInterval(next, 2400)
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (n < 0) next() }, { threshold: 0.2 })
+    io.observe(el)
+    window.addEventListener('resize', place)
+    return () => { clearInterval(timer); io.disconnect(); window.removeEventListener('resize', place) }
+  }, [count])
+  return [ref, at]
+}
+
 export function HowItWorksStrip({ markup }) {
   const { t } = useT()
   const steps = [
@@ -192,20 +214,23 @@ export function HowItWorksStrip({ markup }) {
     [BadgeCheck, t('Payment is verified'), t('Your order is confirmed only after the bank payment is matched. You get an email and invoice.')],
     [MessageCircle, t('Ticket via Telegram'), t('Our team contacts you on Telegram and sends your ticket. Your order shows when it is delivered.')],
   ]
+  const [grid, at] = useTravel(steps.length)
   return (
     <section className="mt-20">
       <Reveal><h2 className="text-[26px] font-bold">{t('How TicketNest works')}</h2></Reveal>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div ref={grid} className="relative mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map(([Icon, title, d], i) => (
-          <Reveal key={title} delay={i * 90} className="card card-hover group p-5">
+          <Reveal key={title} delay={i * 90} className="card card-hover group relative p-5">
+            <span className={cls('hw-glow', at?.i === i && 'on')} aria-hidden />
             <div className="flex items-center justify-between">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent/10 text-accent transition duration-300 group-hover:scale-110 group-hover:bg-accent group-hover:text-accent-ink"><Icon className="h-5 w-5" /></span>
-              <span className="font-display text-sm font-bold text-muted">0{i + 1}</span>
+              <span className={cls('grid h-11 w-11 place-items-center rounded-2xl transition duration-500 group-hover:scale-110', at?.i === i ? 'holo-bg text-white' : 'bg-accent/10 text-accent group-hover:bg-accent group-hover:text-accent-ink')}><Icon className="h-5 w-5" /></span>
+              <span className={cls('font-display text-sm font-bold text-muted transition-opacity duration-300', at?.i === i && 'opacity-0')}>0{i + 1}</span>
             </div>
             <p className="mt-4 font-semibold">{title}</p>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">{d}</p>
           </Reveal>
         ))}
+        {at && <span key={at.round} className="hw-ticket" style={{ transform: `translate(${at.x}px, ${at.y}px)` }} aria-hidden><i key={at.i}><Ticket className="h-4 w-4" /></i></span>}
       </div>
     </section>
   )
