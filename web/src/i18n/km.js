@@ -734,4 +734,7 @@ export default {
   'New concerts, tickets and price drops are posted in our Telegram channel.': 'ការប្រគុំតន្ត្រីថ្មី សំបុត្រថ្មី និងការបញ្ចុះតម្លៃ ត្រូវបានបង្ហោះក្នុង Telegram Channel របស់យើង។',
   'Join the channel': 'ចូលរួម Channel',
   'Telegram channel': 'Telegram Channel',
+  'New ticket on sale': 'សំបុត្រថ្មីដាក់លក់',
+  'Price drop': 'បញ្ចុះតម្លៃ',
+  'New concert added': 'ការប្រគុំតន្ត្រីថ្មី',
 }

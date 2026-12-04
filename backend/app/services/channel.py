@@ -66,7 +66,7 @@ def banner(db: Session) -> str | None:
     if own.startswith("https://"):
         return own
     site = _site()
-    return f"{site}/og-image-v2.png" if site else None
+    return f"{site}/og-image-v3.png" if site else None
 
 
 def _poster(db: Session, concert: Concert) -> str | None:

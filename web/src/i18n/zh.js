@@ -734,4 +734,7 @@ export default {
   'New concerts, tickets and price drops are posted in our Telegram channel.': '新演唱会、新门票和降价信息都会发布在我们的 Telegram 频道。',
   'Join the channel': '加入频道',
   'Telegram channel': 'Telegram 频道',
+  'New ticket on sale': '新门票上架',
+  'Price drop': '降价',
+  'New concert added': '新增演唱会',
 }

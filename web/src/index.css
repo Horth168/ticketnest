@@ -241,3 +241,36 @@ input[type='time']::-webkit-date-and-time-value { text-align: left; margin: 0; }
 @keyframes ah-orbit { from { transform: rotateX(72deg) rotateZ(0deg); } to { transform: rotateX(72deg) rotateZ(360deg); } }
 .ah-orbit { transform: rotateX(72deg); animation: ah-orbit 18s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .ah-in, .ah-pop, .ah-sheen, .ah-sweep, .ah-orbit { animation: none !important; } .ah-in { transform: translate3d(var(--x), var(--y), var(--z)) rotate(var(--r)); } }
+
+/* Telegram channel invite (ChannelCard.jsx): light around the edge, drifting aurora, alerts arriving one after another */
+.ch-edge { position: absolute; left: 50%; top: 50%; width: 1600px; height: 1600px; margin: -800px 0 0 -800px; border-radius: 50%;
+  background: conic-gradient(#2A2260 0 12%, #7AE6FF 20%, #C45BFF 27%, #FF6EC7 34%, #2A2260 44% 62%, #7AE6FF 70%, #C45BFF 77%, #FF6EC7 84%, #2A2260 94%);
+  animation: ch-turn 9s linear infinite; }
+@keyframes ch-turn { to { transform: rotate(360deg); } }
+.ch-aurora { position: absolute; inset: -40%; pointer-events: none; animation: ch-drift 11s ease-in-out infinite alternate;
+  background: radial-gradient(closest-side at 72% 40%, rgba(196, 91, 255, .5), transparent), radial-gradient(closest-side at 40% 68%, rgba(61, 130, 255, .34), transparent), radial-gradient(closest-side at 60% 72%, rgba(255, 110, 199, .26), transparent); }
+@keyframes ch-drift { from { transform: translate3d(-7%, -4%, 0) rotate(-5deg); } to { transform: translate3d(7%, 5%, 0) rotate(7deg); } }
+.ch-stack { transform-style: preserve-3d; }
+.ch-alert { animation: ch-alert 9s cubic-bezier(.22, 1, .36, 1) infinite; }
+@keyframes ch-alert {
+  0% { transform: translate3d(0, 46px, 3px) scale(.94); opacity: 0; }
+  7%, 33.3% { transform: translate3d(0, 0, 3px); opacity: 1; }
+  40%, 66.6% { transform: translate3d(0, -24px, 2px) scale(.92); opacity: 1; }
+  73%, 94% { transform: translate3d(0, -44px, 1px) scale(.84); opacity: .7; }
+  100% { transform: translate3d(0, -54px, 1px) scale(.8); opacity: 0; }
+}
+.ch-body { animation: ch-body 9s linear infinite; animation-delay: inherit; }
+@keyframes ch-body { 0%, 33% { opacity: 1; } 38%, 100% { opacity: 0; } }
+.ch-bell { transform-origin: 50% 10%; animation: ch-ring 3s ease-in-out infinite; }
+@keyframes ch-ring { 0%, 6%, 30%, 100% { transform: none; } 11% { transform: rotate(16deg); } 16% { transform: rotate(-13deg); } 21% { transform: rotate(8deg); } 26% { transform: rotate(-4deg); } }
+.ch-btn { background: linear-gradient(115deg, #8FE9FF, #C9B8FF 38%, #FF9AD5 70%, #FFE3A3); box-shadow: 0 16px 40px -14px rgba(255, 120, 220, .75); }
+.ch-shine { position: absolute; inset: 0 auto 0 0; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .85), transparent); transform: translateX(-130%); animation: ch-shine 4.5s ease-in-out infinite; }
+@keyframes ch-shine { 0%, 45% { transform: translateX(-130%); } 80%, 100% { transform: translateX(330%); } }
+.ch-plane { animation: ch-plane 4.5s cubic-bezier(.5, 0, .2, 1) infinite; }
+@keyframes ch-plane { 0%, 62% { transform: none; opacity: 1; } 74% { transform: translate(26px, -26px); opacity: 0; } 75% { transform: translate(-20px, 20px); opacity: 0; } 88%, 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ch-edge, .ch-aurora, .ch-alert, .ch-body, .ch-bell, .ch-shine, .ch-plane { animation: none !important; }
+  .ch-alert:nth-child(2) { transform: translate3d(0, -24px, -1px) scale(.92); }
+  .ch-alert:nth-child(3) { transform: translate3d(0, -44px, -2px) scale(.84); opacity: .7; }
+  .ch-alert:nth-child(n+2) .ch-body { opacity: 0; }
+}

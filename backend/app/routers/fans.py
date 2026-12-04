@@ -215,7 +215,7 @@ def delete_review(review_id: int, db: Session = Depends(get_db), user: User = De
 # ---------------------------------------------------------------- share links with rich previews
 def _abs(url: str) -> str:
     if not url:
-        return f"{settings.SITE_URL.rstrip('/')}/og-image-v2.png"
+        return f"{settings.SITE_URL.rstrip('/')}/og-image-v3.png"
     return url if url.startswith("http") else f"{settings.SITE_URL.rstrip('/')}/{url.lstrip('/')}"
 
 
