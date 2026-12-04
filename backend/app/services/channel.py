@@ -153,11 +153,31 @@ def post_concert(db: Session, concert: Concert, *, force: bool = False) -> bool:
 
 def welcome(db: Session) -> tuple[str, list[list[dict]] | None, str | None]:
     """A general post with a picture and Buy / Sell buttons, to pin at the top of the channel."""
-    text = ("🎫 <b>TicketNest: buy and sell K-pop concert tickets</b>\n"
-            "<i>From fans, to fans. Based in Cambodia.</i>\n\n"
-            "<blockquote>✅ Every ticket is checked by our team before it goes on sale\n"
-            "💳 Pay with KHQR: ABA, ACLEDA, Wing and every Bakong bank\n"
-            "📲 Your ticket is sent to you on Telegram\n"
-            "🛡 Sellers are paid only after the concert, so your money is protected</blockquote>\n"
-            "🔔 New tickets and price drops are posted here first. Turn on notifications!")
+    text = ("🎫 <b>TicketNest៖ ទិញ និងលក់សំបុត្រប្រគុំតន្ត្រី K-pop</b>
+"
+            "📍 មានមូលដ្ឋាននៅកម្ពុជា
+
+"
+            "<blockquote>✅ ក្រុមការងារយើងពិនិត្យសំបុត្រគ្រប់សន្លឹក
+"
+            "💳 បង់ប្រាក់តាម KHQR
+"
+            "📲 ផ្ញើសំបុត្រជូនអ្នកតាម Telegram
+"
+            "🛡 អ្នកលក់ទទួលបានប្រាក់ក្រោយការប្រគុំតន្ត្រីចប់ប៉ុណ្ណោះ</blockquote>
+"
+            "🎫 <b>TicketNest: buy and sell K-pop concert tickets</b>
+"
+            "📍 Based in Cambodia
+
+"
+            "<blockquote>✅ Every ticket is checked by our team
+"
+            "💳 Pay with KHQR
+"
+            "📲 Your ticket is sent on Telegram
+"
+            "🛡 Sellers are paid only after the concert</blockquote>
+"
+            "🔔 សំបុត្រថ្មីបង្ហោះនៅទីនេះមុនគេ។ New tickets are posted here first. Turn on notifications!")
     return text, buttons(db), banner(db)

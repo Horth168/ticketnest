@@ -137,9 +137,23 @@ def _command(db: Session, msg: dict) -> None:
         db.commit()
         site = get_setting(db, "site")["name"]
         extra = "\n\n🛠 You are a TicketNest admin. Try /dashboard or /help." if tg.is_admin(frm.get("id")) else ""
-        _reply(cid, f"👋 Welcome to <b>{e(site)}</b> — buy and sell K-pop concert tickets safely.\n\n"
-                    "Tap the button to open the marketplace. I'll message you here about your orders "
-                    "and listings.\n\n💬 <b>Need help?</b> Just write your message here. Only our team can see it." + extra, _app_button())
+        _reply(cid, f"👋 <b>សូមស្វាគមន៍មកកាន់ {e(site)}</b>
+"
+                    "ទិញ និងលក់សំបុត្រប្រគុំតន្ត្រី K-pop ប្រកបដោយសុវត្ថិភាព។ ចុចប៊ូតុងខាងក្រោមដើម្បីបើក។
+"
+                    "💬 <b>ត្រូវការជំនួយ?</b> សរសេរសាររបស់អ្នកនៅទីនេះ។ មានតែក្រុមការងារយើងប៉ុណ្ណោះដែលឃើញ។
+
+"
+                    f"👋 <b>Welcome to {e(site)}</b>
+"
+                    "Buy and sell K-pop concert tickets safely. Tap the button below to open it.
+"
+                    "💬 <b>Need help?</b> Write your message here. Only our team can see it.
+
+"
+                    "🔔 យើងនឹងផ្ញើដំណឹងអំពីការបញ្ជាទិញ និងសំបុត្ររបស់អ្នកនៅទីនេះ។
+"
+                    "I'll message you here about your orders and listings." + extra, _app_button())
         return
     if cmd == "/stop" and private:
         _remember(db, frm, can_message=False)
