@@ -16,36 +16,71 @@ export function PassTicket({ it }) {
   )
 }
 
+// seconds: drop in and settle, then an idle sway that repeats without a seam
+const INTRO = 12, LOOP = 21, SWAY = Math.PI * 2 / LOOP
+
 export default function FanPass({ className = '', children }) {
   const box = useRef(null)
   const arm = useRef(null)
   const card = useRef(null)
+  const foil = useRef(null)
 
   useEffect(() => {
     const el = arm.current, face = card.current
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const put = (swing, turn, drop) => {
-      el.style.transform = `translate3d(0, ${drop.toFixed(1)}px, 0) rotate(${swing.toFixed(2)}deg)`
-      face.style.transform = `rotateY(${turn.toFixed(2)}deg) rotateX(${(Math.abs(turn) * -0.12).toFixed(2)}deg)`
-      face.style.setProperty('--f', (50 + turn * 1.5 + swing * 2).toFixed(1) + '%')
-    }
-    if (still) { put(3, -10, 0); return undefined }
+    const looks = ([swing, turn, drop]) => [
+      `translate3d(0, ${drop.toFixed(2)}px, 0) rotate(${swing.toFixed(3)}deg)`,
+      `rotateY(${turn.toFixed(2)}deg) rotateX(${(Math.abs(turn) * -0.12).toFixed(2)}deg)`,
+      `${(50 + turn * 1.5 + swing * 2).toFixed(1)}% 0`,
+    ]
+    const put = (p) => { [el.style.transform, face.style.transform, foil.current.style.backgroundPosition] = looks(p) }
+    if (still) { put([3, -10, 0]); return undefined }
 
-    let a = 24, va = 0, r = -150, vr = 0, y = -760, vy = 0      // swing, turn, drop (each a damped spring)
-    let aim = 0, drag = null, raf = 0, last = 0, t0 = 0, visible = true
-    put(a, r, y)
+    // Swing, turn and drop are damped springs. The whole movement is worked out first and handed to the browser
+    // as one animation, so it stays smooth while the page is still loading. Only a mouse or a grab needs live physics.
+    let aim = 0, drag = null
+    const advance = (p, dt) => {                     // p = [swing, turn, drop, their speeds, seconds]
+      const s = p[6] += dt
+      p[5] += (-70 * p[2] - 11 * p[5]) * dt; p[2] += p[5] * dt
+      if (drag) p[3] = (drag.a - p[0]) * 12
+      else p[3] += (-15 * (p[0] - Math.sin(s * SWAY * 3) * 2.4) - 1.1 * p[3]) * dt
+      p[0] += p[3] * dt
+      p[4] += (-26 * (p[1] - aim - Math.sin(s * SWAY * 2) * 13) - 4.2 * p[4] + p[3] * 0.5) * dt; p[1] += p[4] * dt
+    }
+    let p = [window.innerWidth < 640 ? 8 : 24, -150, -760, 0, 0, 0, 0]
+    const path = [[...p]]
+    for (let i = 1; i <= (INTRO + LOOP) * 120; i++) {
+      advance(p, 1 / 120)
+      if (i % (i <= 480 ? 2 : 12) === 0) path.push([...p])
+    }
+    const parts = [el, face, foil.current]
+    const play = (from, to, options) => {
+      const frames = path.filter((f) => f[6] > from - 0.001 && f[6] < to + 0.001)
+      return parts.map((part, k) => part.animate(
+        frames.map((f) => ({ offset: Math.min(1, Math.max(0, (f[6] - from) / (to - from))), [k === 2 ? 'backgroundPosition' : 'transform']: looks(f)[k] })),
+        { duration: (to - from) * 1000, fill: 'both', ...options }))
+    }
+    let anims = play(0, INTRO, { delay: 300 }), looping = false
+    anims[0].onfinish = () => { const intro = anims; anims = play(INTRO, INTRO + LOOP, { iterations: Infinity }); looping = true; intro.forEach((x) => x.cancel()) }
+
+    let raf = 0, last = 0, visible = true
     const step = (t) => {
       raf = requestAnimationFrame(step)
-      if (!t0) t0 = t
       const dt = Math.min(0.032, (t - last) / 1000 || 0.016)
       last = t
-      if (!visible || document.hidden || t - t0 < 350) return
-      const s = t / 1000
-      vy += (-70 * y - 11 * vy) * dt; y += vy * dt
-      if (drag) { const want = drag.a; va = (want - a) * 12; a += va * dt }
-      else { va += (-15 * (a - Math.sin(s * 0.9) * 2.4) - 1.1 * va) * dt; a += va * dt }
-      vr += (-26 * (r - aim - Math.sin(s * 0.6) * 13) - 4.2 * vr + va * 0.5) * dt; r += vr * dt
-      put(a, r, y)
+      if (!visible || document.hidden) return
+      advance(p, dt); put(p)
+    }
+    const live = () => {                             // take over exactly where the animation is now
+      if (raf) return
+      const ms = anims[0].currentTime || 0
+      const now = looping ? INTRO + (ms / 1000) % LOOP : Math.max(0, ms - 300) / 1000
+      p = [...(path.find((f) => f[6] >= now) || path[path.length - 1])]
+      put(p)
+      anims[0].onfinish = null
+      anims.forEach((x) => x.cancel())
+      last = performance.now()
+      raf = requestAnimationFrame(step)
     }
     const angle = (e) => {
       const b = box.current.getBoundingClientRect()
@@ -53,11 +88,10 @@ export default function FanPass({ className = '', children }) {
     }
     const move = (e) => {
       if (drag) { drag.a = angle(e); return }
-      if (e.pointerType === 'mouse') aim = (e.clientX / window.innerWidth - 0.6) * 46
+      if (e.pointerType === 'mouse') { aim = (e.clientX / window.innerWidth - 0.6) * 46; live() }
     }
-    const down = (e) => { e.preventDefault(); drag = { a: angle(e) } }
+    const down = (e) => { e.preventDefault(); drag = { a: angle(e) }; live() }
     const up = () => { drag = null }
-    raf = requestAnimationFrame(step)
     window.addEventListener('pointermove', move, { passive: true })
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', up)
@@ -65,6 +99,8 @@ export default function FanPass({ className = '', children }) {
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
     io.observe(box.current.parentElement)
     return () => {
+      anims[0].onfinish = null
+      anims.forEach((x) => x.cancel())
       cancelAnimationFrame(raf); io.disconnect()
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up)
       face.removeEventListener('pointerdown', down)
@@ -85,7 +121,7 @@ export default function FanPass({ className = '', children }) {
               <div className="fp-foot"><span>K-pop tickets,<br />fan to fan</span><i /></div>
             </>
           )}
-          <div className="fp-foil" />
+          <div ref={foil} className="fp-foil" />
         </div>
       </div>
     </div>
