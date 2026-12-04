@@ -4,6 +4,8 @@ import { ArrowLeft, Banknote, BellRing, Check, Clock, Copy, Download, ExternalLi
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import KhqrCard from '../components/KhqrCard'
+import ContactFields, { canReach } from '../components/ContactFields'
+import TelegramAlerts from '../components/TelegramAlerts'
 import { confirmDialog } from '../components/Dialog'
 import ProtectionPanel, { GuaranteeNote } from '../components/Protection'
 import { Countdown, Empty, ErrorNote, Field, Loading, OrderBadge, Row, Spinner, ShowDate } from '../components/ui'
@@ -55,7 +57,7 @@ export default function Checkout() {
   useEffect(() => { api(`/api/listings/${listingId}/quote?quantity=${qty}`).then(setQ).catch(setError) }, [listingId, qty])
 
   const human = useHuman()
-  const valid = f.name.trim().length >= 2 && f.telegram.trim().length >= 4 && f.terms && q && q.available >= qty
+  const valid = f.name.trim().length >= 2 && canReach(f.telegram, f.phone) && f.terms && q && q.available >= qty
   const submit = useCallback(async () => {
     if (!valid || busy) return
     setBusy(true); setError(null)
@@ -83,15 +85,10 @@ export default function Checkout() {
         <form className="card space-y-4 p-5 sm:p-6" onSubmit={(e) => { e.preventDefault(); submit() }}>
           <div>
             <p className="font-semibold">{t('Your contact details')}</p>
-            <p className="mt-1 text-sm text-muted">{t('Tickets are delivered manually through Telegram, so your Telegram username must be correct.')}</p>
+            <p className="mt-1 text-sm text-muted">{t('We send your ticket on Telegram.')}</p>
           </div>
           <Field label={t('Full name')}><input className="input" value={f.name} onChange={set('name')} autoComplete="name" required /></Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('Telegram username')} hint={t("e.g. @yourname — we'll message you here")}>
-              <input className="input" value={f.telegram} onChange={set('telegram')} placeholder="@username" required />
-            </Field>
-            <Field label={t('Phone (optional)')}><input className="input" value={f.phone} onChange={set('phone')} inputMode="tel" autoComplete="tel" /></Field>
-          </div>
+          <ContactFields username={f.telegram} phone={f.phone} onUsername={(v) => setF({ ...f, telegram: v })} onPhone={(v) => setF({ ...f, phone: v })} alertsTitle="Get your order updates on Telegram" />
           <Field label={t('Email for your receipt and invoice')}><input className="input" type="email" value={f.email} onChange={set('email')} autoComplete="email" /></Field>
           <label className="flex cursor-pointer gap-3 rounded-xl bg-raised p-3.5 text-sm">
             <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[rgb(var(--accent))]" checked={f.terms} onChange={set('terms')} />
@@ -186,7 +183,7 @@ export function OrderPage() {
               <div className="flex items-center gap-3"><span className="pop grid h-12 w-12 place-items-center rounded-full bg-good text-white shadow-[0_10px_30px_-8px_rgb(var(--good)/.7)]"><Check className="h-6 w-6" /></span>
                 <p className="text-lg font-semibold">{t('Payment confirmed')}</p></div>
               <p className="mt-3 leading-relaxed text-muted">{t('Your payment has been confirmed. Our team will contact you through Telegram to deliver your ticket.')}</p>
-              <p className="mt-2 text-sm text-muted">{t("We'll message @{user}. Tickets are sent by a person, not automatically, usually within 24 hours.", { user: o.contact.telegram })}</p>
+              <p className="mt-2 text-sm text-muted">{t("We'll message {user}. Tickets are sent by a person, not automatically, usually within 24 hours.", { user: o.contact.label })}</p>
               {tgUser && <button onClick={() => openExternal(`https://t.me/${tgUser}`)} className="btn-accent mt-4"><MessageCircle className="h-4 w-4" />{t('Contact TicketNest Support')}</button>}
             </div>
           )}
@@ -204,6 +201,7 @@ export function OrderPage() {
               <Link to={link(`/concerts`)} className="btn-ghost mt-4">{t('Browse concerts')}</Link>
             </div>
           )}
+          {['paid', 'preparing', 'awaiting_delivery'].includes(o.status) && <TelegramAlerts title="Get your order updates on Telegram" />}
           <ProtectionPanel o={o} onChange={load} />
           <Timeline o={o} />
         </div>

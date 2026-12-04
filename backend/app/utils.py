@@ -85,6 +85,36 @@ def clean_text(value: str | None, max_len: int = 2000) -> str:
     return value.replace("<", "").replace(">", "").strip()[:max_len]
 
 
+def clean_phone(value: str | None) -> str:
+    v = re.sub(r"[\s\-().]", "", value or "")
+    if v and not re.fullmatch(r"\+?\d{8,15}", v):
+        raise ValueError("Enter a valid phone number")
+    return v
+
+
+NO_CONTACT = "Enter your Telegram username, or your phone number if you have no username"
+
+
+def contact_label(username: str, phone: str) -> str:
+    """How we reach this person: @username, or their phone number when they have no username."""
+    return f"@{username}" if username else phone or "-"
+
+
+def telegram_link(username: str, phone: str) -> str:
+    """Opens a Telegram chat with this person. Numbers without a country code are Cambodian (+855)."""
+    if username:
+        return f"https://t.me/{username}"
+    digits = re.sub(r"\D", "", phone or "")
+    if not digits:
+        return ""
+    if not phone.strip().startswith("+"):
+        if digits.startswith("00"):
+            digits = digits[2:]
+        elif digits.startswith("0") or len(digits) <= 9:
+            digits = "855" + digits.lstrip("0")
+    return f"https://t.me/+{digits}"
+
+
 def clean_tg_username(value: str | None) -> str:
     v = (value or "").strip().lstrip("@")
     if v.lower().startswith(("https://t.me/", "http://t.me/", "t.me/")):

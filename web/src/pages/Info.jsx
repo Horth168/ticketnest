@@ -93,7 +93,7 @@ const DOCS = {
     en: ['Terms of use', [
       ['p', 'By using TicketNest you agree to these terms. TicketNest is operated as a small independent business in Cambodia.'],
       ['h', 'Buyers'],
-      ['ul', ['Prices are set by sellers. The marketplace fee is shown before you pay.', 'You must give a correct Telegram username so we can deliver your ticket.', 'An order is only confirmed after your payment is verified.']],
+      ['ul', ['Prices are set by sellers. The marketplace fee is shown before you pay.', 'You must give a correct Telegram username or phone number so we can deliver your ticket.', 'An order is only confirmed after your payment is verified.']],
       ['h', 'Sellers'],
       ['ul', ['You may only list tickets you own and have the right to transfer, and you must not sell the same ticket elsewhere.',
         'You must upload a genuine ticket proof and purchase receipt. All listings are reviewed before going live, and we may reject or remove listings at any time.',
@@ -131,7 +131,7 @@ const DOCS = {
     en: ['Privacy policy', [
       ['p', 'We collect only what we need to run the marketplace: your name, email, phone and Telegram username, your orders and listings, ticket proofs and receipts you upload, payout details and payout QR you give us, and payment records from the bank.'],
       ['ul', ['Ticket proofs, receipts and payout details are private: only you and TicketNest admins can see them.',
-        'We use your Telegram username to deliver tickets and, if you start our bot, to send order updates.',
+        'We use your Telegram username or phone number to deliver tickets and, if you start our bot, to send order updates.',
         'Emails are sent through our email provider; payments are processed by your bank via KHQR / Bakong.',
         "We don't sell your data. You can ask us to delete your account by messaging support, except records we must keep for accounting."]],
     ]],
@@ -209,7 +209,7 @@ export function Support() {
     <div className="page max-w-xl pt-10">
       <h1 className="rise text-3xl font-bold">{t('Support')}</h1>
       <p className="mt-3 text-muted">{t('The fastest way to reach us is Telegram. Include your order or listing number so we can help quickly.')}</p>
-      {u ? <button onClick={() => openExternal(`https://t.me/${u}`)} className="btn-accent mt-6 py-3"><MessageCircle className="h-4 w-4" />{t('Message @{user}', { user: u })}</button>
+      {u ? <button onClick={() => openExternal(`https://t.me/${u}`)} className="btn-accent mt-6 py-3"><MessageCircle className="h-4 w-4" />{t('Message support')}</button>
         : <p className="mt-6 text-sm text-muted">{t('Use the chat button for help.')}</p>}
       <Reveal className="mt-10 space-y-2 text-sm">
         <Link className="block text-accent hover:underline" to={link('/policies/refunds')}>{t('Refund policy')}</Link>

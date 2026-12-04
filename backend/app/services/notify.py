@@ -12,7 +12,7 @@ from app.config import settings
 from app.models import Order, TicketListing, User, WithdrawalRequest
 from app.services import telegram as tg
 from app.services.settings_store import get_setting
-from app.utils import fmt_local, fmt_usd2, utcnow
+from app.utils import contact_label, fmt_local, fmt_usd2, telegram_link, utcnow
 
 e = tg.e
 
@@ -114,7 +114,7 @@ def payment_verified(db: Session, order: Order, source: str) -> None:
     pay = order.payments[-1] if order.payments else None
     tg.queue_admin(db, f"✅ <b>{_site(db)} — NEW ORDER</b>\n{_order_block(db, order)}\nPayment Status: <b>VERIFIED</b> "
                        f"({e(source)})\nPayment Ref: {e(pay.reference if pay else '')}\n"
-                       f"Customer: {e(order.contact_name)}\nTelegram: {e('@' + order.contact_telegram if order.contact_telegram else '-')}\n"
+                       f"Customer: {e(order.contact_name)}\nTelegram: {e(contact_label(order.contact_telegram, order.contact_phone))}\n"
                        f"Order Time: {fmt_local(order.created_at)}\n\nNext: contact the buyer on Telegram and send the ticket."
                    + _admin_link(f"/orders/{order.id}"), kind="payment_verified", buttons=order_buttons(order.id)
                    + [[{"text": "📦 Mark delivered", "callback_data": f"ord:deliver:{order.id}"}]])
@@ -293,7 +293,7 @@ def order_issue(db: Session, order: Order) -> None:
                        f"{e(it.concert_title)} · {e(it.category_name)} × {it.quantity}\n"
                        f"Reason: <b>{e(REPORT_REASONS.get(order.issue_reason, order.issue_reason))}</b>\n"
                        f"“{e(order.issue_details[:600])}”\nBuyer: {e(order.contact_name)} · "
-                       f"{e('@' + order.contact_telegram if order.contact_telegram else '-')}\n\n"
+                       f"{e(contact_label(order.contact_telegram, order.contact_phone))}\n\n"
                        f"Seller: {e(seller)} · listing #{it.listing_id}\n"
                        f"Delivered: {fmt_local(order.delivered_at) if order.delivered_at else 'not yet'}"
                        f"{' · buyer confirmed receipt ' + fmt_local(order.buyer_confirmed_at) if order.buyer_confirmed_at else ''}\n"
@@ -304,8 +304,8 @@ def order_issue(db: Session, order: Order) -> None:
                        "⚠️ The seller's payout is frozen. Contact the buyer, check with the seller, then "
                        "dismiss the report or refund the buyer in the admin dashboard."
                    + _admin_link(f"/orders/{order.id}"), kind="order_issue",
-                   buttons=([[{"text": "💬 Message buyer", "url": f"https://t.me/{order.contact_telegram}"}]]
-                            if order.contact_telegram else []) + order_buttons(order.id))
+                   buttons=([[{"text": "💬 Message buyer", "url": telegram_link(order.contact_telegram, order.contact_phone)}]]
+                            if telegram_link(order.contact_telegram, order.contact_phone) else []) + order_buttons(order.id))
 
 
 def buyer_confirmed(db: Session, order: Order) -> None:

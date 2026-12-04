@@ -145,7 +145,7 @@ function ListingDetail() {
             {!l.orders?.length ? <p className="p-4 text-sm text-muted">Nobody has bought from this listing yet.</p> : l.orders.map((o) => (
               <Link key={o.id} to={`/admin/orders/${o.id}`} className="flex items-center gap-3 border-b border-line px-4 py-3 text-sm last:border-b-0 hover:bg-raised">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{o.contact.name} <span className="font-normal text-muted">@{o.contact.telegram}</span></p>
+                  <p className="truncate font-semibold">{o.contact.name} <span className="font-normal text-muted">{o.contact.label}</span></p>
                   <p className="text-[12px] text-muted">{o.order_number} · {o.item.quantity} ticket{o.item.quantity === 1 ? '' : 's'} · {dateTime(o.created_at)}</p>
                 </div>
                 <OrderBadge status={o.status} />
@@ -170,7 +170,7 @@ function ListingDetail() {
             <div className="card p-5 text-sm">
               <p className="mb-2 font-semibold">Seller</p>
               <Row k="Name" v={l.seller.name} /><Row k="Email" v={l.seller.email || '—'} />
-              <Row k="Telegram" v={<a className="text-accent" href={`https://t.me/${l.contact_telegram}`} target="_blank" rel="noreferrer">@{l.contact_telegram}</a>} />
+              <Row k="Telegram" v={l.contact_link ? <a className="text-accent" href={l.contact_link} target="_blank" rel="noreferrer">{l.contact_label}</a> : '—'} />
               <Row k="Phone" v={l.contact_phone || '—'} />
               <p className="mb-1 mt-4 font-semibold">Payout</p>
               <Row k={l.payout_method} v={`${l.payout_account_name} · ${l.payout_account_number}`} />

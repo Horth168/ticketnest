@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
-from app.utils import clean_text, clean_tg_username, to_cents
+from app.utils import clean_phone, clean_text, clean_tg_username, to_cents
 
 
 def _password(v: str) -> str:
@@ -15,13 +15,6 @@ def _password(v: str) -> str:
         raise ValueError("Password must be at least 8 characters")
     if not re.search(r"[A-Za-z]", v) or not re.search(r"\d", v):
         raise ValueError("Password must contain letters and numbers")
-    return v
-
-
-def _phone(v: str | None) -> str:
-    v = re.sub(r"[\s\-().]", "", v or "")
-    if v and not re.fullmatch(r"\+?\d{8,15}", v):
-        raise ValueError("Enter a valid phone number")
     return v
 
 
@@ -49,7 +42,7 @@ class RegisterIn(Clean):
     phone: str = ""
     remember: bool = True
     _p = field_validator("password")(classmethod(lambda cls, v: _password(v)))
-    _ph = field_validator("phone")(classmethod(lambda cls, v: _phone(v)))
+    _ph = field_validator("phone")(classmethod(lambda cls, v: clean_phone(v)))
     _n = field_validator("full_name")(classmethod(lambda cls, v: clean_text(v, 120)))
 
 
@@ -104,7 +97,7 @@ class ProfileIn(Clean):
     payout_method: str | None = Field(None, max_length=40)
     payout_account_name: str | None = Field(None, max_length=120)
     payout_account_number: str | None = Field(None, max_length=64)
-    _ph = field_validator("phone")(classmethod(lambda cls, v: _phone(v) if v is not None else v))
+    _ph = field_validator("phone")(classmethod(lambda cls, v: clean_phone(v) if v is not None else v))
     _tg = field_validator("telegram_username")(classmethod(lambda cls, v: clean_tg_username(v) if v is not None else v))
     _n = field_validator("full_name")(classmethod(lambda cls, v: clean_text(v, 120) if v else v))
 
@@ -131,11 +124,11 @@ class CheckoutIn(Clean):
     contact_name: str = Field(min_length=2, max_length=120)
     contact_email: EmailStr | None = None
     contact_phone: str = ""
-    contact_telegram: str = Field(min_length=1, max_length=64)
+    contact_telegram: str = Field("", max_length=64)
     idempotency_key: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     channel: Literal["web", "miniapp"] = "web"
     accept_terms: bool
-    _ph = field_validator("contact_phone")(classmethod(lambda cls, v: _phone(v)))
+    _ph = field_validator("contact_phone")(classmethod(lambda cls, v: clean_phone(v)))
     _tg = field_validator("contact_telegram")(classmethod(lambda cls, v: clean_tg_username(v)))
     _n = field_validator("contact_name")(classmethod(lambda cls, v: clean_text(v, 120)))
 

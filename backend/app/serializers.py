@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.models import (PUBLIC_LISTING, Artist, Concert, Order, Payment, TicketListing, User, WithdrawalRequest)
 from app.services import orders as order_svc
 from app.services.pricing import buyer_unit_price, seller_net
-from app.utils import iso
+from app.utils import contact_label, iso, telegram_link
 
 
 def user_out(u: User) -> dict:
@@ -66,6 +66,8 @@ def listing_owner(db: Session, l: TicketListing) -> dict:
               "quantity_reserved": l.quantity_reserved, "rejection_reason": l.rejection_reason,
               "net_per_ticket_cents": seller_net(db, l.price_cents),
               "contact_name": l.contact_name, "contact_phone": l.contact_phone, "contact_telegram": l.contact_telegram,
+              "contact_label": contact_label(l.contact_telegram, l.contact_phone),
+              "contact_link": telegram_link(l.contact_telegram, l.contact_phone),
               "payout_method": l.payout_method, "payout_account_name": l.payout_account_name,
               "payout_account_number": l.payout_account_number,
               "files": [{"id": f.id, "kind": f.kind, "name": f.original_name, "type": f.content_type, "size": f.size_bytes}
@@ -113,7 +115,8 @@ def order_out(order: Order, *, admin: bool = False, with_qr: bool = False) -> di
         "cancel_reason": order.cancel_reason, "expires_at": iso(order.expires_at),
         "seconds_left": order_svc.reservation_seconds_left(order),
         "contact": {"name": order.contact_name, "email": order.contact_email, "phone": order.contact_phone,
-                    "telegram": order.contact_telegram},
+                    "telegram": order.contact_telegram, "label": contact_label(order.contact_telegram, order.contact_phone),
+                    "link": telegram_link(order.contact_telegram, order.contact_phone)},
         "item": {"listing_id": it.listing_id, "concert_title": it.concert_title, "artist_name": it.artist_name,
                  "category_name": it.category_name, "concert_starts_at": iso(it.concert_starts_at), "venue": it.venue,
                  "seat_info": it.seat_info, "quantity": it.quantity, "unit_price_cents": it.unit_price_cents,
@@ -151,6 +154,8 @@ def order_out(order: Order, *, admin: bool = False, with_qr: bool = False) -> di
                  seller_id=it.seller_id, listing_id=it.listing_id,
                  seller=({"id": it.listing.seller.id, "name": it.listing.seller.full_name,
                           "email": it.listing.seller.email, "telegram": it.listing.contact_telegram,
+                          "label": contact_label(it.listing.contact_telegram, it.listing.contact_phone),
+                          "link": telegram_link(it.listing.contact_telegram, it.listing.contact_phone),
                           "listing_id": it.listing_id, "seat_info": it.listing.seat_info}
                          if it.listing and it.listing.seller else None),
                  issue_evidence_count=len(order.issue_evidence or []),

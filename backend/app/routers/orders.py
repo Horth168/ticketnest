@@ -19,7 +19,7 @@ from app.security import get_current_user
 from app.serializers import order_out
 from app.services import email as mail, invoice_pdf, orders as svc, payway, storage, support
 from app.services.settings_store import get_setting
-from app.utils import clean_text, iso, utcnow
+from app.utils import NO_CONTACT, clean_text, iso, utcnow
 
 from app.services.human import require_human
 
@@ -37,6 +37,8 @@ def _mine(db: Session, user: User, number: str) -> Order:
 @limiter.limit("20/hour")
 def checkout(request: Request, body: CheckoutIn, user: User = Depends(get_current_user), db: Session = Depends(get_db),
              _h: None = Depends(require_human)):
+    if not body.contact_telegram and not body.contact_phone:
+        raise HTTPException(422, NO_CONTACT)
     contact = {"name": body.contact_name, "email": body.contact_email or user.email or "",
                "phone": body.contact_phone or user.phone, "telegram": body.contact_telegram}
     order = svc.create_order(db, user, listing_id=body.listing_id, quantity=body.quantity, contact=contact,
@@ -60,7 +62,7 @@ def my_orders(user: User = Depends(get_current_user), db: Session = Depends(get_
 def order_detail(number: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     order = _mine(db, user, number)
     out = _with_protection(db, order)
-    out["delivery_contact"] = support.contact(db)
+    out["delivery_contact"] = support.page(db)
     return out
 
 

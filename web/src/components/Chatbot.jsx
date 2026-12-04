@@ -27,7 +27,7 @@ const TOPICS = [
 
 const ANSWERS = {
   hello: 'Hi! I can help you buy or sell K-pop concert tickets. Ask me anything, or type an artist name to find concerts.',
-  buy: 'To buy: open a concert, pick a ticket and quantity, tap Buy, enter your Telegram username, then pay the KHQR code with your banking app. Your tickets are held for you while you pay.',
+  buy: 'To buy: open a concert, pick a ticket and quantity, tap Buy, enter your Telegram username or phone number, then pay the KHQR code with your banking app. Your tickets are held for you while you pay.',
   pay: 'We accept KHQR: scan it with ABA, ACLEDA, Wing or any Bakong banking app and pay the exact amount. Your order turns Paid automatically once the bank confirms. On a phone, use "Save QR image" and scan it from your gallery.',
   delivery: 'After your payment is verified, our team contacts you on Telegram and sends your ticket — usually within 24 hours. Your order page shows when it has been delivered.',
   sell: 'To sell: tap Sell tickets, choose the concert and category, set your price, and upload your ticket proof and purchase receipt. Our team reviews it before it goes on sale.',

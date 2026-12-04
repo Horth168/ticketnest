@@ -101,7 +101,7 @@ def public_settings(db: Session) -> dict:
     tg = get_setting(db, "telegram")
     commission, markup = fees(db)
     pay = get_setting(db, "payments")
-    data["telegram"] = {"support_username": support.contact(db), "delivery_username": support.contact(db),
+    data["telegram"] = {"support_username": support.page(db), "delivery_username": support.contact(db),
                         "mini_app_url": tg["mini_app_url"], "login_bot_username": social.telegram_bot_username(),
                         # the bot's numeric id is public (it is the bot's user id), used by the sign-in popup
                         "login_bot_id": (settings.TELEGRAM_BOT_TOKEN.split(":", 1)[0]

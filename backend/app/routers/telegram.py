@@ -25,7 +25,7 @@ from app.models import (Concert, ListingStatus, Order, OrderStatus, Payment, Tel
 from app.services import listings as lst, orders as svc, payway, wallet
 from app.services import notify, still_have, support, telegram as tg, tg_alerts
 from app.services.settings_store import get_setting
-from app.utils import fmt_local, fmt_usd2, utcnow
+from app.utils import contact_label, fmt_local, fmt_usd2, telegram_link, utcnow
 
 log = logging.getLogger("ticketnest.bot")
 router = APIRouter(prefix="/api/telegram", tags=["Telegram"], include_in_schema=False)
@@ -226,7 +226,7 @@ def _pending(db: Session, cid) -> None:
     for o in db.query(Order).filter(Order.status.in_([OrderStatus.paid, OrderStatus.preparing,
                                                       OrderStatus.awaiting_delivery])).limit(10).all():
         _reply(cid, f"📦 <b>To deliver: {e(o.order_number)}</b>\n{e(o.items[0].concert_title)} × {o.items[0].quantity}\n"
-                    f"Buyer: {e(o.contact_name)} · @{e(o.contact_telegram)}",
+                    f"Buyer: {e(o.contact_name)} · {e(contact_label(o.contact_telegram, o.contact_phone))}",
                notify.order_buttons(o.id) + [[{"text": "📦 Mark delivered", "callback_data": f"ord:deliver:{o.id}"}]])
 
 
@@ -303,11 +303,12 @@ def _button(db: Session, cq: dict) -> None:
                 s = l.seller
                 answer("Seller details below")
                 _reply(chat_id, f"👤 <b>Seller of #{l.id}</b>\n{e(s.full_name if s else 'TicketNest')}\n"
-                                f"Email: {e(s.email if s else '-')}\nTelegram: @{e(l.contact_telegram)}\n"
+                                f"Email: {e(s.email if s else '-')}\nTelegram: {e(contact_label(l.contact_telegram, l.contact_phone))}\n"
                                 f"Phone: {e(l.contact_phone or '-')}\nPayout: {e(l.payout_method)} · "
                                 f"{e(l.payout_account_name)} · <code>{e(l.payout_account_number)}</code>",
                        [[{"text": "📎 Ticket proof & receipt", "callback_data": f"lst:files:{l.id}"}],
-                        [{"text": "💬 Message seller", "url": f"https://t.me/{l.contact_telegram}"}]] if l.contact_telegram else
+                        [{"text": "💬 Message seller", "url": telegram_link(l.contact_telegram, l.contact_phone)}]]
+                       if telegram_link(l.contact_telegram, l.contact_phone) else
                        [[{"text": "📎 Ticket proof & receipt", "callback_data": f"lst:files:{l.id}"}]])
                 _send_payout_qr(chat_id, l.payout_qr_key or (s.payout_qr_key if s else ""),
                                 f"💳 Payout QR of {e(s.full_name if s else '')} · listing #{l.id}")
@@ -348,9 +349,10 @@ def _button(db: Session, cq: dict) -> None:
                                 f"Invoice: {e(o.invoice.invoice_number if o.invoice else '-')}\nCreated {fmt_local(o.created_at)}")
             elif action == "cust":
                 answer("Customer details below")
-                _reply(chat_id, f"👤 <b>{e(o.contact_name)}</b>\nTelegram: @{e(o.contact_telegram)}\n"
+                _reply(chat_id, f"👤 <b>{e(o.contact_name)}</b>\nTelegram: {e(contact_label(o.contact_telegram, o.contact_phone))}\n"
                                 f"Email: {e(o.contact_email or '-')}\nPhone: {e(o.contact_phone or '-')}",
-                       [[{"text": "💬 Message buyer", "url": f"https://t.me/{o.contact_telegram}"}]] if o.contact_telegram else None)
+                       [[{"text": "💬 Message buyer", "url": telegram_link(o.contact_telegram, o.contact_phone)}]]
+                       if telegram_link(o.contact_telegram, o.contact_phone) else None)
             elif action == "pay":
                 p = o.payments[-1] if o.payments else None
                 answer("Payment details below")
@@ -361,7 +363,7 @@ def _button(db: Session, cq: dict) -> None:
                                 f"({e(p.verification_source if p else '')})")
             elif action == "deliver":
                 answer("Confirm below")
-                _reply(chat_id, f"Did you send the ticket for <b>{e(o.order_number)}</b> to @{e(o.contact_telegram)}?",
+                _reply(chat_id, f"Did you send the ticket for <b>{e(o.order_number)}</b> to {e(contact_label(o.contact_telegram, o.contact_phone))}?",
                        [[{"text": "✅ Yes, mark delivered", "callback_data": f"ord:deliverok:{o.id}"}]])
             elif action == "deliverok":
                 svc.deliver(db, o, actor, method="telegram", reference=f"Marked delivered on Telegram by {who}",

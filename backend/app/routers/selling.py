@@ -15,7 +15,7 @@ from app.security import get_current_user
 from app.serializers import listing_owner
 from app.services import audit, notify, seller_tickets, still_have, storage, wallet
 from app.services.pricing import quote_for
-from app.utils import as_aware, clean_text, clean_tg_username, to_cents, utcnow
+from app.utils import NO_CONTACT, as_aware, clean_phone, clean_text, clean_tg_username, to_cents, utcnow
 
 from app.services.human import require_human
 
@@ -54,7 +54,7 @@ async def create_listing(request: Request,
                          concert_id: int = Form(...), category_id: int | None = Form(None), new_category: str = Form(""),
                          original_price: str = Form(...), price: str = Form(...), quantity: int = Form(...),
                          seat_info: str = Form(""), ticket_type: str = Form("e_ticket"), notes: str = Form(""),
-                         contact_name: str = Form(...), contact_phone: str = Form(""), contact_telegram: str = Form(...),
+                         contact_name: str = Form(...), contact_phone: str = Form(""), contact_telegram: str = Form(""),
                          payout_method: str = Form(...), payout_account_name: str = Form(...),
                          payout_account_number: str = Form(...), confirm_owner: bool = Form(...),
                          show_at: str = Form(""), different_ticket: bool = Form(False),
@@ -95,11 +95,11 @@ async def create_listing(request: Request,
     if ticket_type not in {t.value for t in TicketType}:
         raise HTTPException(422, "Choose a ticket type")
     try:
-        tg_name = clean_tg_username(contact_telegram)
+        tg_name, phone = clean_tg_username(contact_telegram), clean_phone(contact_phone)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
-    if not tg_name:
-        raise HTTPException(422, "Your Telegram username is needed so we can reach you")
+    if not tg_name and not phone:
+        raise HTTPException(422, NO_CONTACT)
     if not files or len(files) > MAX_FILES:
         raise HTTPException(422, f"Upload 1 to {MAX_FILES} ticket proof files (photos or PDF)")
     if not receipts or len(receipts) > MAX_FILES:
@@ -125,13 +125,15 @@ async def create_listing(request: Request,
         original_price_cents=_price(original_price, "original price"), price_cents=_price(price, "listing price"),
         quantity=quantity, show_at=show_day, seat_info=clean_text(seat_info, 200), ticket_type=TicketType(ticket_type),
         notes=clean_text(notes, 2000), status=ListingStatus.pending, contact_name=clean_text(contact_name, 120),
-        contact_phone=clean_text(contact_phone, 32), contact_telegram=tg_name,
+        contact_phone=phone, contact_telegram=tg_name,
         payout_method=clean_text(payout_method, 40), payout_account_name=clean_text(payout_account_name, 120),
         payout_account_number=clean_text(payout_account_number, 64), payout_qr_key=qr_key or user.payout_qr_key)
     listing.files = [TicketImage(kind=r, storage_key=k, content_type=t, original_name=n, size_bytes=z) for r, k, t, n, z in stored]
     db.add(listing)
     if not user.telegram_username:
         user.telegram_username = tg_name
+    if phone and not user.phone:
+        user.phone = phone
     # remember payout details on the profile for next time
     user.payout_method = listing.payout_method
     user.payout_account_name = listing.payout_account_name

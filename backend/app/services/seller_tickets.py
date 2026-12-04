@@ -129,7 +129,7 @@ def sale_out(db: Session, order: Order) -> dict:
     return {"order_number": order.order_number, "status": order.status.value, "concert_title": it.concert_title,
             "category": it.category_name, "seat_info": it.seat_info, "quantity": it.quantity, "show": it.show_text,
             "listing_id": it.listing_id, "earnings_cents": net_cents(order), "e_ticket": is_e_ticket(order),
-            "can_upload": order.status in TO_DELIVER, "chat_url": chat_url(db), "support": support_name(db),
+            "can_upload": order.status in TO_DELIVER, "chat_url": f"https://t.me/{support.page(db)}" if support.page(db) else "", "support": support_name(db),
             "files": files_out(order)}
 
 

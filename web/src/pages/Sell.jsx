@@ -1,3 +1,4 @@
+import ContactFields, { canReach } from '../components/ContactFields'
 import HumanCheck, { useHuman } from '../components/HumanCheck'
 import { MyConcertRequests, RequestConcertCard, RequestConcertModal } from '../components/ConcertRequest'
 import { AlertTriangle, Check, ChevronLeft, FileText, ImagePlus, Info, Plus, QrCode, Receipt, Search, ShieldCheck, Trash2 } from 'lucide-react'
@@ -84,7 +85,7 @@ export default function Sell() {
     !!concert, !!f.category_id || f.new_category.trim().length >= 1,
     Number(f.original_price) >= 1 && Number(f.price) >= 1 && f.quantity >= 1 && f.quantity <= 20 && !overCap && (concertDays(concert).length < 2 || !!f.show_at),
     f.files.length >= 1 && f.receipts.length >= 1,
-    f.contact_name.trim().length >= 2 && f.contact_telegram.replace('@', '').trim().length >= 4 && f.payout_account_name.trim().length >= 2 && f.payout_account_number.trim().length >= 4,
+    f.contact_name.trim().length >= 2 && canReach(f.contact_telegram, f.contact_phone) && f.payout_account_name.trim().length >= 2 && f.payout_account_number.trim().length >= 4,
     f.confirm_owner,
   ]
   const [dup, setDup] = useState(null)   // { id, message } when this looks like a ticket already listed
@@ -242,11 +243,8 @@ export default function Sell() {
           <div className="space-y-6">
             <div className="card space-y-4 p-5">
               <p className="font-semibold">{t('Your contact')}</p>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={t('Your name')}><input className="input" value={f.contact_name} onChange={(e) => set('contact_name', e.target.value)} /></Field>
-                <Field label={t('Telegram username')} hint={t('So our team can reach you')}><input className="input" value={f.contact_telegram} onChange={(e) => set('contact_telegram', e.target.value)} placeholder="@username" /></Field>
-                <Field label={t('Phone (optional)')}><input className="input" inputMode="tel" value={f.contact_phone} onChange={(e) => set('contact_phone', e.target.value)} /></Field>
-              </div>
+              <Field label={t('Your name')}><input className="input" value={f.contact_name} onChange={(e) => set('contact_name', e.target.value)} /></Field>
+              <ContactFields username={f.contact_telegram} phone={f.contact_phone} onUsername={(v) => set('contact_telegram', v)} onPhone={(v) => set('contact_phone', v)} />
             </div>
             <div className="card space-y-4 p-5">
               <p className="font-semibold">{t('Payout details')}</p>

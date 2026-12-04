@@ -25,9 +25,15 @@ _recent: dict[int, list[float]] = {}
 
 
 def contact(db: Session) -> str:
-    """Telegram username behind every Support button: the bot, or the saved username if there is no bot."""
+    """Where people write to us privately: the bot, or the saved username if there is no bot."""
     bot = social.telegram_bot_username() if tg.admin_targets() else ""
     return bot or get_setting(db, "telegram")["delivery_username"]
+
+
+def page(db: Session) -> str:
+    """Where the website's Support buttons go: the support group, whose pinned message explains how to
+    write to the bot. Emails and bot messages link straight to the bot (contact)."""
+    return get_setting(db, "telegram")["support_username"] or contact(db)
 
 
 def _who(db: Session, frm: dict) -> str:

@@ -73,8 +73,8 @@ function OrderList() {
                 <tr key={o.id} className="transition hover:bg-raised">
                   <td className="px-4 py-3"><Link className="font-semibold hover:text-accent" to={`/admin/orders/${o.id}`}>{o.order_number}</Link><p className="text-[12px] text-muted">{dateTime(o.created_at)} · {o.channel}</p></td>
                   <td className="py-3">{o.item.concert_title}<p className="text-[12px] text-muted">{o.item.category_name} × {o.item.quantity}</p></td>
-                  <td className="py-3">{o.seller?.name || 'TicketNest stock'}<p className="text-[12px] text-muted">{o.seller?.telegram ? `@${o.seller.telegram} · ` : ''}#{o.listing_id}</p></td>
-                  <td className="py-3">{o.contact.name}<p className="text-[12px] text-muted">@{o.contact.telegram}{o.issue?.status === 'open' && <span className="ml-1 font-semibold text-warn">· reported</span>}</p></td>
+                  <td className="py-3">{o.seller?.name || 'TicketNest stock'}<p className="text-[12px] text-muted">{o.seller?.link ? `${o.seller.label} · ` : ''}#{o.listing_id}</p></td>
+                  <td className="py-3">{o.contact.name}<p className="text-[12px] text-muted">{o.contact.label}{o.issue?.status === 'open' && <span className="ml-1 font-semibold text-warn">· reported</span>}</p></td>
                   <td className="py-3"><OrderBadge status={o.status} /></td>
                   <td className="px-4 py-3 text-right font-semibold tabular-nums">{usd2(o.total_cents)}</td>
                 </tr>
@@ -118,7 +118,7 @@ function OrderDetail() {
             <div className="card border-accent/30 p-5">
               <p className="font-semibold">Deliver the ticket</p>
               <ol className="mt-2 space-y-1 text-sm text-muted">
-                <li>1. Message the buyer on Telegram: <a className="font-semibold text-accent" href={`https://t.me/${o.contact.telegram}`} target="_blank" rel="noreferrer">@{o.contact.telegram}</a></li>
+                <li>1. Message the buyer on Telegram: <a className="font-semibold text-accent" href={o.contact.link || undefined} target="_blank" rel="noreferrer">{o.contact.label}</a></li>
                 <li>2. Get the ticket from the seller (listing #{o.listing_id}) and send it to the buyer.</li>
                 <li>3. Record the delivery here. The seller is paid after the concert.</li>
               </ol>
@@ -133,7 +133,7 @@ function OrderDetail() {
                 </div>
               )}
               <div className="mt-4 flex flex-wrap gap-2">
-                <a className="btn-ghost" href={`https://t.me/${o.contact.telegram}`} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />Message buyer</a>
+                <a className="btn-ghost" href={o.contact.link || undefined} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />Message buyer</a>
                 {o.status === 'paid' && <button className="btn-ghost" onClick={() => post('status', { status: 'preparing' })}>Mark preparing</button>}
                 {o.status !== 'awaiting_delivery' && <button className="btn-ghost" onClick={() => post('status', { status: 'awaiting_delivery' })}>Mark awaiting delivery</button>}
                 <button className="btn-accent" onClick={() => setModal('deliver')}><Send className="h-4 w-4" />Mark delivered</button>
@@ -192,7 +192,7 @@ function OrderDetail() {
         <div className="space-y-4">
           <div className="card p-5 text-sm">
             <p className="mb-2 font-semibold">Buyer</p>
-            <Row k="Name" v={o.contact.name} /><Row k="Telegram" v={`@${o.contact.telegram}`} />
+            <Row k="Name" v={o.contact.name} /><Row k="Telegram" v={o.contact.label} />
             <Row k="Email" v={o.contact.email || '—'} /><Row k="Phone" v={o.contact.phone || '—'} />
             <Row k="Account" v={o.buyer.email || (o.buyer.telegram_username ? `@${o.buyer.telegram_username}` : `#${o.buyer.id}`)} />
             {o.buyer_history && (
@@ -206,7 +206,7 @@ function OrderDetail() {
             <p className="mb-2 flex items-center gap-2 font-semibold"><Store className="h-4 w-4 text-accent" />Seller</p>
             {o.seller ? <>
               <Row k="Name" v={o.seller.name} />
-              <Row k="Telegram" v={o.seller.telegram ? <a className="text-accent" href={`https://t.me/${o.seller.telegram}`} target="_blank" rel="noreferrer">@{o.seller.telegram}</a> : '—'} />
+              <Row k="Telegram" v={o.seller.link ? <a className="text-accent" href={o.seller.link} target="_blank" rel="noreferrer">{o.seller.label}</a> : '—'} />
               <Row k="Email" v={o.seller.email || '—'} />
               <Row k="Listing" v={<Link className="text-accent" to={`/admin/listings/${o.seller.listing_id}`}>#{o.seller.listing_id}</Link>} />
               {o.seller.seat_info && <Row k="Seat" v={o.seller.seat_info} />}

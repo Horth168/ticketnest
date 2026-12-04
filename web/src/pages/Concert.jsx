@@ -239,7 +239,7 @@ function DeliveryInfo({ c }) {
     <div className="card p-5">
       <p className="flex items-center gap-2 font-semibold"><MessageCircle className="h-5 w-5 text-accent" />{t('Ticket delivery')}</p>
       <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted">
-        {c.delivery_info || t('After your payment is verified, our team contacts you on Telegram and sends your ticket manually. Make sure your Telegram username is correct at checkout.')}
+        {c.delivery_info || t('After your payment is verified, our team contacts you on Telegram and sends your ticket manually. Make sure your Telegram username or phone number is correct at checkout.')}
       </p>
       {tg && <a href={`https://t.me/${tg}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-accent hover:underline">@{tg}</a>}
     </div>

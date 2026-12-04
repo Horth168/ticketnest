@@ -59,3 +59,8 @@ def test_flood_is_limited(client):
     for _ in range(support.MAX_MESSAGES):
         send(7007, "spam")
     assert send(7007, "spam") == []
+
+
+def test_website_support_buttons_open_the_group(client, setup):
+    client.put("/api/admin/settings/telegram", json={"support_username": "ticketnestsupport"}, headers=setup["admin"])
+    assert client.get("/api/settings/public").json()["telegram"]["support_username"] == "ticketnestsupport"

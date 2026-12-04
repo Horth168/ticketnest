@@ -6,7 +6,7 @@ import { useT } from '../i18n'
 import { api } from '../lib/api'
 import { openExternal } from '../lib/telegram'
 
-export default function TelegramAlerts() {
+export default function TelegramAlerts({ title = 'Know the moment your ticket sells' }) {
   const { t } = useT()
   const [d, setD] = useState(null)
   const wasOff = useRef(false)
@@ -26,10 +26,10 @@ export default function TelegramAlerts() {
     <section className="card rise flex flex-col gap-4 border-accent/40 p-5 sm:flex-row sm:items-center">
       <div className="flex flex-1 items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent"><BellRing className="h-5 w-5" /></span>
-        <div><p className="font-semibold">{t('Know the moment your ticket sells')}</p>
+        <div><p className="font-semibold">{t(title)}</p>
           <p className="mt-0.5 text-[13px] text-muted">{t('Tap the button, then press Start in Telegram.')}</p></div>
       </div>
-      <button className="btn-accent shrink-0" onClick={() => openExternal(d.url)}>{t('Turn on Telegram alerts')}</button>
+      <button type="button" className="btn-accent shrink-0" onClick={() => openExternal(d.url)}>{t('Turn on Telegram alerts')}</button>
     </section>
   )
 }
