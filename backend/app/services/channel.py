@@ -153,31 +153,17 @@ def post_concert(db: Session, concert: Concert, *, force: bool = False) -> bool:
 
 def welcome(db: Session) -> tuple[str, list[list[dict]] | None, str | None]:
     """A general post with a picture and Buy / Sell buttons, to pin at the top of the channel."""
-    text = ("🎫 <b>TicketNest៖ ទិញ និងលក់សំបុត្រប្រគុំតន្ត្រី K-pop</b>
-"
-            "📍 មានមូលដ្ឋាននៅកម្ពុជា
-
-"
-            "<blockquote>✅ ក្រុមការងារយើងពិនិត្យសំបុត្រគ្រប់សន្លឹក
-"
-            "💳 បង់ប្រាក់តាម KHQR
-"
-            "📲 ផ្ញើសំបុត្រជូនអ្នកតាម Telegram
-"
-            "🛡 អ្នកលក់ទទួលបានប្រាក់ក្រោយការប្រគុំតន្ត្រីចប់ប៉ុណ្ណោះ</blockquote>
-"
-            "🎫 <b>TicketNest: buy and sell K-pop concert tickets</b>
-"
-            "📍 Based in Cambodia
-
-"
-            "<blockquote>✅ Every ticket is checked by our team
-"
-            "💳 Pay with KHQR
-"
-            "📲 Your ticket is sent on Telegram
-"
-            "🛡 Sellers are paid only after the concert</blockquote>
-"
+    text = ("🎫 <b>TicketNest៖ ទិញ និងលក់សំបុត្រប្រគុំតន្ត្រី K-pop</b>\n"
+            "📍 មានមូលដ្ឋាននៅកម្ពុជា\n\n"
+            "<blockquote>✅ ក្រុមការងារយើងពិនិត្យសំបុត្រគ្រប់សន្លឹក\n"
+            "💳 បង់ប្រាក់តាម KHQR\n"
+            "📲 ផ្ញើសំបុត្រជូនអ្នកតាម Telegram\n"
+            "🛡 អ្នកលក់ទទួលបានប្រាក់ក្រោយការប្រគុំតន្ត្រីចប់ប៉ុណ្ណោះ</blockquote>\n"
+            "🎫 <b>TicketNest: buy and sell K-pop concert tickets</b>\n"
+            "📍 Based in Cambodia\n\n"
+            "<blockquote>✅ Every ticket is checked by our team\n"
+            "💳 Pay with KHQR\n"
+            "📲 Your ticket is sent on Telegram\n"
+            "🛡 Sellers are paid only after the concert</blockquote>\n"
             "🔔 សំបុត្រថ្មីបង្ហោះនៅទីនេះមុនគេ។ New tickets are posted here first. Turn on notifications!")
     return text, buttons(db), banner(db)
