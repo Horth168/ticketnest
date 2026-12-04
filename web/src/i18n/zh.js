@@ -730,4 +730,8 @@ export default {
   'Use the number of your Telegram account': '请使用 Telegram 账号绑定的号码',
   'We send your ticket on Telegram.': '我们通过 Telegram 发送门票。',
   'Get your order updates on Telegram': '在 Telegram 上接收订单动态',
+  'See new tickets first': '抢先看到新门票',
+  'New concerts, tickets and price drops are posted in our Telegram channel.': '新演唱会、新门票和降价信息都会发布在我们的 Telegram 频道。',
+  'Join the channel': '加入频道',
+  'Telegram channel': 'Telegram 频道',
 }

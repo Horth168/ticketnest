@@ -730,4 +730,8 @@ export default {
   'Use the number of your Telegram account': 'ប្រើលេខដែលអ្នកប្រើក្នុង Telegram',
   'We send your ticket on Telegram.': 'យើងផ្ញើសំបុត្រជូនអ្នកតាម Telegram។',
   'Get your order updates on Telegram': 'ទទួលដំណឹងអំពីការបញ្ជាទិញតាម Telegram',
+  'See new tickets first': 'ឃើញសំបុត្រថ្មីមុនគេ',
+  'New concerts, tickets and price drops are posted in our Telegram channel.': 'ការប្រគុំតន្ត្រីថ្មី សំបុត្រថ្មី និងការបញ្ចុះតម្លៃ ត្រូវបានបង្ហោះក្នុង Telegram Channel របស់យើង។',
+  'Join the channel': 'ចូលរួម Channel',
+  'Telegram channel': 'Telegram Channel',
 }

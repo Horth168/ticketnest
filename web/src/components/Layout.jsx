@@ -199,6 +199,7 @@ function Footer() {
   const { settings, siteName } = useApp()
   const { t } = useT()
   const support = settings?.telegram?.support_username
+  const channel = settings?.telegram?.channel_url
   const links = [['/concerts', t('Concerts')], ['/sell', t('Sell')], ['/how-it-works', t('How it works')],
     ['/guarantee', t('Guarantee')], ['/policies/refunds', t('Refunds')], ['/policies/terms', t('Terms')], ['/policies/privacy', t('Privacy')]]
   return (
@@ -207,6 +208,7 @@ function Footer() {
         <Logo />
         <nav className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted">
           {links.map(([to, l]) => <Link key={to} to={to} className="transition hover:text-ink">{l}</Link>)}
+          {channel && <a href={channel} target="_blank" rel="noreferrer" className="transition hover:text-ink">{t('Telegram channel')}</a>}
           {support && <a href={`https://t.me/${support}`} target="_blank" rel="noreferrer" className="transition hover:text-ink">{t('Support')}</a>}
         </nav>
       </div>

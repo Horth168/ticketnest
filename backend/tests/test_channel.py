@@ -73,3 +73,8 @@ def test_new_concert_posted_and_switch_off(client, setup):
     assert len(_posts("channel_concert")) == 2                # posted again on request
     client.put("/api/admin/settings/telegram", headers=setup["admin"], json={"channel_posts": False})
     assert client.post(f"/api/admin/concerts/{c['id']}/announce", headers=setup["admin"]).status_code == 400
+
+
+def test_website_links_to_the_public_channel(client, setup):
+    client.put("/api/admin/settings/telegram", json={"channel_id": "https://t.me/ticketnestchannel"}, headers=setup["admin"])
+    assert client.get("/api/settings/public").json()["telegram"]["channel_url"] == "https://t.me/ticketnestchannel"

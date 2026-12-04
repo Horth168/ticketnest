@@ -1,6 +1,6 @@
 // The account home, shared by the website (/account) and the Telegram Mini App (/tg/profile):
 // profile card, language, then grouped menus (Activity · Account · Help) like a native app's settings.
-import { BadgeCheck, ChevronRight, FileText, LifeBuoy, LogOut, MessageCircle, RotateCcw, Shield, ShieldCheck, Sparkles, Tag, Ticket, UserCog, Wallet } from 'lucide-react'
+import { BadgeCheck, ChevronRight, FileText, LifeBuoy, LogOut, Megaphone, MessageCircle, RotateCcw, Shield, ShieldCheck, Sparkles, Tag, Ticket, UserCog, Wallet } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useApp, useLink } from '../context/App'
 import { LANGS, useT } from '../i18n'
@@ -41,6 +41,7 @@ export default function AccountMenu() {
   const nav = useNavigate()
   const stats = useProfileStats()
   const support = settings?.telegram?.support_username
+  const channel = settings?.telegram?.channel_url
   const staff = user.role !== 'customer'
   const tg = inTelegram()
 
@@ -82,7 +83,10 @@ export default function AccountMenu() {
         {rows(account)}
         {!tg && <Row icon={LogOut} label={t('Sign out')} tone="bg-bad" danger onClick={() => { logout(); nav('/') }} />}
       </Group>
-      <Group title={t('Help')}>{rows(help)}</Group>
+      <Group title={t('Help')}>
+        {rows(help)}
+        {channel && <Row icon={Megaphone} label={t('Telegram channel')} tone="bg-[#229ED9]" onClick={() => { haptic('light'); openExternal(channel) }} />}
+      </Group>
 
       {support && (
         <button onClick={() => { haptic('light'); openExternal(`https://t.me/${support}`) }}

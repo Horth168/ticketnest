@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArtistTile, ConcertCard, isLogo, SkeletonCards } from '../components/cards'
+import ChannelCard from '../components/ChannelCard'
 import { SearchBox, TelegramIcon, useMiniAppUrl } from '../components/Layout'
 import LiveStage from '../components/LiveStage'
 import { Reveal } from '../components/Motion'
@@ -102,6 +103,8 @@ export default function Home() {
             </Reveal>
           </Section>
         )}
+
+        <ChannelCard />
 
         {data?.artists?.length > 0 && (
           <Section title={t('Popular artists')} to="/artists">

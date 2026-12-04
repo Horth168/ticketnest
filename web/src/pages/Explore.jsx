@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { ArtistTile, ConcertCard, SkeletonCards } from '../components/cards'
+import ChannelCard from '../components/ChannelCard'
 import { Empty, ErrorNote } from '../components/ui'
 import { api } from '../lib/api'
 import { useT } from '../i18n'
@@ -102,6 +103,7 @@ export default function Explore({ compact = false }) {
           {!res ? <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"><SkeletonCards n={6} /></div>
             : res.items.length ? <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{res.items.map((c, i) => <Reveal key={c.id} delay={(i % 3) * 70}><ConcertCard c={c} /></Reveal>)}</div>
             : <Empty icon={Ticket} title={t('No concerts match')} action={active.length ? <button onClick={reset} className="btn-primary">{t('Clear all')}</button> : null}>{t('Try removing a filter, or check back soon — new concerts are added regularly.')}</Empty>}
+          {res && <ChannelCard />}
         </div>
       </div>
       {open && createPortal(<FilterSheet onClose={() => setOpen(false)} onReset={reset} count={active.length} total={res?.total}>{panel}</FilterSheet>, document.body)}

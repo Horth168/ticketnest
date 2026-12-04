@@ -102,6 +102,7 @@ def public_settings(db: Session) -> dict:
     commission, markup = fees(db)
     pay = get_setting(db, "payments")
     data["telegram"] = {"support_username": support.page(db), "delivery_username": support.contact(db),
+                        "channel_url": f"https://t.me/{tg['channel_id'][1:]}" if tg["channel_id"].startswith("@") else "",
                         "mini_app_url": tg["mini_app_url"], "login_bot_username": social.telegram_bot_username(),
                         # the bot's numeric id is public (it is the bot's user id), used by the sign-in popup
                         "login_bot_id": (settings.TELEGRAM_BOT_TOKEN.split(":", 1)[0]
