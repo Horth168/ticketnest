@@ -317,3 +317,10 @@ input[type='time']::-webkit-date-and-time-value { text-align: left; margin: 0; }
 /* a layer of its own: changing the card's class would undo its scroll reveal */
 .hw-glow { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .5s; box-shadow: inset 0 0 0 1.5px rgb(196 91 255 / .6), 0 18px 44px -20px rgb(196 91 255 / .8); }
 .hw-glow.on { opacity: 1; }
+
+/* phones: sign-in form as glass over a full-screen stage */
+.stage-fill { min-height: calc(100dvh - 64px - var(--tab-safe)); }
+.stage-screen { height: calc(100dvh - 64px - var(--tab-safe)); }
+.auth-glass { background: rgb(16 10 38 / .66); -webkit-backdrop-filter: blur(9px) saturate(1.3); backdrop-filter: blur(9px) saturate(1.3); border: 1px solid rgb(201 184 255 / .3); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .8), inset 0 1px 0 rgb(255 255 255 / .14); --muted: 205 200 226; --accent: 190 166 255; }
+.auth-glass .input { background: rgb(255 255 255 / .09); border-color: rgb(255 255 255 / .2); }
+.auth-glass .btn-primary { color: #150C34; background: linear-gradient(115deg, #8FE9FF, #C9B8FF 38%, #FF9AD5 70%, #FFE3A3); box-shadow: 0 14px 34px -14px rgb(255 120 220 / .8); }

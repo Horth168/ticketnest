@@ -148,6 +148,8 @@ export default function Layout() {
   const loc = useLocation()
   // at the top of a page that starts with a stage, the bar floats over it and uses the dark colours
   const stage = useOnStage() && !scrolled && !open
+  // signing in on a phone is one full screen, like an app: no footer or help bubble over the form
+  const auth = /^\/(login|register|forgot-password|reset-password)\/?$/.test(loc.pathname)
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }) }, [loc.pathname])
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 8)
@@ -192,9 +194,9 @@ export default function Layout() {
         <span className="bar-light" aria-hidden />
       </header>
       <main className="flex-1"><PageTransition><Outlet /></PageTransition></main>
-      <Footer />
+      <div className={cls(auth && 'hidden lg:block')}><Footer /></div>
       <TabBar />
-      <Chatbot />
+      <div className={cls(auth && 'hidden lg:block')}><Chatbot /></div>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { ShieldCheck, Ticket, Zap } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AuthHolo from '../components/AuthHolo'
+import FanPass from '../components/FanPass'
 import HeroStage, { StageBanner } from '../components/HeroStage'
 import { GoogleButton, TelegramButton } from '../components/SocialSignIn'
 import { ErrorNote, Field, Logo, PasswordInput, Spinner } from '../components/ui'
@@ -16,14 +17,21 @@ const onWide = (f) => { WIDE.addEventListener('change', f); return () => WIDE.re
 function Shell({ title, sub, children }) {
   const { t } = useT()
   const wide = useSyncExternalStore(onWide, () => WIDE.matches)
-  // phones: the title stands on the stage and the form sits over its edge
+  // phones: the stage fills the screen and the form floats over the crowd like glass
   if (!wide) return (
-    <>
-      <StageBanner>
-        <div className="page relative pb-36 pt-9 text-center"><h1 className="rise text-[34px] font-bold leading-tight">{title}</h1>{sub && <p className="rise mx-auto mt-2 max-w-sm text-white/85">{sub}</p>}</div>
-      </StageBanner>
-      <div className="page relative -mt-9 pb-10"><div className="card rise mx-auto max-w-[440px] p-6 shadow-lift">{children}</div></div>
-    </>
+    <StageBanner fill>
+      <div className="page pointer-events-none absolute inset-x-0 top-0 z-10"><div className="relative mx-auto max-w-[440px]"><FanPass className="right-0" /></div></div>
+      <div className="page relative pb-8 pt-6">
+        <div className="mx-auto max-w-[440px]">
+          <div className="rise flex min-h-[118px] max-w-[calc(100%-104px)] flex-col justify-center">
+            <h1 className="text-[32px] font-bold leading-[1.05]">{title}</h1>
+            {sub && <p className="mt-2 text-[14px] leading-snug text-white/85">{sub}</p>}
+          </div>
+          <div className="auth-glass dark rise mt-4 rounded-3xl p-5 text-ink" style={{ animationDelay: '120ms' }}>{children}</div>
+          <p className="mt-4 text-center text-[13px] font-medium text-white/90 [text-shadow:0_0_8px_#070312]"><Link to="/support" className="underline underline-offset-4">{t('Need help?')}</Link></p>
+        </div>
+      </div>
+    </StageBanner>
   )
   return (
     <div className="page grid min-h-[calc(100vh-4rem)] items-center gap-10 py-10 lg:grid-cols-[1fr_440px]">

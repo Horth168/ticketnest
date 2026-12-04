@@ -145,6 +145,7 @@ export default {
   'It may have been removed or the link is wrong.': '它可能已被删除或链接有误。',
   'JPG, PNG, WEBP or PDF · up to 5 files': 'JPG、PNG、WEBP 或 PDF · 最多 5 个文件',
   'Buy and sell K-pop tickets': '买卖 K-pop 门票',
+  'Need help?': '需要帮助？',
   'Based in Cambodia': '总部位于柬埔寨',
   'Keep me signed in': '保持登录',
   'Keep this page open — it updates by itself once the bank confirms.': '请保持此页面打开——银行确认后会自动更新。',

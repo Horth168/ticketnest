@@ -258,11 +258,12 @@ const watch = (f) => { watchers.add(f); return () => watchers.delete(f) }
 export const useOnStage = () => useSyncExternalStore(watch, () => stages > 0)
 
 // A stage as the first thing on a page: it runs up behind the top bar (--bar is not set in the Telegram app, which has none).
-export function StageBanner({ children, className = '', ...stage }) {
+// With `fill` the stage takes the whole phone screen and stays in place while the page's content scrolls over it.
+export function StageBanner({ children, className = '', fill = false, ...stage }) {
   useLayoutEffect(() => { change(1); return () => change(-1) }, [])
   return (
-    <section className={cls('relative overflow-hidden text-white', className)} style={{ marginTop: 'calc(-1 * var(--bar, 0px))', paddingTop: 'var(--bar, 0px)' }}>
-      <HeroStage {...stage} />
+    <section className={cls('relative text-white', fill ? 'stage-fill overflow-clip' : 'overflow-hidden', className)} style={{ marginTop: 'calc(-1 * var(--bar, 0px))', paddingTop: 'var(--bar, 0px)' }}>
+      {fill ? <div className="absolute inset-0"><div className="stage-screen sticky top-0"><HeroStage {...stage} /></div></div> : <HeroStage {...stage} />}
       {children}
     </section>
   )

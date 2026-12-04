@@ -145,6 +145,7 @@ export default {
   'It may have been removed or the link is wrong.': 'វាប្រហែលជាត្រូវបានដកចេញ ឬតំណមិនត្រឹមត្រូវ។',
   'JPG, PNG, WEBP or PDF · up to 5 files': 'JPG, PNG, WEBP ឬ PDF · រហូតដល់ 5 ឯកសារ',
   'Buy and sell K-pop tickets': 'ទិញ និងលក់សំបុត្រ K-pop',
+  'Need help?': 'ត្រូវការជំនួយ?',
   'Based in Cambodia': 'មានមូលដ្ឋាននៅកម្ពុជា',
   'Keep me signed in': 'រក្សាការចូលគណនី',
   'Keep this page open — it updates by itself once the bank confirms.': 'សូមបើកទំព័រនេះទុក — វានឹងធ្វើបច្ចុប្បន្នភាពដោយខ្លួនឯង នៅពេលធនាគារបញ្ជាក់។',
