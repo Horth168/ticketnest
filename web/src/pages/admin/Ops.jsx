@@ -31,7 +31,7 @@ export default function Ops() {
 }
 
 // ------------------------------------------------------------------ payments
-const OUT = { matched: 'good', resolved_manual: 'good', ambiguous: 'warn', unmatched: 'warn', wrong_amount: 'bad', late: 'bad' }
+const OUT = { matched: 'good', resolved_manual: 'good', ambiguous: 'warn', unmatched: 'warn', wrong_amount: 'bad', late: 'bad', dismissed: 'muted' }
 function Payments() {
   const { toast } = useApp()
   const [d, setD] = useState(null)
@@ -39,6 +39,11 @@ function Payments() {
   const [assign, setAssign] = useState(null)
   const load = useCallback(() => api(`/api/admin/payments?outcome=${tab}`).then(setD), [tab])
   useEffect(() => { load() }, [load])
+  const remove = async (n) => {
+    if (!await confirmDialog({ title: 'Remove this payment from the list?', message: 'Use this for test payments or money that is not for an order. It moves to the Removed tab. No money is sent or refunded.', confirmText: 'Remove', danger: true })) return
+    try { await api(`/api/admin/payments/notifications/${n.id}/dismiss`, { method: 'POST' }); toast('Payment removed from the list') } catch (e) { toast(e.message, 'error') }
+    load()
+  }
   if (!d) return <Loading />
   return (
     <div>
@@ -47,17 +52,20 @@ function Payments() {
         <b>Listener:</b> {d.listener.state}{d.listener.account && ` as ${d.listener.account}`}{d.listener.error && <span className="text-bad"> · {d.listener.error}</span>}
         <p className="mt-1 text-[12px] text-muted">Orders are confirmed automatically only when a genuine PayWay message matches exactly one pending order. Everything else waits here for you.</p>
       </div>
-      <Tabs value={tab} onChange={setTab} options={[['', 'All notifications'], ['ambiguous,unmatched,wrong_amount,late', 'Needs attention'], ['matched,resolved_manual', 'Matched']]} />
+      <Tabs value={tab} onChange={setTab} options={[['', 'All notifications'], ['ambiguous,unmatched,wrong_amount,late', 'Needs attention'], ['matched,resolved_manual', 'Matched'], ['dismissed', 'Removed']]} />
       <div className="card mb-8 divide-y divide-line">
         {!d.notifications.length && <p className="p-5 text-sm text-muted">No PayWay notifications yet.</p>}
         {d.notifications.map((n) => (
           <div key={n.id} className="flex flex-wrap items-center gap-3 p-4 text-sm">
-            <Badge tone={OUT[n.outcome]}>{n.outcome.replace('_', ' ')}</Badge>
+            <Badge tone={OUT[n.outcome]}>{n.outcome === 'dismissed' ? 'removed' : n.outcome.replace('_', ' ')}</Badge>
             <b className="tabular-nums">{n.currency === 'USD' ? usd2(n.amount) : `${n.amount.toLocaleString()} KHR`}</b>
             <span>{n.payer} {n.payer_account}</span>
             <span className="text-muted">Trx {n.trx_id} · {dateTime(n.received_at)}</span>
             {n.detail && <span className="text-[12px] text-muted">· {n.detail}</span>}
-            {['ambiguous', 'unmatched', 'late'].includes(n.outcome) && <button className="btn-ghost ml-auto py-1.5" onClick={() => setAssign(n)}>Assign to order</button>}
+            <div className="ml-auto flex gap-2">
+              {['ambiguous', 'unmatched', 'late', 'dismissed'].includes(n.outcome) && <button className="btn-ghost py-1.5" onClick={() => setAssign(n)}>Assign to order</button>}
+              {['ambiguous', 'unmatched', 'late', 'wrong_amount'].includes(n.outcome) && <button className="btn-ghost py-1.5 text-bad" onClick={() => remove(n)}>Remove</button>}
+            </div>
           </div>
         ))}
       </div>

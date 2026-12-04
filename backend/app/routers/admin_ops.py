@@ -465,6 +465,8 @@ def payments(outcome: str = "", db: Session = Depends(get_db), _: User = Depends
     q = db.query(PaymentNotification)
     if outcome:
         q = q.filter(PaymentNotification.outcome.in_(outcome.split(",")))
+    else:
+        q = q.filter(PaymentNotification.outcome != "dismissed")
     notes = q.order_by(PaymentNotification.id.desc()).limit(300).all()
     pays = db.query(Payment).order_by(Payment.id.desc()).limit(300).all()
     return {
@@ -499,6 +501,21 @@ def assign_notification(note_id: int, body: AssignIn, db: Session = Depends(get_
         raise HTTPException(409, "This transaction was already used") from e
     db.commit()
     svc.after_commit_paid(db)
+    return {"ok": True}
+
+
+@router.post("/payments/notifications/{note_id}/dismiss")
+def dismiss_notification(note_id: int, db: Session = Depends(get_db), user: User = Depends(require_admin)):
+    """Take a test or unrelated payment off the list. The row stays, so the listener never reports that Trx ID again."""
+    n = db.get(PaymentNotification, note_id)
+    if not n:
+        raise HTTPException(404, "Not found")
+    if n.outcome not in ("unmatched", "ambiguous", "wrong_amount", "late"):
+        raise HTTPException(400, "Only payments that are not linked to an order can be removed")
+    audit.log(db, "payment_notification.dismiss", "payment_notification", n.id, actor=user,
+              data={"trx_id": n.trx_id, "was": n.outcome})
+    n.outcome = "dismissed"
+    db.commit()
     return {"ok": True}
 
 

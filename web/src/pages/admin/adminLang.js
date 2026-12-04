@@ -82,6 +82,8 @@ export const KM = {
   'Orders are confirmed automatically only when a genuine PayWay message matches exactly one pending order. Everything else waits here for you.': 'ការបញ្ជាទិញត្រូវបានបញ្ជាក់ដោយស្វ័យប្រវត្តិ តែពេលសារ PayWay ពិតត្រូវនឹងការបញ្ជាទិញដែលរង់ចាំតែមួយប៉ុណ្ណោះ។ ករណីផ្សេងទៀតរង់ចាំអ្នកនៅទីនេះ។',
   'No PayWay notifications yet.': 'មិនទាន់មានសារ PayWay ទេ។', 'Assign to order': 'ភ្ជាប់ទៅការបញ្ជាទិញ', 'No open order has this amount.': 'គ្មានការបញ្ជាទិញបើកណាដែលមានចំនួននេះទេ។',
   'Orders with an open QR for exactly this amount. Check the payer name against the buyer before confirming.': 'ការបញ្ជាទិញដែលមាន QR បើកសម្រាប់ចំនួនពិតប្រាកដនេះ។ ពិនិត្យឈ្មោះអ្នកបង់ជាមួយអ្នកទិញមុនបញ្ជាក់។',
+  'Remove this payment from the list?': 'ដកការបង់ប្រាក់នេះចេញពីបញ្ជីមែនទេ?', 'Payment removed from the list': 'បានដកការបង់ប្រាក់ចេញពីបញ្ជី', 'Removed': 'បានដកចេញ', 'removed': 'បានដកចេញ',
+  'Use this for test payments or money that is not for an order. It moves to the Removed tab. No money is sent or refunded.': 'ប្រើសម្រាប់ការបង់ប្រាក់សាកល្បង ឬប្រាក់ដែលមិនមែនសម្រាប់ការបញ្ជាទិញ។ វានឹងផ្លាស់ទៅផ្ទាំង «បានដកចេញ»។ គ្មានប្រាក់ត្រូវបានផ្ញើ ឬសងវិញទេ។',
   'Payment assigned, order is paid': 'បានភ្ជាប់ការបង់ប្រាក់ ការបញ្ជាទិញបានបង់រួច', 'Listener:': 'ប្រព័ន្ធស្តាប់៖',
   'Pay sellers from your bank app, then mark the request paid.': 'ទូទាត់ឱ្យអ្នកលក់ពីកម្មវិធីធនាគាររបស់អ្នក រួចកត់ថាសំណើបានបង់។',
   'No withdrawals': 'គ្មានការដកប្រាក់', 'Reject withdrawal': 'បដិសេធការដកប្រាក់', 'Reject and return to wallet': 'បដិសេធ និងបង្វិលទៅកាបូប',

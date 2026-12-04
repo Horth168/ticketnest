@@ -458,7 +458,7 @@ class PaymentNotification(Base):
     raw_text: Mapped[str] = mapped_column(Text, default="", nullable=False)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     outcome: Mapped[str] = mapped_column(String(30), index=True, nullable=False)
-    # matched | ambiguous | unmatched | wrong_amount | late | resolved_manual
+    # matched | ambiguous | unmatched | wrong_amount | late | resolved_manual | dismissed
     payment_id: Mapped[int | None] = mapped_column(ForeignKey("payments.id"))
     detail: Mapped[str] = mapped_column(String(500), default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
