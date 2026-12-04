@@ -720,4 +720,13 @@ export default {
   'Turn on Telegram alerts': 'បើកការជូនដំណឹងតាម Telegram',
   'Message support to arrange the ticket transfer.': 'សូមផ្ញើសារទៅផ្នែកជំនួយ ដើម្បីរៀបចំការផ្ទេរសំបុត្រ។',
   'Our official Telegram is @{name}. Only our team sees your messages there.': 'Telegram ផ្លូវការរបស់យើងគឺ @{name}។ មានតែក្រុមយើងប៉ុណ្ណោះដែលឃើញសាររបស់អ្នក។',
+  'Hidden': 'បានលាក់',
+  'Remove this ticket?': 'ដកសំបុត្រនេះចេញមែនទេ?',
+  'Sold, remove it': 'លក់ហើយ ដកចេញ',
+  'Thank you! Your ticket is on sale.': 'អរគុណ! សំបុត្ររបស់អ្នកកំពុងដាក់លក់។',
+  'Removed from sale': 'បានដកចេញពីការលក់',
+  'Do you still have this ticket?': 'តើអ្នកនៅមានសំបុត្រនេះទេ?',
+  'Buyers cannot see it until you answer.': 'អ្នកទិញមើលមិនឃើញវាទេ រហូតដល់អ្នកឆ្លើយ។',
+  'Please answer, or it will be hidden from buyers.': 'សូមឆ្លើយ បើមិនដូច្នេះទេ វានឹងត្រូវលាក់ពីអ្នកទិញ។',
+  'Yes, I have it': 'បាទ/ចាស នៅមាន',
 }

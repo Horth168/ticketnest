@@ -23,7 +23,7 @@ from app.database import get_db
 from app.models import (Concert, ListingStatus, Order, OrderStatus, Payment, TelegramUser, TicketListing, User,
                         WithdrawalRequest, WithdrawalStatus)
 from app.services import listings as lst, orders as svc, payway, wallet
-from app.services import notify, support, telegram as tg, tg_alerts
+from app.services import notify, still_have, support, telegram as tg, tg_alerts
 from app.services.settings_store import get_setting
 from app.utils import fmt_local, fmt_usd2, utcnow
 
@@ -256,6 +256,14 @@ def _button(db: Session, cq: dict) -> None:
     chat_id = (msg.get("chat") or {}).get("id")
     answer = lambda text, alert=False: tg.call("answerCallbackQuery", callback_query_id=cq["id"], text=text[:190],  # noqa: E731
                                                show_alert=alert)
+    own = (cq.get("data") or "").split(":")
+    if own[0] == "own" and len(own) == 3 and own[2].isdigit():      # a seller answers "do you still have this ticket?"
+        done_ok, text = still_have.button(db, int(frm.get("id") or 0), own[1], int(own[2]))
+        answer(text, not done_ok)
+        if done_ok and chat_id and msg.get("message_id"):
+            tg.call("editMessageReplyMarkup", chat_id=chat_id, message_id=msg["message_id"], reply_markup={"inline_keyboard": []})
+            _reply(chat_id, ("✅ " if own[1] == "yes" else "🗑 ") + text)
+        return
     if not tg.is_admin(frm.get("id")):
         answer("Only TicketNest admins can use these buttons.", True)
         log.warning("Non-admin %s pressed %s", frm.get("id"), cq.get("data"))

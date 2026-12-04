@@ -59,8 +59,9 @@ def disable(db: Session, listing: TicketListing, actor: User) -> None:
 
 
 def enable(db: Session, listing: TicketListing, actor: User) -> None:
-    if listing.status != S.disabled:
+    if listing.status not in (S.disabled, S.paused):
         raise HTTPException(409, "Listing is not disabled")
+    listing.still_confirmed_at = utcnow()
     listing.status = S.available
     db.flush()
     inventory.refresh_status(db, listing)
@@ -117,7 +118,8 @@ def propose_category(db: Session, concert, name: str, user: User):
     return cat
 
 
-ACTIVE_FOR_DUPLICATES = (ListingStatus.pending, ListingStatus.approved, ListingStatus.available, ListingStatus.reserved)
+ACTIVE_FOR_DUPLICATES = (ListingStatus.pending, ListingStatus.approved, ListingStatus.available, ListingStatus.reserved,
+                         ListingStatus.paused)
 
 
 def _seat_key(seat: str | None) -> str:

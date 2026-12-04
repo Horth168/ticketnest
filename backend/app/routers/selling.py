@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response
+from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -12,7 +13,7 @@ from app.models import (Concert, ConcertStatus, ListingStatus, Order, OrderItem,
 from app.schemas import ConcertRequestIn, ListingEditIn
 from app.security import get_current_user
 from app.serializers import listing_owner
-from app.services import audit, notify, seller_tickets, storage, wallet
+from app.services import audit, notify, seller_tickets, still_have, storage, wallet
 from app.services.pricing import quote_for
 from app.utils import as_aware, clean_text, clean_tg_username, to_cents, utcnow
 
@@ -22,6 +23,10 @@ router = APIRouter(prefix="/api/sell", tags=["Sell tickets"])
 MAX_FILES = 5
 PAID_STATES = (OrderStatus.paid, OrderStatus.preparing, OrderStatus.awaiting_delivery, OrderStatus.delivered,
                OrderStatus.completed)
+
+
+class StillHaveIn(BaseModel):
+    have: bool
 
 
 def _price(v: str, label: str) -> int:
@@ -229,6 +234,7 @@ def edit_listing(listing_id: int, body: ListingEditIn, user: User = Depends(get_
     else:
         l.status = ListingStatus.pending  # any other change is reviewed again before it is public
     l.rejection_reason = ""
+    l.still_confirmed_at = utcnow()
     audit.log(db, "listing.edit", "listing", l.id, actor=user, data=body.model_dump(exclude_none=True, mode="json"))
     db.flush()
     if l.status == ListingStatus.pending:
@@ -250,6 +256,14 @@ def cancel_listing(listing_id: int, user: User = Depends(get_current_user), db: 
         raise HTTPException(400, "This listing can't be cancelled now (a buyer may be paying for it)")
     l.status = ListingStatus.cancelled
     audit.log(db, "listing.cancel", "listing", l.id, actor=user)
+    db.commit()
+    return listing_owner(db, l)
+
+
+@router.post("/listings/{listing_id}/still-have")
+def still_have_it(listing_id: int, body: StillHaveIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    l = _own(db, user, listing_id)
+    still_have.answer(db, l, body.have, user)
     db.commit()
     return listing_owner(db, l)
 

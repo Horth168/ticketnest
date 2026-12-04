@@ -300,6 +300,11 @@ export function MyListings() {
     if (!(await confirmDialog({ title: t('Cancel this listing?'), message: t('It will be removed from sale.'), confirmText: t('Cancel listing'), cancelText: t('Keep listing'), danger: true }))) return
     try { await api(`/api/sell/listings/${l.id}/cancel`, { method: 'POST' }); toast(t('Listing cancelled')); load() } catch (e) { toast(e.message, 'error') }
   }
+  const stillHave = async (l, have) => {
+    if (!have && !(await confirmDialog({ title: t('Remove this ticket?'), message: t('It will be removed from sale.'), confirmText: t('Sold, remove it'), cancelText: t('Keep listing'), danger: true }))) return
+    try { await api(`/api/sell/listings/${l.id}/still-have`, { method: 'POST', body: { have } }); toast(have ? t('Thank you! Your ticket is on sale.') : t('Removed from sale')) } catch (e) { toast(e.message, 'error') }
+    load()
+  }
   if (!rows) return <SkeletonList />
   return (
     <div className="space-y-6">
@@ -337,6 +342,16 @@ export function MyListings() {
                 {l.quantity_reserved > 0 && <span className="text-accent">{t('{n} on hold', { n: l.quantity_reserved })}</span>}
               </div>
               {l.status === 'rejected' && l.rejection_reason && <p className="mt-3 rounded-xl bg-bad/5 p-3 text-[13px] text-bad">{t('Reason')}: {l.rejection_reason}</p>}
+              {(l.ask_still_have || l.status === 'paused') && (
+                <div className="mt-3 rounded-xl border border-warn/40 bg-warn/10 p-4">
+                  <p className="text-sm font-semibold">{t('Do you still have this ticket?')}</p>
+                  <p className="mt-0.5 text-[13px] text-muted">{l.status === 'paused' ? t('Buyers cannot see it until you answer.') : t('Please answer, or it will be hidden from buyers.')}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button className="btn-primary py-2" onClick={() => stillHave(l, true)}><Check className="h-4 w-4" />{t('Yes, I have it')}</button>
+                    <button className="btn-ghost py-2" onClick={() => stillHave(l, false)}>{t('Sold, remove it')}</button>
+                  </div>
+                </div>
+              )}
               {(l.can_edit || l.can_cancel) && (
                 <div className="mt-3 flex gap-2">
                   {l.can_edit && <button className="btn-ghost py-2" onClick={() => setEdit(l)}><Pencil className="h-4 w-4" />{t('Edit')}</button>}

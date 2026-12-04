@@ -322,6 +322,22 @@ def send_ticket_sold(order, reminder: bool = False) -> None:
                kind="ticket_reminder" if reminder else "ticket_sold", order_id=order.id)
 
 
+def send_still_have(listings: list, hidden: bool) -> None:
+    """One email per seller with every ticket we need an answer for."""
+    from app.services import still_have
+    seller = listings[0].seller
+    if not seller or not seller.email:
+        return
+    rows = _rows([(l.concert.title, f"{l.category.name} × {l.available}" + (f" · {l.seat_info}" if l.seat_info else "")) for l in listings])
+    title = "Your ticket is hidden from buyers" if hidden else "Do you still have your ticket?"
+    intro = f"Hi {escape(seller.full_name)}, " + (
+        "we didn't hear from you, so buyers can't see the ticket below for now. If you still have it, put it back on sale with one tap."
+        if hidden else "please tell us if you still have the ticket below. If you sold it somewhere else, remove it so nobody pays for it. "
+                       "Without an answer in 2 days, it is hidden from buyers.")
+    send_later(seller.email, title, f"{title}\n\nAnswer here: {still_have.my_listings_url()}",
+               layout(title, intro, rows, ("Answer now", still_have.my_listings_url())), kind="still_have")
+
+
 def send_concert_alert(to: str, name: str, listing, price_text: str, follow: str | None = None) -> None:
     """'Notify me': a new ticket for a concert the fan follows is on sale."""
     from app.utils import fmt_local

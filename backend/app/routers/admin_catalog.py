@@ -171,7 +171,8 @@ def _check_removed_days(db: Session, c: Concert, new_days: list) -> None:
     from app.utils import as_aware, fmt_local
     from datetime import datetime
     keep = [as_aware(datetime.fromisoformat(d) if isinstance(d, str) else d) for d in new_days]
-    live = (ListingStatus.pending, ListingStatus.approved, ListingStatus.available, ListingStatus.reserved, ListingStatus.sold)
+    live = (ListingStatus.pending, ListingStatus.approved, ListingStatus.available, ListingStatus.reserved, ListingStatus.sold,
+            ListingStatus.paused)
     for l in db.query(TicketListing).filter(TicketListing.concert_id == c.id, TicketListing.show_at.isnot(None),
                                            TicketListing.status.in_(live)):
         if not any(abs((as_aware(l.show_at) - d).total_seconds()) < 60 for d in keep):

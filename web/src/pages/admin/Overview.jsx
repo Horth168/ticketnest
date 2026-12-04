@@ -7,7 +7,7 @@ import { api } from '../../lib/api'
 import { cls, dateTime, usd, usd2 } from '../../lib/format'
 import { H } from './AdminApp'
 
-const STATUS_COLORS = { available: '#10B981', pending: '#F59E0B', reserved: '#6D4BFF', sold: '#64748B', rejected: '#EF4444', cancelled: '#A1A1AA', disabled: '#F97316', approved: '#22C55E' }
+const STATUS_COLORS = { available: '#10B981', pending: '#F59E0B', reserved: '#6D4BFF', sold: '#64748B', rejected: '#EF4444', cancelled: '#A1A1AA', disabled: '#F97316', paused: '#EAB308', approved: '#22C55E' }
 
 function KPI({ icon: Icon, label, value, hint, tone = 'accent', to }) {
   const body = (

@@ -61,7 +61,7 @@ export const ORDER_STATUS = {
 export const LISTING_STATUS = {
   pending: ['Pending approval', 'warn'], approved: ['Approved', 'good'], rejected: ['Rejected', 'bad'],
   available: ['Available', 'good'], reserved: ['Reserved', 'accent'], sold: ['Sold', 'muted'],
-  cancelled: ['Cancelled', 'muted'], disabled: ['Disabled', 'bad'],
+  cancelled: ['Cancelled', 'muted'], disabled: ['Disabled', 'bad'], paused: ['Hidden', 'warn'],
 }
 export const TICKET_TYPES = { e_ticket: 'E-ticket (PDF / QR)', mobile_transfer: 'Mobile transfer', paper: 'Paper ticket', other: 'Other' }
 

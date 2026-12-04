@@ -720,4 +720,13 @@ export default {
   'Turn on Telegram alerts': '开启 Telegram 提醒',
   'Message support to arrange the ticket transfer.': '请联系客服安排门票转让。',
   'Our official Telegram is @{name}. Only our team sees your messages there.': '我们的官方 Telegram 是 @{name}，只有我们的团队能看到你的消息。',
+  'Hidden': '已隐藏',
+  'Remove this ticket?': '要移除这张门票吗？',
+  'Sold, remove it': '已售出，移除',
+  'Thank you! Your ticket is on sale.': '谢谢！你的门票正在出售。',
+  'Removed from sale': '已下架',
+  'Do you still have this ticket?': '这张门票还在你手上吗？',
+  'Buyers cannot see it until you answer.': '在你回复之前，买家看不到它。',
+  'Please answer, or it will be hidden from buyers.': '请回复，否则它将对买家隐藏。',
+  'Yes, I have it': '是的，还在',
 }

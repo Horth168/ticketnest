@@ -26,7 +26,7 @@ function ListingList() {
       <H title="Listings" sub="Approve seller tickets before they go public, or add TicketNest's own tickets.">
         <button className="btn-primary" onClick={() => setAdding(true)}><Plus className="h-4 w-4" />Add tickets manually</button>
       </H>
-      <Tabs value={status} onChange={setStatus} options={[['pending', 'Pending approval'], ['available', 'Available'], ['reserved', 'Reserved'], ['sold', 'Sold'], ['rejected', 'Rejected'], ['disabled', 'Disabled'], ['cancelled', 'Cancelled'], ['', 'All']]} />
+      <Tabs value={status} onChange={setStatus} options={[['pending', 'Pending approval'], ['available', 'Available'], ['reserved', 'Reserved'], ['sold', 'Sold'], ['rejected', 'Rejected'], ['paused', 'Hidden'], ['disabled', 'Disabled'], ['cancelled', 'Cancelled'], ['', 'All']]} />
       <div className="relative mb-4 max-w-md">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <input className="input h-11 pl-10" placeholder="Filter by concert" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -159,7 +159,7 @@ function ListingDetail() {
             {['pending', 'rejected', 'disabled'].includes(l.status) && <button className="btn-accent w-full" onClick={() => act('approve')}><Check className="h-4 w-4" />Approve & publish</button>}
             {['pending', 'available', 'approved', 'disabled'].includes(l.status) && <button className="btn-danger w-full" onClick={() => setRejecting(true)}><X className="h-4 w-4" />Reject</button>}
             {['available', 'reserved'].includes(l.status) && <button className="btn-ghost w-full" onClick={() => act('disable')}>Disable (hide)</button>}
-            {l.status === 'disabled' && <button className="btn-ghost w-full" onClick={() => act('enable')}>Re-enable</button>}
+            {['disabled', 'paused'].includes(l.status) && <button className="btn-ghost w-full" onClick={() => act('enable')}>Re-enable</button>}
             <button className="btn-ghost w-full" onClick={() => setEdit({ price: l.price_cents / 100, original_price: l.original_price_cents / 100, quantity: l.quantity })}>Edit price / quantity</button>
             {l.available > 0 && <button className="btn-ghost w-full" onClick={async () => {
               const n = await promptDialog({ title: 'Mark tickets sold outside TicketNest', message: 'Use this when tickets from this listing were sold elsewhere, so they are no longer offered here.', label: `How many tickets? (1–${l.available})`, type: 'number', min: 1, max: l.available, defaultValue: 1, confirmText: 'Mark sold' })

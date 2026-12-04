@@ -200,6 +200,7 @@ class ListingStatus(str, enum.Enum):
     sold = "sold"
     cancelled = "cancelled"    # by the seller
     disabled = "disabled"      # hidden by an admin
+    paused = "paused"          # hidden because the seller did not confirm they still have it (services/still_have.py)
 
 
 PUBLIC_LISTING = (ListingStatus.available, ListingStatus.reserved)
@@ -248,6 +249,8 @@ class TicketListing(TS, Base):
     reviewed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     channel_posted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))   # posted in the Telegram channel
+    still_asked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))       # "do you still have it?"
+    still_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     seller: Mapped[User | None] = relationship(foreign_keys=[seller_id])
     concert: Mapped[Concert] = relationship()

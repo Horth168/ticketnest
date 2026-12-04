@@ -61,7 +61,8 @@ def listing_public(db: Session, l: TicketListing) -> dict:
 
 def listing_owner(db: Session, l: TicketListing) -> dict:
     d = listing_public(db, l)
-    d.update({"concert": concert_card(l.concert), "quantity": l.quantity, "quantity_sold": l.quantity_sold,
+    from app.services import still_have
+    d.update({"ask_still_have": still_have.waiting(l), "concert": concert_card(l.concert), "quantity": l.quantity, "quantity_sold": l.quantity_sold,
               "quantity_reserved": l.quantity_reserved, "rejection_reason": l.rejection_reason,
               "net_per_ticket_cents": seller_net(db, l.price_cents),
               "contact_name": l.contact_name, "contact_phone": l.contact_phone, "contact_telegram": l.contact_telegram,
