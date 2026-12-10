@@ -26,14 +26,15 @@ export default function FanPass({ className = '', children }) {
   const foil = useRef(null)
 
   useEffect(() => {
-    const el = arm.current, face = card.current
+    // the elements are kept here: React empties the refs when the page closes, a moment before this effect stops
+    const el = arm.current, face = card.current, shine = foil.current, holder = box.current
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const looks = ([swing, turn, drop]) => [
       `translate3d(0, ${drop.toFixed(2)}px, 0) rotate(${swing.toFixed(3)}deg)`,
       `rotateY(${turn.toFixed(2)}deg) rotateX(${(Math.abs(turn) * -0.12).toFixed(2)}deg)`,
       `${(50 + turn * 1.5 + swing * 2).toFixed(1)}% 0`,
     ]
-    const put = (p) => { [el.style.transform, face.style.transform, foil.current.style.backgroundPosition] = looks(p) }
+    const put = (p) => { [el.style.transform, face.style.transform, shine.style.backgroundPosition] = looks(p) }
     if (still) { put([3, -10, 0]); return undefined }
 
     // Swing, turn and drop are damped springs. The whole movement is worked out first and handed to the browser
@@ -53,7 +54,7 @@ export default function FanPass({ className = '', children }) {
       advance(p, 1 / 120)
       if (i % (i <= 480 ? 2 : 12) === 0) path.push([...p])
     }
-    const parts = [el, face, foil.current]
+    const parts = [el, face, shine]
     const play = (from, to, options) => {
       const frames = path.filter((f) => f[6] > from - 0.001 && f[6] < to + 0.001)
       return parts.map((part, k) => part.animate(
@@ -65,6 +66,7 @@ export default function FanPass({ className = '', children }) {
 
     let raf = 0, last = 0, visible = true
     const step = (t) => {
+      if (!el.isConnected) return                   // page closed
       raf = requestAnimationFrame(step)
       const dt = Math.min(0.032, (t - last) / 1000 || 0.016)
       last = t
@@ -83,7 +85,7 @@ export default function FanPass({ className = '', children }) {
       raf = requestAnimationFrame(step)
     }
     const angle = (e) => {
-      const b = box.current.getBoundingClientRect()
+      const b = holder.getBoundingClientRect()
       return Math.max(-55, Math.min(55, Math.atan2(b.left + b.width / 2 - e.clientX, Math.max(60, e.clientY - b.top)) * 57.3))
     }
     const move = (e) => {
@@ -97,7 +99,7 @@ export default function FanPass({ className = '', children }) {
     window.addEventListener('pointercancel', up)
     face.addEventListener('pointerdown', down)
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
-    io.observe(box.current.parentElement)
+    io.observe(holder.parentElement)
     return () => {
       anims[0].onfinish = null
       anims.forEach((x) => x.cancel())

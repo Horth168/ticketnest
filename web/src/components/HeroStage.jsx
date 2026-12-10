@@ -139,6 +139,7 @@ function Crowd({ colors, cheer }) {
     }
 
     const draw = (s) => {
+      if (!w || !h) return
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
       for (const f of foil) {                        // holographic confetti drifting down
@@ -201,7 +202,9 @@ function Crowd({ colors, cheer }) {
     }
 
     const loop = (t) => {
+      if (!canvas.isConnected) return              // page closed
       raf = requestAnimationFrame(loop)
+      if (!w || !h) return
       if (!visible || document.hidden) { last = t; return }
       if (t - last < (cost > 9 ? 31 : 15)) return    // 60 frames a second, or 30 where drawing is slow
       born = born || t
@@ -217,7 +220,8 @@ function Crowd({ colors, cheer }) {
     build()
     if (still) draw(6)
     else { raf = requestAnimationFrame(loop); window.addEventListener('pointermove', move, { passive: true }) }
-    const ro = new ResizeObserver(() => { if (canvas.clientWidth === w && canvas.clientHeight === h) return; build(); draw(still ? 6 : clock) })
+    // a canvas with no size (page closing, or hidden) is skipped: there is nothing to draw on
+    const ro = new ResizeObserver(() => { if (!canvas.isConnected || !canvas.clientWidth || !canvas.clientHeight || (canvas.clientWidth === w && canvas.clientHeight === h)) return; build(); draw(still ? 6 : clock) })
     ro.observe(canvas)
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
     io.observe(canvas)
