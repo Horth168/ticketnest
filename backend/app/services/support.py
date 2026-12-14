@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.models import Order, OrderItem, OrderStatus, User
-from app.services import social
+from app.services import faq, social
 from app.services import telegram as tg
 from app.services.settings_store import get_setting
 
@@ -78,7 +78,7 @@ def from_customer(db: Session, msg: dict) -> None:
     if not ok:
         tg.send_now(cid, "Sorry, your message could not be sent. Please try again in a few minutes.")
     elif not recent:
-        tg.send_now(cid, "✅ We got your message. Our team will answer you here. This chat is private.")
+        tg.send_now(cid, faq.GOT_IT, [faq.MORE])
 
 
 def from_admin(msg: dict) -> bool:

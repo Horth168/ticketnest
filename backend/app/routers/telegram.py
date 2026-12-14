@@ -23,7 +23,7 @@ from app.database import get_db
 from app.models import (Concert, ListingStatus, Order, OrderStatus, Payment, TelegramUser, TicketListing, User,
                         WithdrawalRequest, WithdrawalStatus)
 from app.services import listings as lst, orders as svc, payway, wallet
-from app.services import notify, still_have, support, telegram as tg, tg_alerts
+from app.services import faq, notify, still_have, support, telegram as tg, tg_alerts
 from app.services.settings_store import get_setting
 from app.utils import contact_label, fmt_local, fmt_usd2, telegram_link, utcnow
 
@@ -137,14 +137,8 @@ def _command(db: Session, msg: dict) -> None:
         db.commit()
         site = get_setting(db, "site")["name"]
         extra = "\n\n🛠 You are a TicketNest admin. Try /dashboard or /help." if tg.is_admin(frm.get("id")) else ""
-        _reply(cid, f"👋 <b>សូមស្វាគមន៍មកកាន់ {e(site)}</b>\n"
-                    "ទិញ និងលក់សំបុត្រប្រគុំតន្ត្រី K-pop ប្រកបដោយសុវត្ថិភាព។ ចុចប៊ូតុងខាងក្រោមដើម្បីបើក។\n"
-                    "💬 <b>ត្រូវការជំនួយ?</b> សរសេរសាររបស់អ្នកនៅទីនេះ។ មានតែក្រុមការងារយើងប៉ុណ្ណោះដែលឃើញ។\n\n"
-                    f"👋 <b>Welcome to {e(site)}</b>\n"
-                    "Buy and sell K-pop concert tickets safely. Tap the button below to open it.\n"
-                    "💬 <b>Need help?</b> Write your message here. Only our team can see it.\n\n"
-                    "🔔 យើងនឹងផ្ញើដំណឹងអំពីការបញ្ជាទិញ និងសំបុត្ររបស់អ្នកនៅទីនេះ។\n"
-                    "I'll message you here about your orders and listings." + extra, _app_button())
+        faq.greet(cid, site, "\n\n🔔 យើងនឹងផ្ញើដំណឹងអំពីការបញ្ជាទិញ និងសំបុត្ររបស់អ្នកនៅទីនេះ។\n"
+                            "I'll message you here about your orders and listings." + extra, _app_button())
         return
     if cmd == "/stop" and private:
         _remember(db, frm, can_message=False)
@@ -262,6 +256,10 @@ def _button(db: Session, cq: dict) -> None:
     answer = lambda text, alert=False: tg.call("answerCallbackQuery", callback_query_id=cq["id"], text=text[:190],  # noqa: E731
                                                show_alert=alert)
     own = (cq.get("data") or "").split(":")
+    if own[0] == "faq" and len(own) == 2 and (msg.get("chat") or {}).get("type") == "private":   # a customer's question button
+        answer("")
+        faq.button(db, chat_id, own[1], get_setting(db, "site")["name"])
+        return
     if own[0] == "own" and len(own) == 3 and own[2].isdigit():      # a seller answers "do you still have this ticket?"
         done_ok, text = still_have.button(db, int(frm.get("id") or 0), own[1], int(own[2]))
         answer(text, not done_ok)

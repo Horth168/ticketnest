@@ -12,6 +12,12 @@ import { openExternal } from '../lib/telegram'
 
 // keywords in all three languages -> topic
 const TOPICS = [
+  // the specific problems first, so "paid", "QR" or "cancel" in them don't pick a general answer
+  ['paidwait', ['paid but', 'already paid', 'i paid', 'awaiting payment', 'still waiting', 'not confirmed', 'បង់ហើយ', 'រង់ចាំការបង់', '已付款', '付了', '没确认', '待付款']],
+  ['qr', ['expired', 'expire', 'ផុតកំណត់', '过期', '失效']],
+  ['cancel', ['cancel my order', 'cancel order', 'cancel the order', 'change my order', 'change order', 'លុបការបញ្ជាទិញ', 'ប្តូរការបញ្ជាទិញ', '取消订单', '修改订单', '更改订单']],
+  ['missing', ["can't find", 'cannot find', 'not listed', 'not on ticketnest', 'request a concert', 'add a concert', 'រកមិនឃើញ', 'ស្នើបន្ថែម', '找不到', '没有这场', '申请添加']],
+  ['telegram', ['need telegram', "don't have telegram", 'no telegram', 'without telegram', 'ត្រូវការ telegram', 'គ្មាន telegram', '没有telegram', '没有 telegram', '需要telegram', '需要 telegram']],
   ['buy', ['buy', 'purchase', 'how to buy', 'order', 'ទិញ', '买', '购买', '下单']],
   ['pay', ['pay', 'payment', 'khqr', 'aba', 'qr', 'bank', 'បង់', 'ទូទាត់', '付款', '支付', '付钱']],
   ['delivery', ['deliver', 'delivery', 'receive ticket', 'get my ticket', 'when ticket', 'ប្រគល់', 'ទទួលសំបុត្រ', '交付', '收到票', '发票给我', '送票']],
@@ -26,9 +32,9 @@ const TOPICS = [
 ]
 
 const ANSWERS = {
-  hello: 'Hi! I can help you buy or sell K-pop concert tickets. Ask me anything, or type an artist name to find concerts.',
+  hello: 'Hi, welcome to TicketNest! What can I help you with? Tap a question below, or type your question or an artist name.',
   buy: 'To buy: open a concert, pick a ticket and quantity, tap Buy, enter your Telegram username or phone number, then pay the KHQR code with your banking app. Your tickets are held for you while you pay.',
-  pay: 'We accept KHQR: scan it with ABA, ACLEDA, Wing or any Bakong banking app and pay the exact amount. Your order turns Paid automatically once the bank confirms. On a phone, use "Save QR image" and scan it from your gallery.',
+  pay: 'We accept KHQR. Scan it with ABA, ACLEDA, Wing or any Bakong banking app and pay the exact amount within {qr} minutes. Your order changes to Paid automatically when the bank confirms. On a phone, tap "Save QR image" and scan it from your gallery.',
   delivery: 'After your payment is verified, our team contacts you on Telegram and sends your ticket — usually within 24 hours. Your order page shows when it has been delivered.',
   sell: 'To sell: tap Sell tickets, choose the concert and category, set your price, and upload your ticket proof and purchase receipt. Our team reviews it before it goes on sale.',
   fees: 'Buyers pay the seller\'s price plus a {markup} marketplace fee. Sellers receive their price minus a {commission} commission. Example: a $100 listing costs the buyer {buyer} and pays the seller {seller}.',
@@ -37,12 +43,21 @@ const ANSWERS = {
   legit: 'Every listing is checked by our team: sellers upload the ticket proof and the purchase receipt before anything goes on sale. Payment is confirmed from the bank record, never from a screenshot.',
   payout: 'Sellers are paid when a buyer purchases the ticket and receives it — not when the listing is submitted. Your earnings then appear in your wallet and you can request a withdrawal to your bank.',
   order: 'You can see all your orders and their status under My account → My orders.',
+  paidwait: 'Bank confirmations usually take less than a minute, so please wait a few minutes and refresh the page. If it still hasn\'t changed after 15 minutes, send us your order number and the payment receipt from your banking app, and we will check it for you.',
+  qr: 'A QR code lasts {qr} minutes. If you haven\'t paid yet, go back to the concert and buy again to get a new one. If you already paid with the old QR, don\'t pay again: send us your order number and payment receipt.',
+  missing: 'Tap "Notify me" on the concert page and we will message you when tickets are listed. If the concert isn\'t on the site at all, use "Request a concert" and our team will add it.',
+  telegram: 'Telegram is the easiest way: we deliver tickets and send updates there. If you don\'t have Telegram, enter your phone number at checkout and our team will contact you by phone.',
+  cancel: 'Before you pay, just leave it: an unpaid order cancels itself after {qr} minutes. After you pay, we can\'t cancel for a change of mind, but you can resell the ticket on TicketNest. Need a different ticket? Message our team.',
   human: 'Sure — tap the button below to message our team on Telegram.',
   fallback: 'I\'m not sure about that one. Try the questions below, type an artist name, or message our team on Telegram.',
 }
 
-const QUICK = [['buy', 'How do I buy?'], ['pay', 'How do I pay?'], ['delivery', 'When do I get my ticket?'], ['sell', 'How do I sell?'],
-  ['fees', 'What are the fees?'], ['payout', 'When do sellers get paid?'], ['refund', 'Refund policy'], ['human', 'Talk to a person']]
+const QUICK = [['buy', 'How do I buy?'], ['pay', 'How do I pay?'], ['delivery', 'When do I get my ticket?'], ['legit', 'Are the tickets real?'],
+  ['fees', 'What are the fees?'], ['refund', 'Refund policy'], ['sell', 'How do I sell?'], ['payout', 'When do sellers get paid?'],
+  ['order', 'Where is my order?'], ['paidwait', 'Paid but still waiting'], ['qr', 'QR code expired'], ['missing', 'Concert not listed'],
+  ['telegram', 'Do I need Telegram?'], ['cancel', 'Cancel or change an order'], ['human', 'Talk to a person']]
+// these answers ask the customer to write to the team, so they get the Telegram button too
+const TO_TEAM = ['human', 'paidwait', 'qr', 'cancel']
 
 function topicOf(text) {
   const s = text.toLowerCase()
@@ -69,7 +84,7 @@ export default function Chatbot() {
 
   const answer = (topic) => t(ANSWERS[topic === 'fees' && fees.buyer_markup_bps === 0 ? 'feesFree' : topic] || ANSWERS.fallback, {
     markup: `${fees.buyer_markup_bps / 100}%`, commission: `${fees.seller_commission_bps / 100}%`,
-    buyer: `$${100 + fees.buyer_markup_bps / 100}`, seller: `$${100 - fees.seller_commission_bps / 100}` })
+    buyer: `$${100 + fees.buyer_markup_bps / 100}`, seller: `$${100 - fees.seller_commission_bps / 100}`, qr: settings?.payments?.qr_expiry_minutes || 15 })
 
   const ask = async (q, topicHint) => {
     if (!q.trim()) return
@@ -77,7 +92,7 @@ export default function Chatbot() {
     setText('')
     setTyping(true)
     const topic = topicHint || topicOf(q)
-    let reply = { from: 'bot', text: answer(topic || 'fallback'), human: topic === 'human' || !topic }
+    let reply = { from: 'bot', text: answer(topic || 'fallback'), human: TO_TEAM.includes(topic) || !topic }
     if (!topic && q.trim().length >= 2) {
       try {
         const r = await api(`/api/concerts?q=${encodeURIComponent(q.trim())}&size=4`)

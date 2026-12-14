@@ -64,3 +64,40 @@ def test_flood_is_limited(client):
 def test_website_support_buttons_open_the_group(client, setup):
     client.put("/api/admin/settings/telegram", json={"support_username": "ticketnestsupport"}, headers=setup["admin"])
     assert client.get("/api/settings/public").json()["telegram"]["support_username"] == "ticketnestsupport"
+
+
+def press(chat, data):
+    BOT_CALLS.clear()
+    with SessionLocal() as s:
+        handle_update(s, {"callback_query": {"id": "q1", "data": data, "from": {"id": chat},
+                                             "message": {"message_id": 3, "chat": {"id": chat, "type": "private"}}}})
+    return list(BOT_CALLS)
+
+
+def test_start_greets_in_khmer_and_english_with_question_buttons(client):
+    calls = send(8008, "/start")
+    kw = [kw for m, kw in calls if m == "sendMessage"][0]
+    assert "សូមស្វាគមន៍" in kw["text"] and "What can I help you with?" in kw["text"]
+    datas = [b.get("callback_data") for row in kw["reply_markup"]["inline_keyboard"] for b in row]
+    assert "faq:buy" in datas and "faq:human" in datas and len([d for d in datas if d and d.startswith("faq:")]) == 15
+
+
+def test_question_button_answers_in_both_languages_for_anyone(client, setup):
+    client.put("/api/admin/settings/fees", json={"buyer_markup_bps": 0, "seller_commission_bps": 1500}, headers=setup["admin"])
+    calls = press(8008, "faq:fees")
+    assert calls[0][0] == "answerCallbackQuery"
+    text = calls[1][1]["text"]
+    assert "Launch offer" in text and "$85" in text and "ថ្លៃសេវា" in text
+    assert calls[1][1]["reply_markup"]["inline_keyboard"][0][0]["callback_data"] == "faq:menu"
+    assert "15 minutes" in press(8008, "faq:qr")[1][1]["text"]
+    assert "faq:pay" in str(press(8008, "faq:menu")[1][1]["reply_markup"])
+    assert press(8008, "faq:nope")[1:] == []
+    # never reaches the team, and admin buttons still need an admin
+    assert all(kw.get("chat_id") != str(GROUP) for _, kw in press(8008, "faq:buy"))
+    assert "Only TicketNest admins" in press(8008, "ord:deliver:1")[0][1]["text"]
+
+
+def test_first_message_thanks_in_both_languages(client):
+    calls = send(5007, "hello")
+    thanks = calls[-1][1]
+    assert thanks["chat_id"] == 5007 and "We got your message" in thanks["text"] and "យើងបានទទួល" in thanks["text"]
