@@ -95,8 +95,13 @@ GREETING = ("👋 <b>សួស្តី សូមស្វាគមន៍មក�
             "តើខ្ញុំអាចជួយអ្វីបាន? ចុចលើសំណួរខាងក្រោម ឬសរសេរសាររបស់អ្នក ហើយក្រុមការងាររបស់យើងនឹងឆ្លើយអ្នកនៅទីនេះ។\n\n"
             "👋 <b>Hi, welcome to {site}!</b>\n"
             "What can I help you with? Tap a question below, or type your message and our team will answer you here.")
-GOT_IT = ("✅ យើងបានទទួលសាររបស់អ្នកហើយ។ ក្រុមការងាររបស់យើងនឹងឆ្លើយអ្នកនៅទីនេះ។ ការជជែកនេះជាឯកជន។\n\n"
-          "✅ We got your message. Our team will answer you here. This chat is private.")
+# the reply to a customer's first message: they know it reached the team, and can get an answer at once meanwhile
+GOT_IT = ("👋 <b>សួស្តី! តើខ្ញុំអាចជួយអ្វីបាន?</b>\n"
+          "✅ យើងបានទទួលសាររបស់អ្នកហើយ។ ក្រុមការងាររបស់យើងនឹងឆ្លើយអ្នកនៅទីនេះឆាប់ៗ។ ការជជែកនេះជាឯកជន។ "
+          "ខណៈពេលរង់ចាំ សូមចុចលើសំណួរខាងក្រោម ដើម្បីទទួលចម្លើយភ្លាមៗ។\n\n"
+          "👋 <b>Hi! What can I help you with?</b>\n"
+          "✅ We got your message. Our team will answer you here soon. This chat is private. "
+          "While you wait, tap a question below for an instant answer.")
 MORE = [{"text": "❓ សំណួរផ្សេងទៀត · Other questions", "callback_data": "faq:menu"}]
 
 

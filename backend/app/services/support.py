@@ -78,7 +78,7 @@ def from_customer(db: Session, msg: dict) -> None:
     if not ok:
         tg.send_now(cid, "Sorry, your message could not be sent. Please try again in a few minutes.")
     elif not recent:
-        tg.send_now(cid, faq.GOT_IT, [faq.MORE])
+        tg.send_now(cid, faq.GOT_IT, faq.menu())
 
 
 def from_admin(msg: dict) -> bool:

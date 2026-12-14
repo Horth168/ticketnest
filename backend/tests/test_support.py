@@ -100,4 +100,5 @@ def test_question_button_answers_in_both_languages_for_anyone(client, setup):
 def test_first_message_thanks_in_both_languages(client):
     calls = send(5007, "hello")
     thanks = calls[-1][1]
-    assert thanks["chat_id"] == 5007 and "We got your message" in thanks["text"] and "យើងបានទទួល" in thanks["text"]
+    assert thanks["chat_id"] == 5007 and "What can I help you with?" in thanks["text"] and "យើងបានទទួល" in thanks["text"]
+    assert "faq:buy" in str(thanks["reply_markup"])
