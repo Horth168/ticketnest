@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TicketNest Admin Guide</title>
+<style>
+@font-face { font-family: Kantumruy; src: url('../../web/node_modules/@fontsource-variable/kantumruy-pro/files/kantumruy-pro-khmer-wght-normal.woff2') format('woff2'); font-weight: 100 700; unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC; }
+@font-face { font-family: Inter; src: url('../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: Bricolage; src: url('../../web/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+:root { --ink:#16131f; --muted:#5d5870; --line:#e6e3ee; --accent:#6d3cf5; --pink:#d9468f; --soft:#f4f1fd; --warn:#b45309; --warnbg:#fff6e8; --ok:#047857; --okbg:#e9f8f1; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Inter, Kantumruy, sans-serif; color: var(--ink); font-size: 9.3pt; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.km, .km * { font-family: Kantumruy, Inter, sans-serif; line-height: 1.65; }
+.page { width: 210mm; height: 297mm; padding: 16mm 15mm 14mm; position: relative; overflow: hidden; page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.foot { position: absolute; left: 15mm; right: 15mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: #9a95ab; }
+h1, h2, h3 { font-family: Bricolage, Kantumruy, Inter, sans-serif; margin: 0; letter-spacing: -.01em; }
+.sec { display: flex; align-items: center; gap: 10px; margin-bottom: 4mm; }
+.num { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--pink)); color: #fff; display: grid; place-items: center; font: 700 13pt Bricolage, sans-serif; flex: none; }
+.sec h2 { font-size: 19pt; line-height: 1.1; }
+.sec .kmh { font-size: 12pt; color: var(--accent); font-weight: 600; line-height: 1.4; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.col-en, .col-km { min-width: 0; }
+.tag { display: inline-block; font-size: 7pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; margin-bottom: 2mm; }
+p { margin: 0 0 2.2mm; }
+ol, ul { margin: 0 0 2.5mm; padding-left: 5mm; }
+li { margin: 0 0 1.2mm; }
+.km li, .km p { font-size: 8.9pt; }
+b, strong { font-weight: 650; }
+.btn { display: inline-block; font-weight: 650; font-size: .92em; border: 1px solid #cfc8e6; background: #fff; border-radius: 6px; padding: 0 5px; white-space: nowrap; }
+.btn.p { background: linear-gradient(135deg, var(--accent), var(--pink)); color: #fff; border-color: transparent; }
+.btn.r { color: #be123c; border-color: #fbc5d0; background: #fff1f3; }
+.shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 6px 18px rgba(40, 20, 90, .08); margin: 3mm 0 1.5mm; background: #f6f6f8; }
+.shot img { display: block; width: 123.97%; margin-left: -23.97%; height: auto; }
+.shot.full img { width: 100%; margin-left: 0; }
+.cap { font-size: 7.8pt; color: var(--muted); margin-bottom: 3mm; }
+.cap .km { font-size: 7.8pt; }
+.box { border-radius: 10px; padding: 3mm 4mm; margin: 2.5mm 0; font-size: 9.2pt; }
+.box.warn { background: var(--warnbg); border: 1px solid #f6d9a8; }
+.box.ok { background: var(--okbg); border: 1px solid #b7e6d0; }
+.box.info { background: var(--soft); border: 1px solid #ddd3fb; }
+.box .t { font-weight: 700; display: block; margin-bottom: 1mm; }
+table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin: 2mm 0 3mm; }
+th, td { text-align: left; vertical-align: top; padding: 1.6mm 2mm; border-bottom: 1px solid var(--line); }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+td .km { font-size: 8.6pt; }
+.pill { display: inline-block; border-radius: 99px; padding: 0 7px; font-size: 8pt; font-weight: 650; white-space: nowrap; }
+.pill.y { background: var(--warnbg); color: var(--warn); } .pill.g { background: var(--okbg); color: var(--ok); }
+.pill.v { background: var(--soft); color: var(--accent); } .pill.x { background: #f1f0f4; color: #6b6780; } .pill.r { background: #fff1f3; color: #be123c; }
+/* flow */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0; }
+.step { border: 1px solid var(--line); border-radius: 12px; padding: 3mm; position: relative; background: #fff; min-height: 34mm; }
+.step .n { font: 700 8pt Inter; color: #fff; background: var(--accent); border-radius: 99px; padding: 1px 7px; display: inline-block; margin-bottom: 1.5mm; }
+.step .who { font-size: 7pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--pink); }
+.step b { display: block; font-size: 9.5pt; margin: .5mm 0; }
+.step .km { font-size: 8.4pt; color: var(--muted); line-height: 1.55; }
+/* telegram mock */
+.tg { background: #dfe9f3 url() ; border-radius: 12px; padding: 3mm; }
+.bubble { background: #fff; border-radius: 10px 10px 10px 3px; padding: 2.5mm 3mm; font-size: 8.4pt; line-height: 1.45; max-width: 100%; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.bubble .h { font-weight: 700; }
+.kbd { display: grid; gap: 1.2mm; margin-top: 1.2mm; }
+.kbd div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.2mm; }
+.kbd span { background: rgba(255,255,255,.75); border-radius: 7px; text-align: center; font-size: 7.8pt; font-weight: 600; padding: 1.4mm 1mm; color: #2a5885; }
+.reply { background: #effdde; border-radius: 10px 10px 3px 10px; padding: 2.5mm 3mm; font-size: 8.4pt; margin: 2mm 0 0 15%; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+.reply .q { border-left: 2px solid #4fae4e; padding-left: 2mm; color: #4a7a3a; font-size: 7.6pt; margin-bottom: 1mm; }
+/* cover */
+.cover { background: radial-gradient(120% 70% at 90% 0%, #3b1d8f 0%, #150b34 55%, #0b0720 100%); color: #fff; padding: 22mm 18mm; }
+.cover .logo { display: flex; align-items: center; gap: 10px; font: 700 18pt Bricolage; }
+.cover .logo i { width: 38px; height: 38px; border-radius: 10px; background: #fff; color: #0b0720; display: grid; place-items: center; font-style: normal; font-size: 18pt; }
+.cover .logo em { font-style: normal; color: #a98bff; }
+.cover h1 { font-size: 46pt; line-height: 1.02; margin-top: 52mm; }
+.cover h1 span { background: linear-gradient(90deg, #a98bff, #ff7ab8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cover .kmt { font-size: 22pt; font-weight: 700; margin-top: 5mm; line-height: 1.5; }
+.cover .sub { font-size: 12pt; color: #cfc6f2; margin-top: 8mm; max-width: 140mm; }
+.cover .sub.km { font-size: 11pt; }
+.cover .meta { position: absolute; left: 18mm; bottom: 18mm; right: 18mm; display: flex; justify-content: space-between; font-size: 9pt; color: #a79fcb; border-top: 1px solid rgba(255,255,255,.15); padding-top: 5mm; }
+.glow { position: absolute; right: -40mm; top: 70mm; width: 150mm; height: 150mm; border-radius: 50%; background: radial-gradient(circle, rgba(217,70,143,.35), transparent 65%); }
+.toc { columns: 2; column-gap: 8mm; margin-top: 3mm; }
+.toc div { break-inside: avoid; display: flex; gap: 3mm; padding: 2mm 0; border-bottom: 1px dashed var(--line); font-size: 10pt; }
+.toc .n { font-weight: 700; color: var(--accent); width: 6mm; }
+.toc .km { font-size: 9pt; color: var(--muted); display: block; }
+.rules { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-top: 3mm; }
+.rule { border-radius: 12px; padding: 3.5mm; background: var(--soft); border: 1px solid #e3dafc; }
+.rule b { display: block; font-size: 10pt; }
+.rule .km { font-size: 9pt; color: #403a55; }
+.check { list-style: none; padding: 0; }
+.check li { padding-left: 6mm; position: relative; }
+.check li::before { content: ''; position: absolute; left: 0; top: 1.3mm; width: 3.2mm; height: 3.2mm; border: 1.5px solid var(--accent); border-radius: 3px; }
+.small { font-size: 8.6pt; color: var(--muted); }
+.lead { font-size: 10.5pt; color: #2d2840; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 3mm 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="page cover">
+  <div class="glow"></div>
+  <div class="logo"><i>T</i><span>Ticket<em>Nest</em></span></div>
+  <h1>Admin<br><span>Guide</span></h1>
+  <div class="kmt km">មគ្គុទ្ទេសក៍សម្រាប់អ្នកគ្រប់គ្រង</div>
+  <p class="sub">How the admin dashboard works, step by step: approving tickets, confirming payments, delivering tickets, paying sellers and answering customers on Telegram.</p>
+  <p class="sub km">របៀបប្រើផ្ទាំងគ្រប់គ្រង មួយជំហានម្តងៗ៖ ការអនុម័តសំបុត្រ ការបញ្ជាក់ការបង់ប្រាក់ ការប្រគល់សំបុត្រ ការទូទាត់ឱ្យអ្នកលក់ និងការឆ្លើយតបអតិថិជននៅលើ Telegram។</p>
+  <div class="meta"><span>Version 1 · December 2026</span><span>For TicketNest staff only · សម្រាប់បុគ្គលិក TicketNest ប៉ុណ្ណោះ</span></div>
+</section>
+
+<!-- ============ CONTENTS + RULES ============ -->
+<section class="page">
+  <div class="sec"><div><h2>Contents</h2><div class="kmh km">មាតិកា</div></div></div>
+  <div class="toc">
+    <div><span class="n">1</span><span>How TicketNest works<span class="km">TicketNest ដំណើរការយ៉ាងដូចម្តេច</span></span></div>
+    <div><span class="n">2</span><span>Signing in and the menu<span class="km">ការចូលប្រើ និងម៉ឺនុយ</span></span></div>
+    <div><span class="n">3</span><span>Overview: your to-do list<span class="km">ទិដ្ឋភាពទូទៅ៖ បញ្ជីការងារ</span></span></div>
+    <div><span class="n">4</span><span>Listings: approve seller tickets<span class="km">ការដាក់លក់៖ អនុម័តសំបុត្ររបស់អ្នកលក់</span></span></div>
+    <div><span class="n">5</span><span>Orders and order status<span class="km">ការបញ្ជាទិញ និងស្ថានភាព</span></span></div>
+    <div><span class="n">6</span><span>Delivering a ticket<span class="km">ការប្រគល់សំបុត្រ</span></span></div>
+    <div><span class="n">7</span><span>Payments (KHQR / ABA PayWay)<span class="km">ការទូទាត់ (KHQR / ABA PayWay)</span></span></div>
+    <div><span class="n">8</span><span>Problems, cancels and refunds<span class="km">បញ្ហា ការបោះបង់ និងការសងប្រាក់</span></span></div>
+    <div><span class="n">9</span><span>Paying sellers (withdrawals)<span class="km">ការទូទាត់ឱ្យអ្នកលក់ (ការដកប្រាក់)</span></span></div>
+    <div><span class="n">10</span><span>Concerts, requests and artists<span class="km">ការប្រគុំតន្ត្រី សំណើ និងសិល្បករ</span></span></div>
+    <div><span class="n">11</span><span>Users, reviews, reports, logs<span class="km">អ្នកប្រើ មតិ របាយការណ៍ កំណត់ហេតុ</span></span></div>
+    <div><span class="n">12</span><span>Settings and backups (admins only)<span class="km">ការកំណត់ និងការបម្រុងទុក</span></span></div>
+    <div><span class="n">13</span><span>Telegram: alerts, buttons, commands<span class="km">Telegram៖ ការជូនដំណឹង ប៊ូតុង ពាក្យបញ្ជា</span></span></div>
+    <div><span class="n">14</span><span>Private customer support<span class="km">ជំនួយអតិថិជនឯកជន</span></span></div>
+    <div><span class="n">15</span><span>Daily checklist and quick fixes<span class="km">បញ្ជីប្រចាំថ្ងៃ និងដំណោះស្រាយរហ័ស</span></span></div>
+  </div>
+
+  <div class="sec" style="margin-top:5mm"><div><h2>The 6 golden rules</h2><div class="kmh km">ច្បាប់មាស ៦</div></div></div>
+  <div class="rules">
+    <div class="rule"><b>1. Money first, ticket second.</b>Never send a ticket until the order says <span class="pill g">Paid</span>.<div class="km">១. ប្រាក់មុន សំបុត្រក្រោយ។ កុំផ្ញើសំបុត្រ រហូតដល់ការបញ្ជាទិញបង្ហាញថា «បានបង់»។</div></div>
+    <div class="rule"><b>2. Never trust a screenshot of a payment.</b>Only the ABA PayWay message or your own bank app proves money arrived.<div class="km">២. កុំជឿរូបថតអេក្រង់នៃការបង់ប្រាក់។ មានតែសារ ABA PayWay ឬកម្មវិធីធនាគាររបស់អ្នកទេ ដែលបញ្ជាក់ថាប្រាក់ចូលពិតប្រាកដ។</div></div>
+    <div class="rule"><b>3. One Trx ID = one order.</b>A bank transaction ID can confirm only one payment, ever.<div class="km">៣. លេខ Trx ID មួយ = ការបញ្ជាទិញមួយ។ លេខប្រតិបត្តិការធនាគារមួយ អាចបញ្ជាក់ការបង់ប្រាក់បានតែម្តងប៉ុណ្ណោះ។</div></div>
+    <div class="rule"><b>4. Check the proof before approving.</b>Ticket proof and purchase receipt must match the concert, seat and price.<div class="km">៤. ពិនិត្យភស្តុតាងមុននឹងអនុម័ត។ ភស្តុតាងសំបុត្រ និងបង្កាន់ដៃទិញ ត្រូវតែត្រូវនឹងការប្រគុំតន្ត្រី កៅអី និងតម្លៃ។</div></div>
+    <div class="rule"><b>5. Always press the button.</b>After you do something outside the app (send a ticket, pay a seller), record it in the app so everyone sees it.<div class="km">៥. ចុចប៊ូតុងជានិច្ច។ បន្ទាប់ពីធ្វើការងារនៅខាងក្រៅកម្មវិធី (ផ្ញើសំបុត្រ បង់ប្រាក់ឱ្យអ្នកលក់) សូមកត់ត្រាក្នុងកម្មវិធី ដើម្បីឱ្យអ្នកផ្សេងឃើញ។</div></div>
+    <div class="rule"><b>6. Keep customer data private.</b>Never share names, phone numbers, tickets or payout details outside the admin group.<div class="km">៦. រក្សាទិន្នន័យអតិថិជនជាឯកជន។ កុំចែករំលែកឈ្មោះ លេខទូរស័ព្ទ សំបុត្រ ឬព័ត៌មានទទួលប្រាក់ ទៅក្រៅក្រុមអ្នកគ្រប់គ្រង។</div></div>
+  </div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>2</span></div>
+</section>
+
+<!-- ============ 1 HOW IT WORKS ============ -->
+<section class="page">
+  <div class="sec"><div class="num">1</div><div><h2>How TicketNest works</h2><div class="kmh km">TicketNest ដំណើរការយ៉ាងដូចម្តេច</div></div></div>
+  <p class="lead">TicketNest is a safe middle person between fans. Sellers list tickets, our team checks them, buyers pay with KHQR, and we send the ticket on Telegram. The seller gets paid after the concert.</p>
+  <p class="lead km">TicketNest ជាអ្នកកណ្តាលដែលមានសុវត្ថិភាពរវាងអ្នកគាំទ្រ។ អ្នកលក់ដាក់លក់សំបុត្រ ក្រុមការងាររបស់យើងពិនិត្យ អ្នកទិញបង់ប្រាក់តាម KHQR ហើយយើងផ្ញើសំបុត្រតាម Telegram។ អ្នកលក់ទទួលបានប្រាក់ក្រោយការប្រគុំតន្ត្រី។</p>
+
+  <div class="flow">
+    <div class="step"><span class="n">1</span><div class="who">Seller</div><b>Lists a ticket with proof and receipt</b><div class="km">អ្នកលក់ដាក់លក់សំបុត្រ ជាមួយភស្តុតាង និងបង្កាន់ដៃ</div></div>
+    <div class="step"><span class="n">2</span><div class="who">Admin</div><b>Checks and approves the listing</b><div class="km">អ្នកគ្រប់គ្រងពិនិត្យ និងអនុម័តការដាក់លក់</div></div>
+    <div class="step"><span class="n">3</span><div class="who">System</div><b>Ticket goes on sale; fans are notified</b><div class="km">សំបុត្រចាប់ផ្តើមលក់ អ្នកគាំទ្រទទួលបានដំណឹង</div></div>
+    <div class="step"><span class="n">4</span><div class="who">Buyer</div><b>Checks out; tickets are held for 15 min</b><div class="km">អ្នកទិញចុចទិញ សំបុត្រត្រូវបានរក្សាទុក ១៥ នាទី</div></div>
+    <div class="step"><span class="n">5</span><div class="who">Buyer</div><b>Pays the KHQR in any bank app</b><div class="km">អ្នកទិញបង់ KHQR តាមកម្មវិធីធនាគារណាមួយ</div></div>
+    <div class="step"><span class="n">6</span><div class="who">System</div><b>ABA PayWay message confirms the order automatically</b><div class="km">សារ ABA PayWay បញ្ជាក់ការបញ្ជាទិញដោយស្វ័យប្រវត្តិ</div></div>
+    <div class="step"><span class="n">7</span><div class="who">Admin</div><b>Gets the ticket from the seller, sends it to the buyer, marks delivered</b><div class="km">យកសំបុត្រពីអ្នកលក់ ផ្ញើទៅអ្នកទិញ ហើយកត់ថាបានប្រគល់</div></div>
+    <div class="step"><span class="n">8</span><div class="who">Admin</div><b>After the concert the seller's money is released; pay their withdrawal</b><div class="km">ក្រោយការប្រគុំតន្ត្រី ប្រាក់អ្នកលក់ត្រូវបានដោះលែង បង់តាមសំណើដកប្រាក់</div></div>
+  </div>
+
+  <div class="cols" style="margin-top:4mm">
+    <div class="col-en"><span class="tag">Money example</span>
+      <table><tr><td>Seller lists at</td><td><b>$100</b></td></tr><tr><td>Buyer pays (buyer markup, now 0%)</td><td><b>$100</b></td></tr><tr><td>Seller commission (now 15%)</td><td>−$15</td></tr><tr><td>Seller receives</td><td><b>$85</b></td></tr><tr><td>TicketNest keeps</td><td><b>$15</b></td></tr></table>
+      <p class="small">Rates are set in Settings → Fees and can change. Every price is calculated by the server, never typed by hand.</p></div>
+    <div class="col-km km"><span class="tag">ឧទាហរណ៍ប្រាក់</span>
+      <table><tr><td>អ្នកលក់ដាក់តម្លៃ</td><td><b>$100</b></td></tr><tr><td>អ្នកទិញបង់ (ថ្លៃបន្ថែមអ្នកទិញ ឥឡូវ 0%)</td><td><b>$100</b></td></tr><tr><td>កម្រៃជើងសារអ្នកលក់ (ឥឡូវ 15%)</td><td>−$15</td></tr><tr><td>អ្នកលក់ទទួលបាន</td><td><b>$85</b></td></tr><tr><td>TicketNest ទទួលបាន</td><td><b>$15</b></td></tr></table>
+      <p class="small">អត្រាទាំងនេះកំណត់នៅ ការកំណត់ → ថ្លៃសេវា ហើយអាចប្តូរបាន។ តម្លៃទាំងអស់គណនាដោយម៉ាស៊ីនមេ មិនមែនវាយដោយដៃទេ។</p></div>
+  </div>
+  <div class="box info"><span class="t">Seller protection and buyer protection · ការការពារអ្នកលក់ និងអ្នកទិញ</span>
+    The seller's money stays <b>pending</b> until 48 hours after the concert starts. A buyer can report a problem until 6 hours after the start; a report freezes the seller's money until an admin decides.
+    <div class="km">ប្រាក់របស់អ្នកលក់ស្ថិតក្នុងស្ថានភាព <b>រង់ចាំ</b> រហូតដល់ ៤៨ ម៉ោងក្រោយការប្រគុំតន្ត្រីចាប់ផ្តើម។ អ្នកទិញអាចរាយការណ៍បញ្ហាបានរហូតដល់ ៦ ម៉ោងក្រោយការចាប់ផ្តើម។ របាយការណ៍នឹងបង្កកប្រាក់អ្នកលក់ រហូតដល់អ្នកគ្រប់គ្រងសម្រេច។</div></div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>3</span></div>
+</section>
+
+<!-- ============ 2 SIGN IN + MENU ============ -->
+<section class="page">
+  <div class="sec"><div class="num">2</div><div><h2>Signing in and the menu</h2><div class="kmh km">ការចូលប្រើ និងម៉ឺនុយ</div></div></div>
+  <div class="cols">
+    <div class="col-en">
+      <ol>
+        <li>Open <b>ticketnest-web.onrender.com</b> and sign in with your staff account.</li>
+        <li>Open the menu and tap <b>Admin</b>, or go to <b>/admin</b>.</li>
+        <li>Switch the language at the bottom left: <span class="btn">EN</span> or <span class="btn">ខ្មែរ</span>.</li>
+        <li>Join the private <b>TicketNest admin group</b> on Telegram. Alerts and quick buttons arrive there.</li>
+      </ol>
+      <p><b>Staff</b> can do daily work. <b>Admins</b> also see Settings, Backups and the Audit log.</p>
+    </div>
+    <div class="col-km km">
+      <ol>
+        <li>បើក <b>ticketnest-web.onrender.com</b> ហើយចូលដោយគណនីបុគ្គលិករបស់អ្នក។</li>
+        <li>បើកម៉ឺនុយ ហើយចុច <b>Admin</b> ឬចូលទៅ <b>/admin</b>។</li>
+        <li>ប្តូរភាសានៅខាងក្រោមឆ្វេង៖ <span class="btn">EN</span> ឬ <span class="btn">ខ្មែរ</span>។</li>
+        <li>ចូលរួម <b>ក្រុមអ្នកគ្រប់គ្រង TicketNest</b> ឯកជននៅលើ Telegram។ ការជូនដំណឹង និងប៊ូតុងរហ័សនឹងមកដល់ទីនោះ។</li>
+      </ol>
+      <p><b>បុគ្គលិក</b> អាចធ្វើការងារប្រចាំថ្ងៃ។ <b>អ្នកគ្រប់គ្រង</b> អាចមើលឃើញ ការកំណត់ ការបម្រុងទុក និងកំណត់ហេតុសកម្មភាពផងដែរ។</p>
+    </div>
+  </div>
+  <div class="shot full" style="aspect-ratio:2560/1000"><img src="img/overview-km.png"></div>
+  <div class="cap">The admin dashboard in Khmer. The menu on the left is grouped: Sales, Catalogue, People &amp; reports, System. · <span class="km">ផ្ទាំងគ្រប់គ្រងជាភាសាខ្មែរ។ ម៉ឺនុយខាងឆ្វេងបែងចែកជាក្រុម៖ ការលក់ កាតាឡុក មនុស្ស និងរបាយការណ៍ ប្រព័ន្ធ។</span></div>
+  <table>
+    <tr><th>Menu</th><th>What it is for</th><th class="km">សម្រាប់អ្វី</th></tr>
+    <tr><td><b>Orders</b><br><span class="km">ការបញ្ជាទិញ</span></td><td>Every purchase; deliver tickets here</td><td class="km">ការទិញទាំងអស់ ប្រគល់សំបុត្រនៅទីនេះ</td></tr>
+    <tr><td><b>Payments</b><br><span class="km">ការទូទាត់</span></td><td>Bank messages and whether they matched an order</td><td class="km">សារធនាគារ និងថាតើវាត្រូវនឹងការបញ្ជាទិញឬអត់</td></tr>
+    <tr><td><b>Withdrawals</b><br><span class="km">ការដកប្រាក់</span></td><td>Sellers asking for their money</td><td class="km">អ្នកលក់ស្នើសុំប្រាក់របស់ពួកគេ</td></tr>
+    <tr><td><b>Listings</b><br><span class="km">ការដាក់លក់</span></td><td>Tickets from sellers; approve or reject</td><td class="km">សំបុត្រពីអ្នកលក់ អនុម័ត ឬបដិសេធ</td></tr>
+    <tr><td><b>Concerts / Concert requests / Artists</b></td><td>The events on the site, and requests to add new ones</td><td class="km">ព្រឹត្តិការណ៍នៅលើគេហទំព័រ និងសំណើបន្ថែមថ្មី</td></tr>
+    <tr><td><b>Users / Reviews / Reports</b></td><td>Accounts, customer reviews, sales numbers</td><td class="km">គណនី មតិអតិថិជន តួលេខលក់</td></tr>
+  </table>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>4</span></div>
+</section>
+
+<!-- ============ 3 OVERVIEW ============ -->
+<section class="page">
+  <div class="sec"><div class="num">3</div><div><h2>Overview: your to-do list</h2><div class="kmh km">ទិដ្ឋភាពទូទៅ៖ បញ្ជីការងាររបស់អ្នក</div></div></div>
+  <div class="shot" style="aspect-ratio:2065/1300"><img src="img/overview.png"></div>
+  <div class="cap">Sample data. The orange chips at the top are the work waiting for you. · <span class="km">ទិន្នន័យគំរូ។ ប៊ូតុងពណ៌ទឹកក្រូចនៅខាងលើ គឺការងារដែលកំពុងរង់ចាំអ្នក។</span></div>
+  <div class="cols">
+    <div class="col-en">
+      <p><b>Start every shift here.</b> Tap an orange chip to jump straight to the work:</p>
+      <ul>
+        <li><span class="pill y">listings to review</span> sellers waiting for approval</li>
+        <li><span class="pill y">paid orders to deliver</span> buyers waiting for their ticket</li>
+        <li><span class="pill y">withdrawals to pay</span> sellers waiting for money</li>
+        <li><span class="pill y">payments to reconcile</span> money that came in but did not match an order</li>
+      </ul>
+      <p>The cards show tickets sold, total sales, TicketNest revenue and orders to deliver. <span class="btn">Send report to Telegram</span> posts today's numbers to the admin group.</p>
+      <p>When there are no orange chips, nothing is waiting.</p>
+    </div>
+    <div class="col-km km">
+      <p><b>ចាប់ផ្តើមវេនការងារនីមួយៗនៅទីនេះ។</b> ចុចលើប៊ូតុងពណ៌ទឹកក្រូច ដើម្បីទៅកាន់ការងារភ្លាមៗ៖</p>
+      <ul>
+        <li><b>listings to review</b> អ្នកលក់កំពុងរង់ចាំការអនុម័ត</li>
+        <li><b>paid orders to deliver</b> អ្នកទិញកំពុងរង់ចាំសំបុត្រ</li>
+        <li><b>withdrawals to pay</b> អ្នកលក់កំពុងរង់ចាំប្រាក់</li>
+        <li><b>payments to reconcile</b> ប្រាក់ដែលចូលមក ប៉ុន្តែមិនត្រូវនឹងការបញ្ជាទិញណាមួយ</li>
+      </ul>
+      <p>កាតបង្ហាញចំនួនសំបុត្រដែលបានលក់ ការលក់សរុប ចំណូល TicketNest និងការបញ្ជាទិញដែលត្រូវប្រគល់។ <span class="btn">ផ្ញើរបាយការណ៍ទៅ Telegram</span> ផ្ញើតួលេខថ្ងៃនេះទៅក្រុមអ្នកគ្រប់គ្រង។</p>
+      <p>ពេលគ្មានប៊ូតុងពណ៌ទឹកក្រូច មានន័យថាគ្មានការងាររង់ចាំទេ។</p>
+    </div>
+  </div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>5</span></div>
+</section>
+
+<!-- ============ 4 LISTINGS ============ -->
+<section class="page">
+  <div class="sec"><div class="num">4</div><div><h2>Listings: approve seller tickets</h2><div class="kmh km">ការដាក់លក់៖ អនុម័តសំបុត្ររបស់អ្នកលក់</div></div></div>
+  <div class="shot" style="aspect-ratio:2065/1000"><img src="img/listing.png"></div>
+  <div class="cap">A listing waiting for approval (sample). Proof and receipt are on the left; the buttons are on the right. · <span class="km">ការដាក់លក់កំពុងរង់ចាំការអនុម័ត (គំរូ)។ ភស្តុតាង និងបង្កាន់ដៃនៅខាងឆ្វេង ប៊ូតុងនៅខាងស្តាំ។</span></div>
+  <div class="cols">
+    <div class="col-en">
+      <p><b>Listings → Pending</b>, open a listing, then check:</p>
+      <ol>
+        <li><b>Ticket proof</b>: a real ticket for this concert (the QR may be hidden, that is normal).</li>
+        <li><b>Purchase receipt</b>: shows the seller bought it (official site, date, price).</li>
+        <li><b>Details</b>: category, seat, show day and quantity match the proof.</li>
+        <li><b>Price</b>: not unreasonably above face value.</li>
+        <li><b>Payout</b>: the seller's bank name, account and payout QR are filled in.</li>
+      </ol>
+      <p>Everything is correct → <span class="btn p">Approve &amp; publish</span>. The ticket goes on sale and fans who tapped "Notify me" get a message.</p>
+      <p>Something is wrong → <span class="btn r">Reject</span> and write a clear reason. The seller sees it.</p>
+      <p>Other buttons: <span class="btn">Edit price / quantity</span>, <span class="btn">Disable (hide)</span>, <span class="btn">Mark tickets sold (offline)</span>. If you see <b>Possible duplicate of #…</b>, compare both listings before approving.</p>
+    </div>
+    <div class="col-km km">
+      <p><b>ការដាក់លក់ → កំពុងរង់ចាំ</b> បើកការដាក់លក់មួយ រួចពិនិត្យ៖</p>
+      <ol>
+        <li><b>ភស្តុតាងសំបុត្រ</b>៖ សំបុត្រពិតសម្រាប់ការប្រគុំតន្ត្រីនេះ (QR អាចត្រូវបានលាក់ នោះជារឿងធម្មតា)។</li>
+        <li><b>បង្កាន់ដៃទិញ</b>៖ បង្ហាញថាអ្នកលក់បានទិញវា (គេហទំព័រផ្លូវការ កាលបរិច្ឆេទ តម្លៃ)។</li>
+        <li><b>ព័ត៌មានលម្អិត</b>៖ ប្រភេទ កៅអី ថ្ងៃសម្តែង និងចំនួន ត្រូវនឹងភស្តុតាង។</li>
+        <li><b>តម្លៃ</b>៖ មិនខ្ពស់ពេកលើសតម្លៃដើម។</li>
+        <li><b>ការទូទាត់ឱ្យអ្នកលក់</b>៖ ឈ្មោះធនាគារ គណនី និង QR ទទួលប្រាក់ ត្រូវបានបំពេញ។</li>
+      </ol>
+      <p>ត្រឹមត្រូវទាំងអស់ → <span class="btn p">អនុម័ត និងផ្សាយ</span>។ សំបុត្រចាប់ផ្តើមលក់ ហើយអ្នកគាំទ្រដែលបានចុច «Notify me» នឹងទទួលបានសារ។</p>
+      <p>មានអ្វីខុស → <span class="btn r">បដិសេធ</span> ហើយសរសេរមូលហេតុឱ្យច្បាស់។ អ្នកលក់នឹងឃើញវា។</p>
+      <p>ប៊ូតុងផ្សេងទៀត៖ <span class="btn">កែតម្លៃ / ចំនួន</span>, <span class="btn">បិទ (លាក់)</span>, <span class="btn">Mark tickets sold (offline)</span>។ ប្រសិនបើឃើញ <b>Possible duplicate of #…</b> សូមប្រៀបធៀបការដាក់លក់ទាំងពីរ មុននឹងអនុម័ត។</p>
+    </div>
+  </div>
+  <div class="box ok"><span class="t">Faster on Telegram · លឿនជាងនៅលើ Telegram</span>Every new listing also arrives in the admin group with <b>✅ Approve</b>, <b>❌ Reject</b>, <b>📎 Proof &amp; receipt</b> and <b>👤 Seller &amp; payout QR</b> buttons. <span class="km">ការដាក់លក់ថ្មីនីមួយៗ ក៏មកដល់ក្រុមអ្នកគ្រប់គ្រងផងដែរ ជាមួយប៊ូតុងទាំងនេះ។</span></div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>6</span></div>
+</section>
+
+<!-- ============ 5 ORDERS + STATUS ============ -->
+<section class="page">
+  <div class="sec"><div class="num">5</div><div><h2>Orders and order status</h2><div class="kmh km">ការបញ្ជាទិញ និងស្ថានភាព</div></div></div>
+  <div class="shot" style="aspect-ratio:2065/900"><img src="img/orders.png"></div>
+  <div class="cap">The Orders list (sample). Use the tabs to filter by status, or search by order number, name or email. · <span class="km">បញ្ជីការបញ្ជាទិញ (គំរូ)។ ប្រើផ្ទាំងដើម្បីតម្រងតាមស្ថានភាព ឬស្វែងរកតាមលេខការបញ្ជាទិញ ឈ្មោះ ឬអ៊ីមែល។</span></div>
+  <table>
+    <tr><th style="width:22%">Status</th><th>What it means / what you do</th><th class="km">អត្ថន័យ / អ្វីដែលត្រូវធ្វើ</th></tr>
+    <tr><td><span class="pill x">Awaiting payment</span><br><span class="km">រង់ចាំការបង់ប្រាក់</span></td><td>The buyer has a KHQR open (15 min). Do nothing. If time runs out the order cancels itself and the tickets go back on sale.</td><td class="km">អ្នកទិញមាន KHQR បើក (១៥ នាទី)។ មិនបាច់ធ្វើអ្វីទេ។ បើអស់ម៉ោង ការបញ្ជាទិញនឹងបោះបង់ដោយខ្លួនឯង ហើយសំបុត្រត្រឡប់មកលក់វិញ។</td></tr>
+    <tr><td><span class="pill g">Paid</span><br><span class="km">បានបង់</span></td><td>Money is confirmed. <b>Deliver the ticket now</b> (section 6).</td><td class="km">ប្រាក់ត្រូវបានបញ្ជាក់។ <b>ប្រគល់សំបុត្រឥឡូវនេះ</b> (ផ្នែកទី ៦)។</td></tr>
+    <tr><td><span class="pill v">Preparing</span> · <span class="pill v">Awaiting delivery</span></td><td>Optional steps to show the buyer you are working on it (for example, waiting for the seller).</td><td class="km">ជំហានជម្រើស ដើម្បីបង្ហាញអ្នកទិញថាអ្នកកំពុងធ្វើការ (ឧ. កំពុងរង់ចាំអ្នកលក់)។</td></tr>
+    <tr><td><span class="pill g">Delivered</span><br><span class="km">បានប្រគល់</span></td><td>The buyer has the ticket. The seller's money waits for the payout time after the concert.</td><td class="km">អ្នកទិញមានសំបុត្រហើយ។ ប្រាក់អ្នកលក់រង់ចាំដល់ពេលទូទាត់ក្រោយការប្រគុំតន្ត្រី។</td></tr>
+    <tr><td><span class="pill g">Completed</span><br><span class="km">បានបញ្ចប់</span></td><td>Concert done, seller paid out. Nothing left to do.</td><td class="km">ការប្រគុំតន្ត្រីចប់ អ្នកលក់ទទួលបានប្រាក់។ គ្មានអ្វីត្រូវធ្វើទៀតទេ។</td></tr>
+    <tr><td><span class="pill x">Cancelled</span><br><span class="km">បានបោះបង់</span></td><td>Not paid in time, cancelled by the buyer, or cancelled by an admin.</td><td class="km">មិនបានបង់ទាន់ពេល បោះបង់ដោយអ្នកទិញ ឬដោយអ្នកគ្រប់គ្រង។</td></tr>
+    <tr><td><span class="pill r">Refunded</span><br><span class="km">បានសងប្រាក់វិញ</span></td><td>Money was sent back to the buyer and recorded (section 8).</td><td class="km">ប្រាក់ត្រូវបានផ្ញើត្រឡប់ទៅអ្នកទិញ និងកត់ត្រារួច (ផ្នែកទី ៨)។</td></tr>
+  </table>
+  <p class="small">On each order page you also see the buyer and seller, their order history, the payment reference, the invoice (<span class="btn">Email invoice again</span>), an internal note box and the full timeline. · <span class="km">នៅលើទំព័រការបញ្ជាទិញនីមួយៗ អ្នកក៏ឃើញអ្នកទិញ និងអ្នកលក់ ប្រវត្តិការបញ្ជាទិញ លេខយោងការបង់ប្រាក់ វិក្កយបត្រ ប្រអប់កំណត់ចំណាំខាងក្នុង និងប្រវត្តិពេលវេលាពេញលេញ។</span></p>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>7</span></div>
+</section>
+
+<!-- ============ 6 DELIVER ============ -->
+<section class="page">
+  <div class="sec"><div class="num">6</div><div><h2>Delivering a ticket</h2><div class="kmh km">ការប្រគល់សំបុត្រ</div></div></div>
+  <div class="shot" style="aspect-ratio:2065/1080"><img src="img/order.png"></div>
+  <div class="cap">A paid order (sample). The "Deliver the ticket" card tells you the three steps. · <span class="km">ការបញ្ជាទិញដែលបានបង់ (គំរូ)។ កាត «Deliver the ticket» ប្រាប់អ្នកពីជំហានទាំងបី។</span></div>
+  <div class="cols">
+    <div class="col-en">
+      <ol>
+        <li><b>Get the ticket from the seller.</b> The seller is asked automatically by email and the TicketNest bot to upload the full ticket. When it arrives you see <b>Ticket received from the seller</b> with the file. No file yet? Press <span class="btn">Ask the seller</span> again, or message them on Telegram.</li>
+        <li><b>Message the buyer.</b> Press <span class="btn">Message buyer</span> (opens their Telegram) and send the ticket file, with a short note about the concert and seat.</li>
+        <li><b>Record it.</b> Press <span class="btn p">Mark delivered</span>, choose the delivery method, and attach the screenshot of what you sent (strongly recommended). The buyer gets an email and sees the ticket in "My tickets".</li>
+      </ol>
+      <p>While you wait for the seller, you can press <span class="btn">Mark preparing</span> or <span class="btn">Mark awaiting delivery</span> so the buyer sees progress.</p>
+    </div>
+    <div class="col-km km">
+      <ol>
+        <li><b>យកសំបុត្រពីអ្នកលក់។</b> អ្នកលក់ត្រូវបានស្នើដោយស្វ័យប្រវត្តិតាមអ៊ីមែល និងបូត TicketNest ឱ្យបង្ហោះសំបុត្រពេញ។ ពេលវាមកដល់ អ្នកនឹងឃើញ <b>Ticket received from the seller</b> ជាមួយឯកសារ។ មិនទាន់មានឯកសារ? ចុច <span class="btn">សួរអ្នកលក់</span> ម្តងទៀត ឬផ្ញើសារទៅគាត់តាម Telegram។</li>
+        <li><b>ផ្ញើសារទៅអ្នកទិញ។</b> ចុច <span class="btn">ផ្ញើសារទៅអ្នកទិញ</span> (បើក Telegram របស់គាត់) ហើយផ្ញើឯកសារសំបុត្រ ជាមួយកំណត់ចំណាំខ្លីអំពីការប្រគុំតន្ត្រី និងកៅអី។</li>
+        <li><b>កត់ត្រាវា។</b> ចុច <span class="btn p">កត់ថាបានប្រគល់</span> ជ្រើសវិធីប្រគល់ ហើយភ្ជាប់រូបថតអេក្រង់នៃអ្វីដែលអ្នកបានផ្ញើ (ណែនាំយ៉ាងខ្លាំង)។ អ្នកទិញទទួលបានអ៊ីមែល ហើយឃើញសំបុត្រក្នុង «My tickets»។</li>
+      </ol>
+      <p>ពេលកំពុងរង់ចាំអ្នកលក់ អ្នកអាចចុច <span class="btn">កត់ថាកំពុងរៀបចំ</span> ឬ <span class="btn">កត់ថារង់ចាំការប្រគល់</span> ដើម្បីឱ្យអ្នកទិញឃើញដំណើរការ។</p>
+    </div>
+  </div>
+  <div class="box warn"><span class="t">Important · សំខាន់</span>Do not forget step 3. If you send the ticket but do not press Mark delivered, the buyer keeps asking, the order stays on the to-do list and the seller is not scheduled for payment.
+  <div class="km">កុំភ្លេចជំហានទី ៣។ ប្រសិនបើអ្នកផ្ញើសំបុត្រ ប៉ុន្តែមិនចុច កត់ថាបានប្រគល់ អ្នកទិញនឹងបន្តសួរ ការបញ្ជាទិញនៅតែក្នុងបញ្ជីការងារ ហើយអ្នកលក់មិនត្រូវបានកំណត់ពេលទូទាត់ទេ។</div></div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>8</span></div>
+</section>
+
+<!-- ============ 7 PAYMENTS ============ -->
+<section class="page">
+  <div class="sec"><div class="num">7</div><div><h2>Payments (KHQR / ABA PayWay)</h2><div class="kmh km">ការទូទាត់ (KHQR / ABA PayWay)</div></div></div>
+  <div class="cols">
+    <div class="col-en">
+      <p><b>Normally you do nothing.</b> Each order gets its own KHQR with the exact amount. When the buyer pays, ABA's official PayWay bot posts "$X paid … Trx ID" in our private payment group. TicketNest reads it, finds the one order with that exact amount, and marks it <span class="pill g">Paid</span>. You get a "✅ NEW ORDER" alert.</p>
+    </div>
+    <div class="col-km km">
+      <p><b>ជាធម្មតា អ្នកមិនបាច់ធ្វើអ្វីទេ។</b> ការបញ្ជាទិញនីមួយៗមាន KHQR ផ្ទាល់ខ្លួន ជាមួយចំនួនទឹកប្រាក់ពិតប្រាកដ។ ពេលអ្នកទិញបង់ បូត PayWay ផ្លូវការរបស់ ABA ផ្ញើ «$X paid … Trx ID» ក្នុងក្រុមទូទាត់ឯកជនរបស់យើង។ TicketNest អានវា រកការបញ្ជាទិញតែមួយដែលមានចំនួនទឹកប្រាក់ដូចគ្នា ហើយកត់ថា <b>បានបង់</b>។ អ្នកទទួលបានការជូនដំណឹង «✅ NEW ORDER»។</p>
+    </div>
+  </div>
+  <div class="shot" style="aspect-ratio:2065/1000"><img src="img/payments.png"></div>
+  <div class="cap">Payments page (sample, local copy, so the listener shows "off"; on the live site it shows connected). · <span class="km">ទំព័រការទូទាត់ (គំរូ)។ នៅលើគេហទំព័រពិត Listener បង្ហាញថាបានភ្ជាប់។</span></div>
+  <div class="cols">
+    <div class="col-en">
+      <p><b>When money needs you</b> (<span class="pill y">Needs attention</span>):</p>
+      <ul>
+        <li><b>Unmatched</b>: money came in but no open order has that amount. Press <span class="btn">Assign to order</span>. It lists open orders with that exact amount; check the payer name against the buyer, then confirm.</li>
+        <li><b>Two orders with the same amount</b>: the bot does not guess. In Telegram press the right <b>Confirm TN-…</b> button.</li>
+        <li><b>Late payment</b> (QR expired): it is still accepted within the grace time. After that, assign it by hand.</li>
+      </ul>
+      <p><b>Customer says "I paid" but the order is still waiting:</b> open the order and use <span class="btn">Confirm payment manually (ABA Trx ID)</span>. Type the Trx ID from the PayWay message or from <i>your</i> bank app. Only do this after you have seen the money arrive.</p>
+    </div>
+    <div class="col-km km">
+      <p><b>ពេលប្រាក់ត្រូវការអ្នក</b> (<b>ត្រូវការការយកចិត្តទុកដាក់</b>)៖</p>
+      <ul>
+        <li><b>មិនត្រូវគ្នា</b>៖ ប្រាក់ចូលមក ប៉ុន្តែគ្មានការបញ្ជាទិញបើកណាមួយមានចំនួននោះ។ ចុច <span class="btn">ភ្ជាប់ទៅការបញ្ជាទិញ</span>។ វាបង្ហាញការបញ្ជាទិញដែលមានចំនួនដូចគ្នា ពិនិត្យឈ្មោះអ្នកបង់ជាមួយអ្នកទិញ រួចបញ្ជាក់។</li>
+        <li><b>ការបញ្ជាទិញពីរមានចំនួនដូចគ្នា</b>៖ បូតមិនទាយទេ។ នៅក្នុង Telegram ចុចប៊ូតុង <b>Confirm TN-…</b> ដែលត្រឹមត្រូវ។</li>
+        <li><b>បង់យឺត</b> (QR ផុតកំណត់)៖ នៅតែទទួលយកក្នុងរយៈពេលអនុគ្រោះ។ ក្រោយពីនោះ សូមភ្ជាប់ដោយដៃ។</li>
+      </ul>
+      <p><b>អតិថិជននិយាយថា «ខ្ញុំបានបង់» ប៉ុន្តែការបញ្ជាទិញនៅតែរង់ចាំ៖</b> បើកការបញ្ជាទិញ ហើយប្រើ <span class="btn">បញ្ជាក់ការបង់ប្រាក់ដោយដៃ (ABA Trx ID)</span>។ វាយលេខ Trx ID ពីសារ PayWay ឬពីកម្មវិធីធនាគារ<i>របស់អ្នក</i>។ ធ្វើបែបនេះតែក្រោយពេលអ្នកបានឃើញប្រាក់ចូលប៉ុណ្ណោះ។</p>
+    </div>
+  </div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>9</span></div>
+</section>
+
+<!-- ============ 8 PROBLEMS / REFUNDS ============ -->
+<section class="page">
+  <div class="sec"><div class="num">8</div><div><h2>Problems, cancels and refunds</h2><div class="kmh km">បញ្ហា ការបោះបង់ និងការសងប្រាក់</div></div></div>
+  <div class="cols">
+    <div class="col-en">
+      <h3 style="font-size:12pt;margin-bottom:2mm">Buyer reported a problem</h3>
+      <p>If a buyer cannot enter the concert, they can report it until 6 hours after the start. The order shows a red <b>Buyer reported a problem</b> card and the seller's money is frozen.</p>
+      <ol>
+        <li>Read the report and the photos. Talk to the buyer and the seller.</li>
+        <li>The ticket was fine → <span class="btn">Dismiss report</span> and write what you found. The seller is paid on schedule.</li>
+        <li>The buyer is right → send the money back from your bank app, then <span class="btn r">Record refund</span>.</li>
+      </ol>
+      <h3 style="font-size:12pt;margin:4mm 0 2mm">Record refund</h3>
+      <p>First send the money back from the bank app. Then press <span class="btn r">Record refund</span>, write the reason and the bank reference. This takes back the seller's earnings and emails the buyer. Tick <b>Put the tickets back on sale</b> only if the ticket can be sold again.</p>
+      <h3 style="font-size:12pt;margin:4mm 0 2mm">Cancel order</h3>
+      <p>Use <span class="btn">Cancel order</span> only for orders that are <b>not paid</b> (for example a duplicate). Paid orders are refunded, not cancelled.</p>
+      <h3 style="font-size:12pt;margin:4mm 0 2mm">Release payout now</h3>
+      <p>Pays the seller before the normal 48-hour hold. Use it only after you are sure the buyer has entered the concert and has no problem.</p>
+    </div>
+    <div class="col-km km">
+      <h3 style="font-size:12pt;margin-bottom:2mm">អ្នកទិញបានរាយការណ៍បញ្ហា</h3>
+      <p>ប្រសិនបើអ្នកទិញមិនអាចចូលការប្រគុំតន្ត្រីបាន គាត់អាចរាយការណ៍បានរហូតដល់ ៦ ម៉ោងក្រោយការចាប់ផ្តើម។ ការបញ្ជាទិញបង្ហាញកាតក្រហម <b>Buyer reported a problem</b> ហើយប្រាក់អ្នកលក់ត្រូវបានបង្កក។</p>
+      <ol>
+        <li>អានរបាយការណ៍ និងរូបថត។ និយាយជាមួយអ្នកទិញ និងអ្នកលក់។</li>
+        <li>សំបុត្រគ្មានបញ្ហា → <span class="btn">បដិសេធរបាយការណ៍</span> ហើយសរសេរអ្វីដែលអ្នករកឃើញ។ អ្នកលក់ទទួលបានប្រាក់តាមកាលវិភាគ។</li>
+        <li>អ្នកទិញត្រូវ → ផ្ញើប្រាក់ត្រឡប់ពីកម្មវិធីធនាគាររបស់អ្នក រួចចុច <span class="btn r">កត់ត្រាការសងប្រាក់</span>។</li>
+      </ol>
+      <h3 style="font-size:12pt;margin:4mm 0 2mm">កត់ត្រាការសងប្រាក់</h3>
+      <p>ដំបូង ផ្ញើប្រាក់ត្រឡប់ពីកម្មវិធីធនាគារ។ បន្ទាប់មកចុច <span class="btn r">កត់ត្រាការសងប្រាក់</span> សរសេរមូលហេតុ និងលេខយោងធនាគារ។ វានឹងដកប្រាក់ចំណូលរបស់អ្នកលក់មកវិញ ហើយផ្ញើអ៊ីមែលទៅអ្នកទិញ។ ធីក <b>ដាក់សំបុត្រលក់ឡើងវិញ</b> តែក្នុងករណីសំបុត្រអាចលក់បានម្តងទៀតប៉ុណ្ណោះ។</p>
+      <h3 style="font-size:12pt;margin:4mm 0 2mm">បោះបង់ការបញ្ជាទិញ</h3>
+      <p>ប្រើ <span class="btn">បោះបង់ការបញ្ជាទិញ</span> តែសម្រាប់ការបញ្ជាទិញដែល<b>មិនទាន់បង់</b>ប៉ុណ្ណោះ (ឧ. ការបញ្ជាទិញស្ទួន)។ ការបញ្ជាទិញដែលបានបង់ ត្រូវសងប្រាក់ មិនមែនបោះបង់ទេ។</p>
+      <h3 style="font-size:12pt;margin:4mm 0 2mm">ទូទាត់ឱ្យអ្នកលក់ឥឡូវ</h3>
+      <p>បង់ឱ្យអ្នកលក់មុនការរង់ចាំធម្មតា ៤៨ ម៉ោង។ ប្រើតែពេលអ្នកប្រាកដថាអ្នកទិញបានចូលការប្រគុំតន្ត្រី ហើយគ្មានបញ្ហា។</p>
+    </div>
+  </div>
+  <div class="box warn"><span class="t">Money order · លំដាប់ប្រាក់</span>Bank app first, button second. The app never sends money by itself: buttons only record what you already did.
+  <div class="km">កម្មវិធីធនាគារមុន ប៊ូតុងក្រោយ។ កម្មវិធីនេះមិនដែលផ្ញើប្រាក់ដោយខ្លួនឯងទេ៖ ប៊ូតុងគ្រាន់តែកត់ត្រាអ្វីដែលអ្នកបានធ្វើរួចប៉ុណ្ណោះ។</div></div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>10</span></div>
+</section>
+
+<!-- ============ 9 WITHDRAWALS ============ -->
+<section class="page">
+  <div class="sec"><div class="num">9</div><div><h2>Paying sellers (withdrawals)</h2><div class="kmh km">ការទូទាត់ឱ្យអ្នកលក់ (ការដកប្រាក់)</div></div></div>
+  <div class="shot" style="aspect-ratio:2065/520"><img src="img/withdrawals.png"></div>
+  <div class="cap">A withdrawal request (sample). · <span class="km">សំណើដកប្រាក់ (គំរូ)។</span></div>
+  <div class="cols">
+    <div class="col-en">
+      <p>A seller's wallet has three parts: <b>pending</b> (waiting for the concert), <b>available</b> (can be withdrawn) and <b>held</b> (asked to withdraw). When they request a withdrawal it appears here and in the admin group.</p>
+      <ol>
+        <li>Open <b>Withdrawals → Pending</b>.</li>
+        <li>Press <span class="btn">Payout QR</span> (or the 💳 button in Telegram) to see the seller's bank QR, or use the name and account number shown.</li>
+        <li>Pay the exact amount from the TicketNest bank app.</li>
+        <li>Press <span class="btn p">Mark paid</span> and type the bank transfer reference. The seller is told.</li>
+      </ol>
+      <p><span class="btn">Reject</span> returns the money to the seller's available balance. Always write why (for example, the account name does not match).</p>
+    </div>
+    <div class="col-km km">
+      <p>កាបូបរបស់អ្នកលក់មានបីផ្នែក៖ <b>រង់ចាំ</b> (រង់ចាំការប្រគុំតន្ត្រី) <b>អាចប្រើបាន</b> (អាចដកបាន) និង <b>កំពុងកាន់</b> (បានស្នើដក)។ ពេលគាត់ស្នើដកប្រាក់ វានឹងបង្ហាញនៅទីនេះ និងក្នុងក្រុមអ្នកគ្រប់គ្រង។</p>
+      <ol>
+        <li>បើក <b>ការដកប្រាក់ → កំពុងរង់ចាំ</b>។</li>
+        <li>ចុច <span class="btn">QR ទទួលប្រាក់</span> (ឬប៊ូតុង 💳 ក្នុង Telegram) ដើម្បីមើល QR ធនាគាររបស់អ្នកលក់ ឬប្រើឈ្មោះ និងលេខគណនីដែលបង្ហាញ។</li>
+        <li>បង់ចំនួនពិតប្រាកដពីកម្មវិធីធនាគារ TicketNest។</li>
+        <li>ចុច <span class="btn p">កត់ថាបានបង់</span> ហើយវាយលេខយោងការផ្ទេរប្រាក់។ អ្នកលក់នឹងទទួលបានដំណឹង។</li>
+      </ol>
+      <p><span class="btn">បដិសេធ</span> ប្រគល់ប្រាក់ត្រឡប់ទៅសមតុល្យដែលអាចប្រើបានរបស់អ្នកលក់។ សូមសរសេរមូលហេតុជានិច្ច (ឧ. ឈ្មោះគណនីមិនត្រូវគ្នា)។</p>
+    </div>
+  </div>
+  <div class="box warn"><span class="t">Check the name · ពិនិត្យឈ្មោះ</span>Before you pay, check that the account name in the bank app matches the seller's payout name. If it does not, ask the seller first.
+  <div class="km">មុនពេលបង់ សូមពិនិត្យថាឈ្មោះគណនីក្នុងកម្មវិធីធនាគារ ត្រូវនឹងឈ្មោះទទួលប្រាក់របស់អ្នកលក់។ បើមិនត្រូវ សូមសួរអ្នកលក់ជាមុនសិន។</div></div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>11</span></div>
+</section>
+
+<!-- ============ 10 CONCERTS ============ -->
+<section class="page">
+  <div class="sec"><div class="num">10</div><div><h2>Concerts, requests and artists</h2><div class="kmh km">ការប្រគុំតន្ត្រី សំណើ និងសិល្បករ</div></div></div>
+  <div class="shot" style="aspect-ratio:2065/760"><img src="img/requests.png"></div>
+  <div class="cap">A concert request (sample). · <span class="km">សំណើបន្ថែមការប្រគុំតន្ត្រី (គំរូ)។</span></div>
+  <div class="cols">
+    <div class="col-en">
+      <h3 style="font-size:12pt;margin-bottom:2mm">Concert requests</h3>
+      <p>A customer wants to sell tickets for a concert we do not have yet. Customers are told to expect an answer within 2–3 hours.</p>
+      <ol>
+        <li>Open the link and check it is a <b>real, officially announced</b> concert.</li>
+        <li><span class="btn p">Review &amp; approve</span>: correct the name, venue, city, date and ticket categories, then publish. If the concert already exists, choose <b>Link to the existing concert</b>.</li>
+        <li>Not real or not allowed → <span class="btn r">Reject</span> with a reason.</li>
+      </ol>
+      <h3 style="font-size:12pt;margin:4mm 0 2mm">Concerts</h3>
+      <p><span class="btn">Add concert</span> with the official date, venue, poster and seat map. Add each ticket category with its face value. For two-day shows use <b>More show days</b>. Tick <b>Featured</b> to show it on the homepage. <span class="btn">Post to channel</span> shares it on the public Telegram channel with Buy / Sell buttons.</p>
+      <h3 style="font-size:12pt;margin:4mm 0 2mm">Artists</h3>
+      <p>Names, logos and the "Popular" flag. Add an artist before adding their first concert.</p>
+    </div>
+    <div class="col-km km">
+      <h3 style="font-size:12pt;margin-bottom:2mm">សំណើបន្ថែមការប្រគុំតន្ត្រី</h3>
+      <p>អតិថិជនចង់លក់សំបុត្រសម្រាប់ការប្រគុំតន្ត្រីដែលយើងមិនទាន់មាន។ អតិថិជនត្រូវបានប្រាប់ថានឹងទទួលបានចម្លើយក្នុងរយៈពេល ២–៣ ម៉ោង។</p>
+      <ol>
+        <li>បើកតំណ ហើយពិនិត្យថាវាជាការប្រគុំតន្ត្រី<b>ពិត ដែលបានប្រកាសជាផ្លូវការ</b>។</li>
+        <li><span class="btn p">ពិនិត្យ និងអនុម័ត</span>៖ កែឈ្មោះ ទីកន្លែង ទីក្រុង កាលបរិច្ឆេទ និងប្រភេទសំបុត្រ រួចផ្សព្វផ្សាយ។ បើការប្រគុំតន្ត្រីមានរួចហើយ សូមជ្រើស <b>ភ្ជាប់ទៅការប្រគុំតន្ត្រីដែលមានស្រាប់</b>។</li>
+        <li>មិនពិត ឬមិនអនុញ្ញាត → <span class="btn r">បដិសេធ</span> ជាមួយមូលហេតុ។</li>
+      </ol>
+      <h3 style="font-size:12pt;margin:4mm 0 2mm">ការប្រគុំតន្ត្រី</h3>
+      <p><span class="btn">បន្ថែមការប្រគុំតន្ត្រី</span> ជាមួយកាលបរិច្ឆេទផ្លូវការ ទីកន្លែង ផូស្ទ័រ និងប្លង់កៅអី។ បន្ថែមប្រភេទសំបុត្រនីមួយៗ ជាមួយតម្លៃដើម។ សម្រាប់ការសម្តែងពីរថ្ងៃ ប្រើ <b>ថ្ងៃសម្តែងបន្ថែម</b>។ ធីក <b>Featured</b> ដើម្បីបង្ហាញនៅទំព័រដើម។ <span class="btn">Post to channel</span> ចែករំលែកនៅលើឆានែល Telegram សាធារណៈ ជាមួយប៊ូតុង Buy / Sell។</p>
+      <h3 style="font-size:12pt;margin:4mm 0 2mm">សិល្បករ</h3>
+      <p>ឈ្មោះ ឡូហ្គោ និងសញ្ញា «Popular»។ បន្ថែមសិល្បករមុនពេលបន្ថែមការប្រគុំតន្ត្រីដំបូងរបស់គេ។</p>
+    </div>
+  </div>
+  <div class="box warn"><span class="t">Only real concerts · តែការប្រគុំតន្ត្រីពិតប៉ុណ្ណោះ</span>Never publish a concert that is only a rumour. Use the official date and venue. <span class="km">កុំផ្សព្វផ្សាយការប្រគុំតន្ត្រីដែលគ្រាន់តែជាពាក្យចចាមអារ៉ាម។ ប្រើកាលបរិច្ឆេទ និងទីកន្លែងផ្លូវការ។</span></div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>12</span></div>
+</section>
+
+<!-- ============ 11 USERS REVIEWS REPORTS AUDIT ============ -->
+<section class="page">
+  <div class="sec"><div class="num">11</div><div><h2>Users, reviews, reports and logs</h2><div class="kmh km">អ្នកប្រើប្រាស់ មតិ របាយការណ៍ និងកំណត់ហេតុ</div></div></div>
+  <div class="shot" style="aspect-ratio:2065/700"><img src="img/users.png"></div>
+  <table>
+    <tr><th style="width:18%">Page</th><th>English</th><th class="km">ខ្មែរ</th></tr>
+    <tr><td><b>Users</b><br><span class="km">អ្នកប្រើប្រាស់</span></td><td>Search by name, email or Telegram. See a person's orders and listings. An admin can change a role (customer, staff, admin) or disable an account that breaks the rules.</td><td class="km">ស្វែងរកតាមឈ្មោះ អ៊ីមែល ឬ Telegram។ មើលការបញ្ជាទិញ និងការដាក់លក់របស់មនុស្សម្នាក់។ អ្នកគ្រប់គ្រងអាចប្តូរតួនាទី (អតិថិជន បុគ្គលិក អ្នកគ្រប់គ្រង) ឬបិទគណនីដែលបំពានច្បាប់។</td></tr>
+    <tr><td><b>Reviews</b><br><span class="km">មតិអតិថិជន</span></td><td>Customers write reviews from the homepage. Only reviews you approve appear in the slider. Reject rude or fake ones. "Sample" reviews are only for staff preview and can never be published.</td><td class="km">អតិថិជនសរសេរមតិពីទំព័រដើម។ មានតែមតិដែលអ្នកអនុម័តប៉ុណ្ណោះ ទើបបង្ហាញ។ បដិសេធមតិមិនសមរម្យ ឬក្លែងក្លាយ។ មតិ «Sample» សម្រាប់តែបុគ្គលិកមើល ហើយមិនអាចផ្សាយបានទេ។</td></tr>
+    <tr><td><b>Reports</b><br><span class="km">របាយការណ៍</span></td><td>Sales and revenue by period. <span class="btn">Export orders (CSV)</span> downloads a spreadsheet for accounting.</td><td class="km">ការលក់ និងចំណូលតាមរយៈពេល។ <span class="btn">នាំចេញការបញ្ជាទិញ (CSV)</span> ទាញយកតារាងសម្រាប់គណនេយ្យ។</td></tr>
+    <tr><td><b>Audit log</b><br><span class="km">កំណត់ហេតុសកម្មភាព</span></td><td>Every important action and who did it: approvals, payments, refunds, settings. Use it when you need to know "who changed this?".</td><td class="km">សកម្មភាពសំខាន់ៗទាំងអស់ និងអ្នកណាជាអ្នកធ្វើ៖ ការអនុម័ត ការបង់ប្រាក់ ការសងប្រាក់ ការកំណត់។ ប្រើវាពេលអ្នកចង់ដឹងថា «អ្នកណាបានប្តូររឿងនេះ?»។</td></tr>
+  </table>
+  <div class="box info"><span class="t">Everything is recorded · អ្វីៗទាំងអស់ត្រូវបានកត់ត្រា</span>Every button you press is saved with your name and the time. Work carefully and write clear reasons. <span class="km">ប៊ូតុងទាំងអស់ដែលអ្នកចុច ត្រូវបានរក្សាទុកជាមួយឈ្មោះ និងពេលវេលារបស់អ្នក។ សូមធ្វើការដោយប្រុងប្រយ័ត្ន ហើយសរសេរមូលហេតុឱ្យច្បាស់។</span></div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>13</span></div>
+</section>
+
+<!-- ============ 12 SETTINGS ============ -->
+<section class="page">
+  <div class="sec"><div class="num">12</div><div><h2>Settings and backups (admins only)</h2><div class="kmh km">ការកំណត់ និងការបម្រុងទុក (សម្រាប់អ្នកគ្រប់គ្រងប៉ុណ្ណោះ)</div></div></div>
+  <div class="shot" style="aspect-ratio:2065/860"><img src="img/settings.png"></div>
+  <table>
+    <tr><th style="width:24%">Section</th><th>What it changes</th><th class="km">អ្វីដែលវាផ្លាស់ប្តូរ</th></tr>
+    <tr><td><b>Fees</b><br><span class="km">ថ្លៃសេវា</span></td><td>Buyer markup and seller commission. Only new checkouts use the new rates.</td><td class="km">ថ្លៃបន្ថែមអ្នកទិញ និងកម្រៃជើងសារអ្នកលក់។ មានតែការទិញថ្មីទេ ដែលប្រើអត្រាថ្មី។</td></tr>
+    <tr><td><b>Buyer protection</b><br><span class="km">ការការពារអ្នកទិញ</span></td><td>Payout hold (hours after the start), report window, price cap.</td><td class="km">រយៈពេលរង់ចាំទូទាត់ (ម៉ោងក្រោយចាប់ផ្តើម) រយៈពេលរាយការណ៍ ដែនកំណត់តម្លៃ។</td></tr>
+    <tr><td><b>Payments</b><br><span class="km">ការទូទាត់</span></td><td>The ABA merchant KHQR, QR currency, QR / ticket hold minutes (now 15), late payment grace.</td><td class="km">KHQR អាជីវករ ABA រូបិយប័ណ្ណ QR នាទីរក្សាសំបុត្រ (ឥឡូវ ១៥) រយៈពេលអនុគ្រោះបង់យឺត។</td></tr>
+    <tr><td><b>Currency</b></td><td>USD → KHR rate and whether riel amounts are shown.</td><td class="km">អត្រា USD → KHR និងថាតើបង្ហាញចំនួនជារៀលឬអត់។</td></tr>
+    <tr><td><b>Telegram</b></td><td>Support and delivery usernames, public channel, Mini App link, auto-posting, daily report time, <span class="btn">Send test alert</span>.</td><td class="km">ឈ្មោះគណនីជំនួយ និងប្រគល់ ឆានែលសាធារណៈ តំណ Mini App ការផ្សាយស្វ័យប្រវត្តិ ម៉ោងរបាយការណ៍ប្រចាំថ្ងៃ <span class="btn">ផ្ញើការជូនដំណឹងសាកល្បង</span>។</td></tr>
+    <tr><td><b>Backups</b><br><span class="km">ការបម្រុងទុក</span></td><td>A full backup is made every day at 03:00 (Phnom Penh). <span class="btn">Download</span> a copy any time. Backups contain customer data: keep them private.</td><td class="km">ការបម្រុងទុកពេញលេញត្រូវបានធ្វើរៀងរាល់ថ្ងៃ ម៉ោង ០៣:០០ (ភ្នំពេញ)។ <span class="btn">ទាញយក</span> ច្បាប់ចម្លងបានគ្រប់ពេល។ ការបម្រុងទុកមានទិន្នន័យអតិថិជន៖ សូមរក្សាជាឯកជន។</td></tr>
+  </table>
+  <div class="box warn"><span class="t">Do not touch unless you are sure · កុំប៉ះ លុះត្រាតែអ្នកប្រាកដ</span>Changing fees, the KHQR code or the hold times affects real money. Ask the owner first. Secret keys (bot tokens, passwords) are never shown here; they live on the server.
+  <div class="km">ការប្តូរថ្លៃសេវា លេខកូដ KHQR ឬរយៈពេលរង់ចាំ ប៉ះពាល់ដល់ប្រាក់ពិត។ សូមសួរម្ចាស់ជាមុនសិន។ លេខសម្ងាត់ (bot token ពាក្យសម្ងាត់) មិនដែលបង្ហាញនៅទីនេះទេ វាស្ថិតនៅលើម៉ាស៊ីនមេ។</div></div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>14</span></div>
+</section>
+
+<!-- ============ 13 TELEGRAM ============ -->
+<section class="page">
+  <div class="sec"><div class="num">13</div><div><h2>Telegram: alerts, buttons, commands</h2><div class="kmh km">Telegram៖ ការជូនដំណឹង ប៊ូតុង និងពាក្យបញ្ជា</div></div></div>
+  <div class="cols">
+    <div>
+      <div class="tg">
+        <div class="bubble"><span class="h">✅ TicketNest — NEW ORDER</span><br>Order: <b>TN-2026-0002</b><br>Concert: SEVENTEEN Right Here Tour Bangkok<br>Ticket Category: VIP · Quantity: 1<br>Buyer Payment: $95.00<br>Payment Status: <b>VERIFIED</b> (payway)<br>Customer: Malis (sample buyer)<br><br>Next: contact the buyer on Telegram and send the ticket.</div>
+        <div class="kbd"><div><span>🧾 View order</span><span>👤 Customer</span><span>💳 Payment</span></div><div><span>📦 Mark delivered</span></div></div>
+      </div>
+      <p class="cap" style="margin-top:2mm">Example alert in the admin group (sample data). · <span class="km">ឧទាហរណ៍ការជូនដំណឹងក្នុងក្រុម (ទិន្នន័យគំរូ)។</span></p>
+      <div class="tg" style="margin-top:3mm">
+        <div class="bubble"><span class="h">🎫 NEW LISTING</span> · SEVENTEEN Bangkok · VIP · 2 tickets · $150 each</div>
+        <div class="kbd"><div><span>✅ Approve</span><span>❌ Reject</span></div><div><span>📎 Proof &amp; receipt</span><span>👤 Seller &amp; payout QR</span></div></div>
+      </div>
+    </div>
+    <div>
+      <table>
+        <tr><th>Alert</th><th class="km">ការជូនដំណឹង</th></tr>
+        <tr><td>🛒 NEW PURCHASE: someone started checkout (not paid yet)</td><td class="km">មានអ្នកចាប់ផ្តើមទិញ (មិនទាន់បង់)</td></tr>
+        <tr><td>✅ NEW ORDER: paid, deliver now</td><td class="km">បានបង់ សូមប្រគល់ឥឡូវ</td></tr>
+        <tr><td>🎫 New listing / concert request: approve or reject</td><td class="km">ការដាក់លក់ / សំណើថ្មី៖ អនុម័ត ឬបដិសេធ</td></tr>
+        <tr><td>💸 Withdrawal: 💳 Payout QR, ✅ Mark as paid</td><td class="km">ការដកប្រាក់៖ មើល QR រួចកត់ថាបានបង់</td></tr>
+        <tr><td>ℹ️ / ⚠️ Money not matched: check the Payments page</td><td class="km">ប្រាក់មិនត្រូវគ្នា៖ ពិនិត្យទំព័រការទូទាត់</td></tr>
+        <tr><td>🚨 Error alert: tell the developer</td><td class="km">កំហុសប្រព័ន្ធ៖ ប្រាប់អ្នកអភិវឌ្ឍន៍</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:2mm">
+    <div class="col-en"><span class="tag">Commands (send to @TicketNestbot)</span>
+      <table>
+        <tr><td><b>/dashboard</b></td><td>Today at a glance</td></tr>
+        <tr><td><b>/pending</b></td><td>Everything waiting for you</td></tr>
+        <tr><td><b>/orders</b></td><td>Latest orders</td></tr>
+        <tr><td><b>/listings</b></td><td>Listings awaiting approval</td></tr>
+        <tr><td><b>/stock</b></td><td>Tickets on sale</td></tr>
+        <tr><td><b>/revenue</b></td><td>Revenue summary</td></tr>
+        <tr><td><b>/help</b></td><td>The list of commands</td></tr>
+      </table></div>
+    <div class="col-km km"><span class="tag">ពាក្យបញ្ជា</span>
+      <table>
+        <tr><td><b>/dashboard</b></td><td>ទិដ្ឋភាពថ្ងៃនេះ</td></tr>
+        <tr><td><b>/pending</b></td><td>អ្វីៗដែលកំពុងរង់ចាំអ្នក</td></tr>
+        <tr><td><b>/orders</b></td><td>ការបញ្ជាទិញចុងក្រោយ</td></tr>
+        <tr><td><b>/listings</b></td><td>ការដាក់លក់រង់ចាំការអនុម័ត</td></tr>
+        <tr><td><b>/stock</b></td><td>សំបុត្រកំពុងលក់</td></tr>
+        <tr><td><b>/revenue</b></td><td>សង្ខេបចំណូល</td></tr>
+        <tr><td><b>/help</b></td><td>បញ្ជីពាក្យបញ្ជា</td></tr>
+      </table></div>
+  </div>
+  <p class="small">Admin buttons and commands only work for accounts set as admins. A button that is pressed twice does nothing the second time, so it is safe. · <span class="km">ប៊ូតុង និងពាក្យបញ្ជាអ្នកគ្រប់គ្រង ដំណើរការតែសម្រាប់គណនីដែលបានកំណត់ជាអ្នកគ្រប់គ្រងប៉ុណ្ណោះ។ ការចុចប៊ូតុងពីរដង មិនធ្វើអ្វីលើកទីពីរទេ ដូច្នេះមានសុវត្ថិភាព។</span></p>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>15</span></div>
+</section>
+
+<!-- ============ 14 SUPPORT ============ -->
+<section class="page">
+  <div class="sec"><div class="num">14</div><div><h2>Private customer support</h2><div class="kmh km">ជំនួយអតិថិជនឯកជន</div></div></div>
+  <div class="cols">
+    <div class="col-en">
+      <p>Customers write to <b>@TicketNestbot</b> in a private chat. The bot answers common questions with buttons (in Khmer and English). Everything they write is forwarded to the admin group as <b>💬 SUPPORT</b>.</p>
+      <ol>
+        <li>In the admin group, find the 💬 SUPPORT message.</li>
+        <li>Press <b>Reply</b> on that exact message (swipe left on phone) and type your answer.</li>
+        <li>The bot sends your answer to the customer privately, from TicketNest. The customer never sees your personal account.</li>
+      </ol>
+      <p>Do not delete the <b>#c…</b> tag at the end of the message; it tells the bot who to answer. Photos and files work the same way.</p>
+      <p>The public support group is only for instructions. Real help (orders, payments, tickets) always happens in the private bot chat.</p>
+    </div>
+    <div class="col-km km">
+      <p>អតិថិជនសរសេរទៅ <b>@TicketNestbot</b> ក្នុងការជជែកឯកជន។ បូតឆ្លើយសំណួរទូទៅជាមួយប៊ូតុង (ជាភាសាខ្មែរ និងអង់គ្លេស)។ អ្វីៗដែលគាត់សរសេរ ត្រូវបានបញ្ជូនទៅក្រុមអ្នកគ្រប់គ្រងជា <b>💬 SUPPORT</b>។</p>
+      <ol>
+        <li>នៅក្នុងក្រុមអ្នកគ្រប់គ្រង រកសារ 💬 SUPPORT។</li>
+        <li>ចុច <b>Reply</b> លើសារនោះផ្ទាល់ (អូសទៅឆ្វេងលើទូរស័ព្ទ) ហើយវាយចម្លើយរបស់អ្នក។</li>
+        <li>បូតផ្ញើចម្លើយរបស់អ្នកទៅអតិថិជនជាឯកជន ក្នុងនាម TicketNest។ អតិថិជនមិនដែលឃើញគណនីផ្ទាល់ខ្លួនរបស់អ្នកទេ។</li>
+      </ol>
+      <p>កុំលុបស្លាក <b>#c…</b> នៅចុងសារ វាប្រាប់បូតថាត្រូវឆ្លើយទៅអ្នកណា។ រូបថត និងឯកសារ ក៏ដំណើរការដូចគ្នាដែរ។</p>
+      <p>ក្រុមជំនួយសាធារណៈ គឺសម្រាប់តែការណែនាំប៉ុណ្ណោះ។ ជំនួយពិតប្រាកដ (ការបញ្ជាទិញ ការបង់ប្រាក់ សំបុត្រ) តែងតែធ្វើក្នុងការជជែកឯកជនជាមួយបូត។</p>
+    </div>
+  </div>
+  <div class="tg" style="margin-top:3mm">
+    <div class="bubble"><span class="h">💬 SUPPORT</span><br>Dara (sample buyer) · @sample_buyer1<br><br>Hi, I paid but my order still says waiting.<br><br>↩️ Reply to this message to answer privately<br><span style="color:#8a8a8a">#c123456789</span></div>
+    <div class="reply"><div class="q">💬 SUPPORT · Dara (sample buyer)</div>Hi Dara, thank you! Please send the ABA receipt screenshot with the Trx ID and we will check it now.</div>
+  </div>
+  <p class="cap" style="margin-top:2mm">An admin replies to the forwarded message (sample). · <span class="km">អ្នកគ្រប់គ្រងឆ្លើយតបសារដែលបានបញ្ជូនមក (គំរូ)។</span></p>
+  <div class="box info"><span class="t">Good replies · ការឆ្លើយតបល្អ</span>Answer in the customer's language, be polite and short, and always give the order number. Never ask for passwords or card numbers. <span class="km">ឆ្លើយជាភាសារបស់អតិថិជន ដោយគួរសម និងខ្លី ហើយប្រាប់លេខការបញ្ជាទិញជានិច្ច។ កុំសុំពាក្យសម្ងាត់ ឬលេខកាតឡើយ។</span></div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>16</span></div>
+</section>
+
+<!-- ============ 15 CHECKLIST ============ -->
+<section class="page">
+  <div class="sec"><div class="num">15</div><div><h2>Daily checklist and quick fixes</h2><div class="kmh km">បញ្ជីប្រចាំថ្ងៃ និងដំណោះស្រាយរហ័ស</div></div></div>
+  <div class="cols">
+    <div class="col-en"><span class="tag">Every shift</span>
+      <ul class="check">
+        <li>Open Overview; clear every orange chip.</li>
+        <li>Deliver all <b>Paid</b> orders and press Mark delivered.</li>
+        <li>Approve or reject pending listings and concert requests.</li>
+        <li>Check Payments → Needs attention.</li>
+        <li>Pay pending withdrawals and mark them paid.</li>
+        <li>Answer every 💬 SUPPORT message.</li>
+        <li>Read the daily report in the admin group.</li>
+      </ul></div>
+    <div class="col-km km"><span class="tag">គ្រប់វេនការងារ</span>
+      <ul class="check">
+        <li>បើកទិដ្ឋភាពទូទៅ ហើយដោះស្រាយប៊ូតុងពណ៌ទឹកក្រូចទាំងអស់។</li>
+        <li>ប្រគល់ការបញ្ជាទិញ <b>បានបង់</b> ទាំងអស់ ហើយចុច កត់ថាបានប្រគល់។</li>
+        <li>អនុម័ត ឬបដិសេធការដាក់លក់ និងសំណើបន្ថែមការប្រគុំតន្ត្រី។</li>
+        <li>ពិនិត្យ ការទូទាត់ → ត្រូវការការយកចិត្តទុកដាក់។</li>
+        <li>បង់ការដកប្រាក់ដែលកំពុងរង់ចាំ ហើយកត់ថាបានបង់។</li>
+        <li>ឆ្លើយសារ 💬 SUPPORT ទាំងអស់។</li>
+        <li>អានរបាយការណ៍ប្រចាំថ្ងៃក្នុងក្រុមអ្នកគ្រប់គ្រង។</li>
+      </ul></div>
+  </div>
+  <table style="margin-top:4mm">
+    <tr><th style="width:30%">Problem</th><th>What to do</th><th class="km">អ្វីដែលត្រូវធ្វើ</th></tr>
+    <tr><td>Customer paid, order still "awaiting payment"</td><td>Payments page: find the money and press Assign to order. Or open the order → Confirm payment manually with the Trx ID, after you see the money in the bank.</td><td class="km">ទំព័រការទូទាត់៖ រកប្រាក់ ហើយចុច ភ្ជាប់ទៅការបញ្ជាទិញ។ ឬបើកការបញ្ជាទិញ → បញ្ជាក់ការបង់ប្រាក់ដោយដៃ ជាមួយ Trx ID ក្រោយពេលឃើញប្រាក់ក្នុងធនាគារ។</td></tr>
+    <tr><td>QR expired before paying</td><td>The tickets went back on sale. The customer simply orders again.</td><td class="km">សំបុត្រត្រឡប់មកលក់វិញ។ អតិថិជនគ្រាន់តែបញ្ជាទិញម្តងទៀត។</td></tr>
+    <tr><td>Seller has not uploaded the ticket</td><td>Order page → Ask the seller. Then message them on Telegram. Tell the buyer you are working on it.</td><td class="km">ទំព័រការបញ្ជាទិញ → សួរអ្នកលក់។ រួចផ្ញើសារតាម Telegram។ ប្រាប់អ្នកទិញថាអ្នកកំពុងដោះស្រាយ។</td></tr>
+    <tr><td>Seller asks why money is not available</td><td>Money is released 48 h after the concert starts, unless a buyer reported a problem. The order page shows the release time.</td><td class="km">ប្រាក់ត្រូវបានដោះលែង ៤៨ ម៉ោងក្រោយការប្រគុំតន្ត្រីចាប់ផ្តើម លុះត្រាតែមានអ្នកទិញរាយការណ៍បញ្ហា។ ទំព័រការបញ្ជាទិញបង្ហាញពេលដោះលែង។</td></tr>
+    <tr><td>Website says "Network error"</td><td>The server may be restarting. Wait 2 minutes and try again. If it continues, check for a 🚨 alert and tell the developer.</td><td class="km">ម៉ាស៊ីនមេប្រហែលកំពុងចាប់ផ្តើមឡើងវិញ។ រង់ចាំ ២ នាទី ហើយសាកម្តងទៀត។ បើនៅតែមាន សូមពិនិត្យការជូនដំណឹង 🚨 ហើយប្រាប់អ្នកអភិវឌ្ឍន៍។</td></tr>
+    <tr><td>No alerts in the admin group</td><td>An admin opens Settings → Telegram → Send test alert. If nothing arrives, tell the developer.</td><td class="km">អ្នកគ្រប់គ្រងបើក ការកំណត់ → Telegram → ផ្ញើការជូនដំណឹងសាកល្បង។ បើគ្មានអ្វីមកដល់ ប្រាប់អ្នកអភិវឌ្ឍន៍។</td></tr>
+  </table>
+  <div class="box ok"><span class="t">Not sure? Ask before you click · មិនប្រាកដ? សួរមុននឹងចុច</span>Money buttons cannot always be undone. When in doubt, write in the admin group first.
+  <div class="km">ប៊ូតុងទាក់ទងនឹងប្រាក់ មិនអាចត្រឡប់វិញបានជានិច្ចទេ។ ពេលមានការសង្ស័យ សូមសរសេរក្នុងក្រុមអ្នកគ្រប់គ្រងជាមុនសិន។</div></div>
+  <div class="foot"><span>TicketNest Admin Guide</span><span>17</span></div>
+</section>
+
+</body>
+</html>
