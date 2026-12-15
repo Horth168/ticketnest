@@ -114,7 +114,8 @@ export default function Home() {
         )}
 
         {data?.upcoming?.length > 3 && (
-          <Section title={t('Upcoming events')} to="/concerts">
+          // phones already show the same concerts under Featured concerts, so this list is desktop/tablet only
+          <Section title={t('Upcoming events')} to="/concerts" className="mt-16 hidden sm:block">
             <Grid four>{data.upcoming.slice(0, 8).map((c, i) => <Reveal key={c.id} delay={(i % 4) * 70}><ConcertCard c={c} /></Reveal>)}</Grid>
           </Section>
         )}
