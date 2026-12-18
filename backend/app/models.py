@@ -249,6 +249,7 @@ class TicketListing(TS, Base):
     reviewed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     channel_posted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))   # posted in the Telegram channel
+    last_live_price_cents: Mapped[int | None] = mapped_column(Integer)   # price buyers last saw on sale
     still_asked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))       # "do you still have it?"
     still_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

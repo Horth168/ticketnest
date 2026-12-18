@@ -240,12 +240,13 @@ def edit_listing(listing_id: int, body: ListingEditIn, user: User = Depends(get_
     audit.log(db, "listing.edit", "listing", l.id, actor=user, data=body.model_dump(exclude_none=True, mode="json"))
     db.flush()
     if l.status == ListingStatus.pending:
-        notify.new_listing(db, l)
+        notify.new_listing(db, l, edited=True, old_price=l.last_live_price_cents or before["price"])
     elif stays_live and (l.price_cents != before["price"] or l.quantity != before["qty"]):
         notify.listing_lowered(db, l, before["price"], before["qty"])
         if l.price_cents < before["price"]:
             from app.services import channel
             channel.post_listing(db, l, price_drop_from=before["price"])
+            l.last_live_price_cents = l.price_cents
     db.commit()
     return listing_owner(db, l)
 

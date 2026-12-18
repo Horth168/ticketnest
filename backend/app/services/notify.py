@@ -45,9 +45,13 @@ def listing_buttons(listing_id: int) -> list[list[dict]]:
              {"text": "👤 Seller & payout QR", "callback_data": f"lst:seller:{listing_id}"}]]
 
 
-def new_listing(db: Session, listing: TicketListing) -> None:
+def new_listing(db: Session, listing: TicketListing, *, edited: bool = False, old_price: int | None = None) -> None:
+    """A listing waits for review: a new one, or one its seller edited (old_price: the price before the edit)."""
+    head = "✏️ <b>{} — EDITED LISTING</b>" if edited else "🎫 <b>{} — NEW LISTING</b>"
+    price = (f"Price change: {fmt_usd2(old_price)} → <b>{fmt_usd2(listing.price_cents)}</b>\n"
+             if edited and old_price is not None and old_price != listing.price_cents else "")
     seller = listing.seller.full_name if listing.seller else "TicketNest"
-    text = (f"🎫 <b>{_site(db)} — NEW LISTING</b>\nListing: #{listing.id}\nSeller: {e(seller)}\n{_listing_line(listing)}\n"
+    text = (f"{head.format(_site(db))}\nListing: #{listing.id}\nSeller: {e(seller)}\n{_listing_line(listing)}\n{price}"
             f"Original price: {fmt_usd2(listing.original_price_cents)}\nSeat: {e(listing.seat_info or '-')}\n"
             f"Proof files: {len(listing.files)}\nStatus: <b>Pending Approval</b>"
             + (f"\n🆕 <b>New category requested by the seller: {e(listing.category.name)}</b>\n"

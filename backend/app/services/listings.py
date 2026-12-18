@@ -33,7 +33,11 @@ def approve(db: Session, listing: TicketListing, actor: User | None, label: str 
     if listing.status == S.available:
         notify.concert_alerts(db, listing)
         from app.services import channel
-        channel.post_listing(db, listing)
+        # an edited ticket that comes back cheaper is announced as a price drop, not as a new ticket
+        old = listing.last_live_price_cents
+        dropped = listing.channel_posted_at is not None and old is not None and listing.price_cents < old
+        channel.post_listing(db, listing, price_drop_from=old if dropped else None)
+        listing.last_live_price_cents = listing.price_cents
 
 
 def reject(db: Session, listing: TicketListing, reason: str, actor: User | None, label: str = "") -> None:

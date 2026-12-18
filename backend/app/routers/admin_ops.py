@@ -191,6 +191,8 @@ def admin_edit_listing(listing_id: int, body: ListingEditIn, db: Session = Depen
     db.flush()
     from app.services import inventory
     inventory.refresh_status(db, l)
+    if l.status == ListingStatus.available:
+        l.last_live_price_cents = l.price_cents
     audit.log(db, "listing.admin_edit", "listing", l.id, actor=user, data=body.model_dump(exclude_none=True, mode="json"))
     db.commit()
     return listing_admin(db, l)
@@ -237,6 +239,7 @@ def manual_listing(body: ManualListingIn, db: Session = Depends(get_db), user: U
     audit.log(db, "listing.manual_create", "listing", l.id, actor=user)
     from app.services import channel
     channel.post_listing(db, l)
+    l.last_live_price_cents = l.price_cents
     db.commit()
     return listing_admin(db, l)
 

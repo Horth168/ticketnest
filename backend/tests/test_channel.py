@@ -78,3 +78,41 @@ def test_new_concert_posted_and_switch_off(client, setup):
 def test_website_links_to_the_public_channel(client, setup):
     client.put("/api/admin/settings/telegram", json={"channel_id": "https://t.me/ticketnestchannel"}, headers=setup["admin"])
     assert client.get("/api/settings/public").json()["telegram"]["channel_url"] == "https://t.me/ticketnestchannel"
+
+
+def test_price_drop_that_needed_approval_is_posted_after_it(client, setup):
+    """A lower price together with another change is reviewed first; the drop is announced on approval."""
+    _channel(client, setup)
+    l = _list(client, setup)
+    ok = lambda: client.post(f"/api/admin/listings/{l['id']}/approve", headers=setup["admin"])
+    edit = lambda **kw: client.patch(f"/api/sell/listings/{l['id']}", headers=setup["seller"], json=kw).json()
+    ok()
+    TG_SENT.clear()
+    assert edit(price="80", original_price="85")["status"] == "pending"
+    assert not _posts("channel_listing")                      # nothing public before the review
+    alert = _posts("listing_new")[0]["text"]
+    assert "EDITED LISTING" in alert and "NEW LISTING" not in alert and "$100.00 → <b>$80.00</b>" in alert
+    ok()
+    drop = _posts("channel_listing")
+    assert len(drop) == 1 and "PRICE DROP" in drop[0]["text"] and "NEW TICKET" not in drop[0]["text"]
+    # same price, other change: approved without another post
+    TG_SENT.clear()
+    edit(seat_info="Sec 402")
+    assert "→" not in _posts("listing_new")[0]["text"]
+    ok()
+    assert not _posts("channel_listing")
+    # a drop already announced on the spot is not announced again by a later approval
+    edit(price="70")
+    TG_SENT.clear()
+    edit(seat_info="Sec 403")
+    ok()
+    assert not _posts("channel_listing")
+
+
+def test_edit_before_first_approval_is_still_a_new_ticket(client, setup):
+    _channel(client, setup)
+    l = _list(client, setup)
+    client.patch(f"/api/sell/listings/{l['id']}", headers=setup["seller"], json={"price": "80"})
+    client.post(f"/api/admin/listings/{l['id']}/approve", headers=setup["admin"])
+    posts = _posts("channel_listing")
+    assert len(posts) == 1 and "NEW TICKET ON SALE" in posts[0]["text"]
