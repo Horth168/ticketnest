@@ -92,26 +92,41 @@ for r in (auth, account, catalog, selling, orders, admin_catalog, admin_ops, tel
 
 # ---------------------------------------------------------------- background work
 def _expiry_loop() -> None:
-    """Every minute: release tickets held by unpaid orders whose QR (plus grace) expired, send the
-    daily Telegram report and take the daily database backup. Failures alert the admin group."""
-    from app.services import alerts, backup, orders as svc, reports, seller_tickets, still_have
-    jobs = (("release expired checkouts", lambda db: svc.expire_due(db)),
+    while True:
+        time.sleep(60)
+        _run_jobs()
+
+
+def _run_jobs() -> None:
+    """Release tickets held by unpaid orders whose QR (plus grace) expired: every minute while a checkout is open.
+    Everything else (payouts, reminders, daily report, daily backup): once an hour, so the database can sleep in
+    between (see services/job_clock.py). Failures alert the admin group."""
+    from app.services import alerts, backup, job_clock, orders as svc, reports, seller_tickets, still_have
+
+    def expire(db) -> int:
+        n = svc.expire_due(db)
+        job_clock.checked(svc.count_unpaid(db))
+        return n
+
+    jobs = (("release expired checkouts", expire),
             ("daily report", reports.maybe_send_daily),
             ("release seller payouts", svc.release_due),
             ("remind sellers to send tickets", seller_tickets.remind_due),
             ("ask sellers if they still have the ticket", still_have.run),
             ("daily backup", backup.maybe_run_daily))
-    while True:
-        time.sleep(60)
-        for name, job in jobs:
-            try:
-                with SessionLocal() as db:
-                    n = job(db)
-                    if name.startswith("release") and n:
-                        log.info("Released %d expired checkout(s)", n)
-            except Exception as e:  # noqa: BLE001
-                log.exception("Background job failed: %s", name)
-                alerts.job_error(name, e)
+    if not job_clock.hourly_due():
+        if not job_clock.watching():
+            return
+        jobs = jobs[:1]
+    for name, job in jobs:
+        try:
+            with SessionLocal() as db:
+                n = job(db)
+                if name.startswith("release") and n:
+                    log.info("Released %d expired checkout(s)", n)
+        except Exception as e:  # noqa: BLE001
+            log.exception("Background job failed: %s", name)
+            alerts.job_error(name, e)
 
 
 def _initial_admin() -> None:

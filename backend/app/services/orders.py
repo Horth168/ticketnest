@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.models import (PUBLIC_LISTING, ConcertStatus, InventoryReservation, Invoice, Order, OrderEvent, OrderItem,
                         OrderStatus, Payment, PaymentStatus, ReservationStatus, TicketDelivery, TicketListing, User)
-from app.services import audit, inventory, khqr, notify, wallet
+from app.services import audit, inventory, job_clock, khqr, notify, wallet
 from app.services.pricing import quote_for
 from app.services.settings_store import get_setting
 from datetime import timedelta
@@ -118,6 +118,7 @@ def create_order(db: Session, buyer: User, *, listing_id: int, quantity: int, co
     audit.log(db, "order.create", "order", order.id, actor=buyer,
               data={"listing_id": listing.id, "qty": quantity, "total_cents": q.total_cents})
     notify.new_purchase(db, order)
+    job_clock.checkout_started()
     return order
 
 
@@ -241,6 +242,11 @@ def expire_due(db: Session) -> int:
     if n:
         db.commit()
     return n
+
+
+def count_unpaid(db: Session) -> int:
+    """Checkouts still holding tickets."""
+    return db.query(Order).filter(Order.status == S.awaiting_payment, Order.expires_at.isnot(None)).count()
 
 
 def _cancel_unpaid(db: Session, order: Order, reason: str, *, payment_status: PaymentStatus,
