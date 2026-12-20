@@ -1,4 +1,6 @@
 // API client: JSON in/out, bearer token, automatic refresh-token rotation on 401.
+import { requestFailed } from './status'
+
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 const KEY = 'tn-auth'
 
@@ -25,11 +27,12 @@ async function refresh() {
   refreshing ||= fetch(apiUrl('/api/auth/refresh'), {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: t.refresh_token }),
   }).then(async (r) => {
-    if (!r.ok) { tokens.set(null); return false }
+    if (r.status >= 500) throw new Error('server down')   // an outage must not sign anyone out
+    if (!r.ok) { if (r.status !== 429) tokens.set(null); return false }
     const d = await r.json()
     tokens.set({ access_token: d.access_token, refresh_token: d.refresh_token })
     return true
-  }).catch(() => false).finally(() => { setTimeout(() => { refreshing = null }, 0) })
+  }).catch(() => 'down').finally(() => { setTimeout(() => { refreshing = null }, 0) })
   return refreshing
 }
 
@@ -45,11 +48,15 @@ export async function api(path, { method = 'GET', body, form, raw, retry = true,
   try {
     res = await fetch(apiUrl(path), { method, headers, body: payload })
   } catch {
+    requestFailed(method)
     throw new ApiError(0, 'Network error. Check your connection and try again.')
   }
   if (res.status === 401 && retry && t?.refresh_token && !path.startsWith('/api/auth/')) {
-    if (await refresh()) return api(path, { method, body, form, raw, retry: false })
+    const ok = await refresh()
+    if (ok === 'down') { requestFailed(method); throw new ApiError(0, 'Network error. Check your connection and try again.') }
+    if (ok) return api(path, { method, body, form, raw, retry: false })
   }
+  if (res.status >= 500) requestFailed(method)
   if (raw) {
     if (!res.ok) throw new ApiError(res.status, 'Could not load the file')
     return res

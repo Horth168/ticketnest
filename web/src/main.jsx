@@ -1,6 +1,7 @@
 import './index.css'
 import { DialogHost } from './components/Dialog'
 import { FileViewerHost } from './components/FileViewer'
+import { MaintenanceHost } from './components/Maintenance'
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
@@ -57,6 +58,7 @@ createRoot(document.getElementById('root')).render(
       <AppProvider>
         <DialogHost />
         <FileViewerHost />
+        <MaintenanceHost />
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/admin/*" element={<AdminApp />} />

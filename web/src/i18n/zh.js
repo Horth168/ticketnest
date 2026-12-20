@@ -753,4 +753,9 @@ export default {
   'Concert not listed': '找不到演唱会',
   'Do I need Telegram?': '需要 Telegram 吗？',
   'Cancel or change an order': '取消或修改订单',
+  "We'll be right back": '我们马上回来',
+  'TicketNest is under maintenance. This page will open again by itself as soon as we are back.': 'TicketNest 正在维护中。恢复后，本页面会自动重新打开。',
+  'Just paid for a ticket? Keep your receipt and please do not pay again.': '刚刚付款购票？请保留付款凭证，不要重复付款。',
+  'Try again': '重试',
+  'Our Telegram channel': '我们的 Telegram 频道',
 }

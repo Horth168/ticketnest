@@ -1,6 +1,7 @@
 // App-wide state: signed-in user, public settings, theme, toasts, and the link base
 // ('' on the website, '/tg' inside the Telegram Mini App) so pages work in both shells.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { rememberChannel } from '../components/Maintenance'
 import { api, tokens } from '../lib/api'
 
 const Ctx = createContext(null)
@@ -14,9 +15,11 @@ export function AppProvider({ children }) {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
 
   useEffect(() => {
-    api('/api/settings/public').then(setSettings).catch(() => setSettings({}))
+    api('/api/settings/public').then((s) => { setSettings(s); rememberChannel(s?.telegram?.channel_url) }).catch(() => setSettings({}))
     if (!tokens.get()) { setReady(true); return }
-    api('/api/account/me').then(setUser).catch(() => tokens.set(null)).finally(() => setReady(true))
+    api('/api/account/me').then(setUser)
+      .catch((e) => { if (e?.status === 401 || e?.status === 403) tokens.set(null) })   // not for an outage or lost connection
+      .finally(() => setReady(true))
   }, [])
 
   const applyTheme = useCallback((isDark, persist = true) => {

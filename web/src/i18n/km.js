@@ -753,4 +753,9 @@ export default {
   'Concert not listed': 'រកការប្រគុំតន្ត្រីមិនឃើញ',
   'Do I need Telegram?': 'ត្រូវការ Telegram ទេ?',
   'Cancel or change an order': 'លុប ឬប្តូរការបញ្ជាទិញ',
+  "We'll be right back": 'យើងនឹងត្រឡប់មកវិញឆាប់ៗ',
+  'TicketNest is under maintenance. This page will open again by itself as soon as we are back.': 'TicketNest កំពុងថែទាំប្រព័ន្ធ។ ទំព័រនេះនឹងបើកឡើងវិញដោយស្វ័យប្រវត្តិ នៅពេលរួចរាល់។',
+  'Just paid for a ticket? Keep your receipt and please do not pay again.': 'ទើបតែបង់ប្រាក់ទិញសំបុត្រ? សូមរក្សាទុកបង្កាន់ដៃ ហើយកុំបង់ប្រាក់ម្តងទៀត។',
+  'Try again': 'ព្យាយាមម្តងទៀត',
+  'Our Telegram channel': 'ឆានែល Telegram របស់យើង',
 }
