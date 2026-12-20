@@ -30,7 +30,7 @@ GitHub, Telegram chats or screenshots.
 | Telegram bot from @BotFather | alerts, admin commands, Telegram login, Mini App | free |
 | Telegram **user** account for the PayWay listener (can be your own) | automatic payment confirmation | free |
 | ABA merchant account with **PayWay Telegram notifications** | KHQR payments | ABA's terms |
-| Postgres database (Neon recommended) | production data | free tier |
+| Postgres database (Supabase) | production data | free tier |
 | Cloudflare R2 (two buckets) | posters + private ticket proofs in production | free tier |
 | Brevo account (or Gmail App Password) | emails + invoices | free tier |
 | Google Cloud OAuth client ID | "Continue with Google" | free |
@@ -89,13 +89,16 @@ pytest
 ## 3. Database
 
 - **Locally** nothing to do: an SQLite file is created in `backend\data\`.
-- **Production** uses PostgreSQL. With Neon (free):
-  1. Sign up at neon.tech → *Create project* → region **Singapore**.
-  2. Copy the connection string (`postgresql://…?sslmode=require`).
-  3. Put it in `DATABASE_URL` (secret).
+- **Production** uses PostgreSQL. With Supabase (free):
+  1. Sign up at supabase.com → *New project* → region **Singapore**.
+  2. Before creating tables, close its public web API (TicketNest doesn't use it). In the SQL editor:
+     `revoke all on schema public from anon, authenticated, public; grant usage, create on schema public to postgres;`
+  3. Copy *Connect → Transaction pooler* (port 6543, works over IPv4) and add `?sslmode=require`.
+  4. Put it in `DATABASE_URL` (secret).
 - Tables are created and upgraded by `alembic upgrade head` (Render runs it on every deploy).
 - After changing `app/models.py`, create a migration: `alembic revision --autogenerate -m "what changed"`.
-- Back up regularly from the Neon dashboard (branches / point-in-time restore).
+- Backups: the app saves one every night to the private R2 bucket (Admin → Settings → Backups); Supabase's free plan has
+  none of its own. Restore into a new database with `python scripts/restore_backup.py FILE`.
 
 ## 4. Admin account and dashboard
 

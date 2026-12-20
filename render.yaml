@@ -20,7 +20,7 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        sync: false          # Neon / Render Postgres connection string
+        sync: false          # Supabase transaction pooler connection string (port 6543)
       - key: SITE_URL
         sync: false          # e.g. https://ticketnest-web.onrender.com
       - key: CORS_ORIGINS

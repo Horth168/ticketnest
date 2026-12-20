@@ -25,9 +25,9 @@ def _make_engine(url: str):
             cur.close()
 
         return eng
-    # Neon's pooled hosts ("-pooler") run PgBouncer in transaction mode: turn off server-side prepared
-    # statements so both pooled and direct connection strings work.
-    args = {"prepare_threshold": None} if "-pooler" in url else {}
+    # Pooled hosts (Supabase "xxx.pooler.supabase.com", Neon "xxx-pooler...") can hand each transaction a different
+    # server connection: turn off server-side prepared statements so pooled and direct connection strings both work.
+    args = {"prepare_threshold": None} if ".pooler." in url or "-pooler" in url else {}
     return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=10, connect_args=args)
 
 

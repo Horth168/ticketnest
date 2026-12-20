@@ -1,6 +1,6 @@
 """Restore a TicketNest backup (Admin -> Settings -> Backups -> download) into an EMPTY database.
 
-    1. Point DATABASE_URL at the new, empty database (e.g. a fresh Neon branch).
+    1. Point DATABASE_URL at the new, empty database (e.g. a fresh Supabase project).
     2. alembic upgrade head            # creates the tables
     3. python scripts/restore_backup.py ticketnest-2026-11-23-0300.json.gz
 
@@ -40,6 +40,10 @@ def main(path: str) -> None:
         for t in ("users", "orders"):
             if db.execute(select(func.count()).select_from(Base.metadata.tables[t])).scalar():
                 sys.exit(f"Refusing: table '{t}' is not empty. Restore into an empty database.")
+        # a new database already has rows from the migrations and seed.py (default settings, artist names):
+        # the backup has its own, so clear them first (same transaction: a failed restore changes nothing)
+        for t in reversed(Base.metadata.sorted_tables):
+            db.execute(t.delete())
         for t in Base.metadata.sorted_tables:
             rows = doc["tables"].get(t.name) or []
             if not rows:

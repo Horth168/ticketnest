@@ -57,7 +57,7 @@ Anything else waits for the admin with buttons. Optional: Bakong Open API server
 |---|---|---|
 | Website, admin, Mini App | **React 18**, Vite 5, Tailwind CSS 3, React Router 6, lucide icons | **Render static site** (`ticketnest-web`) |
 | API | **Python 3.13, FastAPI**, SQLAlchemy 2, Alembic, Pydantic 2, gunicorn + uvicorn | **Render web service** (`ticketnest-api`, Singapore) |
-| Database | **PostgreSQL** (SQLite locally) | **Neon** |
+| Database | **PostgreSQL** (SQLite locally) | **Supabase** |
 | Files (proofs, receipts, posters, backups) | S3-compatible storage, private + public buckets | **Cloudflare R2** |
 | Payments | **KHQR** (EMVCo, CRC-16) per order + **ABA PayWay** listener (Telethon) + optional Bakong API | ABA / NBC |
 | Telegram | Bot API (webhook), Mini App (signed `initData`), Telegram Login | Telegram |
@@ -132,8 +132,8 @@ What that means in practice (estimates):
   browsing at the same moment**, and a few thousand visitors per hour, before pages slow down.
 - Checkouts and payments are not cached (they always check live stock); dozens per minute are fine.
 - Limits that apply: Render free web service = 512 MB RAM, 0.1 CPU, 750 hours/month (enough for one service
-  24/7); free bandwidth is shared across the workspace. Neon free has a monthly compute and storage allowance:
-  check *Neon → Usage* once a month. Each visitor's network is rate-limited (300 requests/minute, stricter on
+  24/7); free bandwidth is shared across the workspace. Supabase free allows 500 MB of data and pauses after
+  a week without activity (the hourly background jobs prevent that). Each visitor's network is rate-limited (300 requests/minute, stricter on
   sign-in and checkout) so one bot can't take the site down.
 - To grow: Render Starter ($7/month) gives a full CPU slice and no restarts; that alone multiplies capacity.
 
